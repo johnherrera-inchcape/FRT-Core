@@ -1,0 +1,115 @@
+table Scheme
+	lineageTag: 07699bd3-b971-4a7c-8657-64e48ae59efa
+
+	column KeyBS
+		dataType: string
+		lineageTag: 0e3cb4b2-fceb-406f-89e2-c18afbfbafb4
+		summarizeBy: none
+		sourceColumn: KeyBS
+
+		annotation SummarizationSetBy = Automatic
+
+	column GL_Account
+		dataType: string
+		lineageTag: c198cf46-a6d2-4d4b-97b6-ab7d75167950
+		summarizeBy: none
+		sourceColumn: GL_Account
+
+		annotation SummarizationSetBy = Automatic
+
+	column Scheme
+		dataType: string
+		lineageTag: 80bcfee5-3934-4809-8e88-d18bfca8209b
+		summarizeBy: none
+		sourceColumn: Scheme
+
+		annotation SummarizationSetBy = Automatic
+
+	column ingested_year
+		dataType: string
+		lineageTag: bac1d8a0-aa6f-45d1-987e-f3cb0f1b2703
+		summarizeBy: none
+		sourceColumn: ingested_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column ingested_month
+		dataType: string
+		lineageTag: f84fcb5d-1415-4964-a18f-7f70e63d39cc
+		summarizeBy: none
+		sourceColumn: ingested_month
+
+		annotation SummarizationSetBy = Automatic
+
+	column ingested_date
+		dataType: string
+		lineageTag: 6f0440f9-040d-45e2-ba9f-c3859daa1020
+		summarizeBy: none
+		sourceColumn: ingested_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column ingested_timestamp
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 0ac306a0-c43a-4bcf-95e1-d68282edf222
+		summarizeBy: none
+		sourceColumn: ingested_timestamp
+
+		variation Variation
+			isDefault
+			relationship: 3b60d446-d888-4ea6-8a17-9c0de709220a
+			defaultHierarchy: LocalDateTable_6864e64c-b7d8-49a7-8bd5-373d2a716035.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column Sort_Key
+		dataType: string
+		lineageTag: 1ee582bb-433a-4323-b14b-096819879583
+		summarizeBy: none
+		sourceColumn: Sort_Key
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ledger
+		dataType: string
+		lineageTag: dc977fca-4dad-4f64-b477-4cce4a9466e8
+		summarizeBy: none
+		sourceColumn: Ledger
+
+		annotation SummarizationSetBy = Automatic
+
+	column Main_GL_Account_Group
+		dataType: string
+		lineageTag: f7abd9f5-64f0-4b1e-9544-3b38b9bc4b6d
+		summarizeBy: none
+		sourceColumn: Main_GL_Account_Group
+
+		annotation SummarizationSetBy = Automatic
+
+	column GL_Account_Group
+		dataType: string
+		lineageTag: 13f4c227-cf54-498e-9308-c0c88dd41dd6
+		summarizeBy: none
+		sourceColumn: GL_Account_Group
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Scheme-8f17aae5-5895-4a31-bba5-3f4275c18a1a = m
+		mode: import
+		source =
+				let
+				    Source = #"PUC Inchcape SAP",
+				    #"Filtered Rows" = Table.SelectRows(Source, each ([Type_of_Account] = "BS")),
+				    Account = Table.RemoveColumns(#"Filtered Rows",{"GL_Account_Desc", "Alternative_Account", "Type_of_Account", "Alternative_Account_Desc", "GL_Account_Group1", "GL_Account_Group2"}),
+				    #"All Accounts" = Table.AddColumn(Account,"Scheme", each "Todas las cuentas"),
+				    #"No TMP Memorandum Accounts" = Table.SelectRows(Account, each (Text.Start([GL_Account],4) <> "7809")),
+				    #"No Order Accounts" = Table.AddColumn(#"No TMP Memorandum Accounts","Scheme", each "Sin cuentas de orden"),
+				    Scheme= Table.Combine({#"All Accounts", #"No Order Accounts"})
+				in
+				    Scheme
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+
