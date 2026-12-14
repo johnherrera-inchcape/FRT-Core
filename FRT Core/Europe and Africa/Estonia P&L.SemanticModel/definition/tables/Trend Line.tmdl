@@ -1,0 +1,25 @@
+table 'Trend Line'
+	lineageTag: a142d13a-9967-4854-a4f5-c50cc954da68
+
+	column Trend
+		dataType: string
+		lineageTag: 3d825b94-516c-469c-b498-29ba42dea4e6
+		summarizeBy: none
+		sourceColumn: Trend
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Trend Line-e21977a2-cc9e-4dd8-bdf8-7ea90bc69169' = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WCkvMKU1VitWJVnJMTi7NLc1JLElNAfMDUouSU/NKEtOB0rEA", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Tendencia = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Tendencia", type text}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Changed Type",{{"Tendencia", "Trend"}})
+				in
+				    #"Renamed Columns"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

@@ -1,0 +1,25 @@
+table VariationAOP
+	lineageTag: 24176596-6ee8-4b2f-a773-4211f5b3dc93
+
+	column Variation
+		dataType: string
+		lineageTag: 2e5d4d7f-6951-460b-a722-c1f8d28a9f24
+		summarizeBy: none
+		sourceColumn: Variation
+
+		annotation SummarizationSetBy = Automatic
+
+	partition VariationAOP-3958209b-e9d5-49ef-92de-96e360c85c40 = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45W8k0tVigrVnD0D1CK1YlWigxxgXNjAQ==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Variaciones = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Variaciones", type text}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Changed Type",{{"Variaciones", "Variation"}})
+				in
+				    #"Renamed Columns"
+
+	changedProperty = Name
+
+	annotation PBI_ResultType = Table
+
