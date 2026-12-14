@@ -1,0 +1,130 @@
+table rates_cube
+	lineageTag: 4ad1ecc5-0d8b-4cff-bfeb-2fa72ff07ac2
+
+	column S_XCDYOSC
+		dataType: string
+		lineageTag: 578f4761-caf8-4214-af85-f80c99be0891
+		summarizeBy: none
+		sourceColumn: S_XCDYOSC
+
+		annotation SummarizationSetBy = Automatic
+
+	column S_XCDXMYR
+		dataType: string
+		lineageTag: 1d200951-d6aa-4540-830c-2b4669a565b1
+		summarizeBy: none
+		sourceColumn: S_XCDXMYR
+
+		annotation SummarizationSetBy = Automatic
+
+	column S_XCDF3JE
+		dataType: string
+		lineageTag: 582c9381-1b1a-4082-9fe9-3f4b94f89832
+		summarizeBy: none
+		sourceColumn: S_XCDF3JE
+
+		annotation SummarizationSetBy = Automatic
+
+	column S_SDATA
+		dataType: double
+		lineageTag: 05699d94-7daa-46fb-8d51-c2cb9458955f
+		summarizeBy: sum
+		sourceColumn: S_SDATA
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column MODIFIED_TIMESTAMP
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 0d995159-937c-4ee2-b12b-03c730745f6c
+		summarizeBy: none
+		sourceColumn: MODIFIED_TIMESTAMP
+
+		variation Variation
+			isDefault
+			relationship: 4f389d4e-6f60-48a0-8168-679bff98e778
+			defaultHierarchy: LocalDateTable_b850a645-f6f0-4f68-aed7-3b3b984df3ce.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column CurrencyKey
+		dataType: string
+		lineageTag: 8382733b-06a6-4d00-afe1-6b44e283ac2e
+		summarizeBy: none
+		sourceColumn: CurrencyKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Currency Key'
+		dataType: string
+		lineageTag: 16003d09-13da-4cf5-8843-85190cb3b26d
+		summarizeBy: none
+		sourceColumn: Currency Key
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Year.Month'
+		dataType: string
+		lineageTag: 0816ec07-7a04-486b-be6b-9c2edcb781f8
+		summarizeBy: none
+		sourceColumn: Year.Month
+
+		annotation SummarizationSetBy = Automatic
+
+	column Currency_YM
+		dataType: string
+		lineageTag: fd81f289-26db-4e28-b23a-204e37af7697
+		summarizeBy: none
+		sourceColumn: Currency_YM
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 11058c51-adb0-422b-b0c8-c665e3d62808
+		summarizeBy: sum
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		dataType: int64
+		formatString: 0
+		lineageTag: 43a65a7a-ba40-4b2f-b3ad-e5edc2df6974
+		summarizeBy: sum
+		sourceColumn: Month
+
+		annotation SummarizationSetBy = Automatic
+
+	partition rates_cube = m
+		mode: import
+		source =
+				// let
+				//     Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog=null, Database=null, EnableAutomaticProxyDiscovery=null]),
+				//     hive_metastore_Database = Source{[Name="hive_metastore",Kind="Database"]}[Data],
+				//     sap_cdc_bpc_temp_Schema = hive_metastore_Database{[Name="sap_cdc_bpc_temp",Kind="Schema"]}[Data],
+				//     rates_cube_Table = sap_cdc_bpc_temp_Schema{[Name="rates_cube",Kind="Table"]}[Data],
+				//     #"Filtered Rows" = Table.SelectRows(rates_cube_Table, each ([S_XCDXMYR] = "END") and ([S_XCDYOSC] = "ACTUAL")),
+				//     #"Renamed Columns" = Table.RenameColumns(#"Filtered Rows",{{"S_XCD1GOQ", "Currency Key"}, {"S_XCD3HEW", "Year.Month"}}),
+				//     #"Filtered Rows1" = Table.SelectRows(#"Renamed Columns", each ([Currency Key] = "EUR" or [Currency Key] = "GBP" or [Currency Key] = "TZS" or [Currency Key] = "USD"))
+				// in
+				//     #"Filtered Rows1"
+				
+				
+				let
+				    Source = PowerPlatform.Dataflows(null),
+				    Workspaces = Source{[Id="Workspaces"]}[Data],
+				    #"15620b26-8f27-4f67-a7a7-022c78561548" = Workspaces{[workspaceId="15620b26-8f27-4f67-a7a7-022c78561548"]}[Data],
+				    #"7992174e-a6f9-495a-b557-1174f1051e68" = #"15620b26-8f27-4f67-a7a7-022c78561548"{[dataflowId="7992174e-a6f9-495a-b557-1174f1051e68"]}[Data],
+				    cmp_rates_cube_ = #"7992174e-a6f9-495a-b557-1174f1051e68"{[entity="cmp_rates_cube",version=""]}[Data],
+				    #"Filtered Rows" = Table.SelectRows(cmp_rates_cube_, each ([CurrencyKey] = "GBP" or [CurrencyKey] = "TZS" or [CurrencyKey] = "EUR" or [CurrencyKey] = "USD") and ([S_XCDXMYR] = "END") and ([S_XCDYOSC] = "ACTUAL"))
+				in
+				    #"Filtered Rows"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,74 @@
+table Business
+	lineageTag: 999108e2-8f45-4c73-87c1-9ad475e9b79a
+
+	column Category
+		dataType: string
+		lineageTag: 364409cd-e982-4136-a979-c1a50c014116
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column Code
+		dataType: string
+		lineageTag: d6b737d5-1ad5-463a-960c-a95a6415cc5f
+		summarizeBy: none
+		sourceColumn: Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country
+		dataType: string
+		lineageTag: 842e1093-8954-458a-8856-751145458fa1
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country_Code
+		dataType: string
+		lineageTag: 0662b98b-2757-4f2a-bb49-445d3eb22f5a
+		summarizeBy: none
+		sourceColumn: Country_Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column Business
+		dataType: string
+		lineageTag: de91c094-9bd0-4305-a2a6-caa0b8207e47
+		summarizeBy: none
+		sourceColumn: Business
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Business-f28c73e9-5f5b-4ba2-90ef-c3878dec9f09 = m
+		mode: import
+		source =
+				let
+				     Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog=null, Database=null, EnableExperimentalFlagsV1_1_0=null]),
+				    production_Database = Source{[Name="production",Kind="Database"]}[Data],
+				    global_financial_Schema = production_Database{[Name="global_financial",Kind="Schema"]}[Data],
+				    shrpt_global_flatfile_business_unit_code_description_Table = global_financial_Schema{[Name="shrpt_global_flatfile_business_unit_code_description",Kind="Table"]}[Data],
+				     #"Country filter" = Table.SelectRows(shrpt_global_flatfile_business_unit_code_description_Table, each ([Country] = "Tanzania Retail")),
+				     #"Filtered Rows" = Table.SelectRows(#"Country filter", each ([Category] = "Business")),
+				     #"Renamed Columns" = Table.RenameColumns(#"Filtered Rows",{{"Description", "Business"}}),
+				     #"Removed Columns" = Table.RemoveColumns(#"Renamed Columns",{"Regional", "ingested_year", "ingested_month", "ingested_date", "ingested_timestamp"}),
+				     #"Added Custom" = Table.AddColumn(#"Removed Columns", "Country_Code", each [Country]&"_"&[Code]),
+				     #"Removed Duplicates" = Table.Distinct(#"Added Custom")
+				 in
+				     #"Removed Duplicates"
+				
+				//let
+				//    Source = PowerPlatform.Dataflows(null),
+				//    Workspaces = Source{[Id="Workspaces"]}[Data],
+				//    #"15620b26-8f27-4f67-a7a7-022c78561548" = Workspaces{[workspaceId="15620b26-8f27-4f67-a7a7-022c78561548"]}[Data],
+				//    #"e6c04dd3-664b-4f2a-9c4c-8790db8e2115" = #"15620b26-8f27-4f67-a7a7-022c78561548"{[dataflowId="e6c04dd3-664b-4f2a-9c4c-8790db8e2115"]}[Data],
+				//    cmp_business_ = #"e6c04dd3-664b-4f2a-9c4c-8790db8e2115"{[entity="cmp_business",version=""]}[Data],
+				//    #"Filtered Rows" = Table.SelectRows(cmp_business_, each ([Country] = "Tanzania Retail"))
+				//in
+				//    #"Filtered Rows"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

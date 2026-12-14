@@ -1,0 +1,38 @@
+table stg_PL_BS_Min_Dates
+	lineageTag: 01c2306f-8d80-4238-8f07-4706d131d2c3
+
+	column stg_PL_BS_Min_Dates
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 33b55375-f2b5-4b81-bb3a-aab3c39d736d
+		summarizeBy: none
+		sourceColumn: stg_PL_BS_Min_Dates
+
+		variation Variation
+			isDefault
+			relationship: cfe55ec6-f797-4059-ba66-0a5439ba4a12
+			defaultHierarchy: LocalDateTable_2b14f948-b11c-44e7-b1b5-4feea789f5ce.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition stg_PL_BS_Min_Dates = m
+		mode: import
+		source =
+				let
+				    Source = PowerPlatform.Dataflows(null),
+				    Workspaces = Source{[Id="Workspaces"]}[Data],
+				    #"15620b26-8f27-4f67-a7a7-022c78561548" = Workspaces{[workspaceId="15620b26-8f27-4f67-a7a7-022c78561548"]}[Data],
+				    #"b02c00e0-7a90-4fd8-9b6f-f7a0138a485b" = #"15620b26-8f27-4f67-a7a7-022c78561548"{[dataflowId="b02c00e0-7a90-4fd8-9b6f-f7a0138a485b"]}[Data],
+				    stg_PL_BS_Min_Dates_ = #"b02c00e0-7a90-4fd8-9b6f-f7a0138a485b"{[entity="stg_PL_BS_Min_Dates",version=""]}[Data],
+				    #"Filtered Rows" = Table.SelectRows(stg_PL_BS_Min_Dates_, each ([Country] = "Tanzania Retail") and ([TableType] = "bs")),
+				    #"Removed Other Columns" = Table.SelectColumns(#"Filtered Rows",{"MinDate"}),
+				    MinDate = #"Removed Other Columns"{0}[MinDate]
+				in
+				    MinDate
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Date
+

@@ -1,0 +1,153 @@
+table cmp_amd_mapping_status_edp
+	lineageTag: ea6bb7bb-dff7-41f9-9984-bae548e96d5e
+
+	measure test = ```
+			
+			VAR _GL_AC = MAX(cmp_amd_mapping_status_edp[GL_Account])
+			VAR _OUT = CALCULATE(MAX(Movements[GL_ACCOUNT]), Movements[GL_ACCOUNT] = _GL_AC) + 0
+			RETURN
+			IF(_OUT = 0, "No Match", "Match", 0)
+			
+			```
+		lineageTag: f644f054-2849-4070-a16a-020b4b95c0a8
+
+	column Country
+		dataType: string
+		lineageTag: 2fbbf982-695d-4d33-8182-080cfd110a3b
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column CompanyCode
+		dataType: string
+		lineageTag: 54f4e5e4-fe88-4ce7-93d6-d6821a6550a2
+		summarizeBy: none
+		sourceColumn: CompanyCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column GL_Account
+		dataType: string
+		lineageTag: 53e95084-5f3f-4a41-ac83-8027ad785441
+		summarizeBy: none
+		sourceColumn: GL_Account
+
+		annotation SummarizationSetBy = Automatic
+
+	column C_GL_Account
+		dataType: string
+		lineageTag: dbc75a74-1b16-410d-a3c0-05dd1d1f5d00
+		summarizeBy: none
+		sourceColumn: C_GL_Account
+
+		annotation SummarizationSetBy = Automatic
+
+	column Txn_Count
+		dataType: int64
+		formatString: 0
+		lineageTag: b0dfbad7-c250-4dc5-9c04-048c16c0bbf0
+		summarizeBy: sum
+		sourceColumn: Txn_Count
+
+		annotation SummarizationSetBy = Automatic
+
+	column SAP_GL_Account_Desc
+		dataType: string
+		lineageTag: 59cadf3e-eabf-402f-9d8c-8477c7ee1aa2
+		summarizeBy: none
+		sourceColumn: SAP_GL_Account_Desc
+
+		annotation SummarizationSetBy = Automatic
+
+	column SAP_GL_Account_Type
+		dataType: string
+		lineageTag: 5c0bbcdb-fdaf-4bde-a47d-74f8ccedb498
+		summarizeBy: none
+		sourceColumn: SAP_GL_Account_Type
+
+		annotation SummarizationSetBy = Automatic
+
+	column SAP_GL_Account_Creation
+		dataType: string
+		lineageTag: b7413fac-1cbf-465d-bfcc-d45f83c5c938
+		summarizeBy: none
+		sourceColumn: SAP_GL_Account_Creation
+
+		annotation SummarizationSetBy = Automatic
+
+	column MappedFlag
+		dataType: string
+		lineageTag: 75ae52a5-b49c-4a31-9ea4-9af434c6e08e
+		summarizeBy: none
+		sourceColumn: MappedFlag
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ledger
+		dataType: string
+		lineageTag: 13663931-3bae-436f-8d6d-786d413a96f2
+		summarizeBy: none
+		sourceColumn: Ledger
+
+		annotation SummarizationSetBy = Automatic
+
+	column Main_GL_Account_Group
+		dataType: string
+		lineageTag: 87579b31-598a-4226-9ead-a5221eb69635
+		summarizeBy: none
+		sourceColumn: Main_GL_Account_Group
+
+		annotation SummarizationSetBy = Automatic
+
+	column GL_Account_Group
+		dataType: string
+		lineageTag: ff3ca6a9-7417-4fd5-a5ac-258f1bfd521f
+		summarizeBy: none
+		sourceColumn: GL_Account_Group
+
+		annotation SummarizationSetBy = Automatic
+
+	column GL_Account_Group1
+		dataType: string
+		lineageTag: 351fa737-ee02-4050-a176-8f1aeb312ad3
+		summarizeBy: none
+		sourceColumn: GL_Account_Group1
+
+		annotation SummarizationSetBy = Automatic
+
+	column GL_Account_Group2
+		dataType: string
+		lineageTag: 2c3c7951-0e04-49a2-9f75-8b14419f20fb
+		summarizeBy: none
+		sourceColumn: GL_Account_Group2
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Missing AMD GL Account' =
+			
+			VAR _OUT = LOOKUPVALUE(Movements[C_GL_Account], Movements[C_GL_Account], cmp_amd_mapping_status_edp[C_GL_Account])
+			RETURN
+			_OUT
+		lineageTag: 1621a073-16e5-463c-a91e-c94ae6f4c874
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition cmp_amd_mapping_status_edp = m
+		mode: import
+		source =
+				let
+				    Source = PowerPlatform.Dataflows(null),
+				    Workspaces = Source{[Id="Workspaces"]}[Data],
+				    #"15620b26-8f27-4f67-a7a7-022c78561548" = Workspaces{[workspaceId="15620b26-8f27-4f67-a7a7-022c78561548"]}[Data],
+				    #"fb689753-c67b-41f7-ad0b-e877d4635951" = #"15620b26-8f27-4f67-a7a7-022c78561548"{[dataflowId="fb689753-c67b-41f7-ad0b-e877d4635951"]}[Data],
+				    cmp_amd_mapping_status_edp_ = #"fb689753-c67b-41f7-ad0b-e877d4635951"{[entity="cmp_amd_mapping_status_edp",version=""]}[Data],
+				    #"Filtered Rows" = Table.SelectRows(cmp_amd_mapping_status_edp_, each ([Country] = "Tanzania Retail") and ([SAP_GL_Account_Type] = "PL") and ([MappedFlag] = "No"))
+				in
+				    #"Filtered Rows"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

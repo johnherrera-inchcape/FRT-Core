@@ -1,0 +1,49 @@
+table 'Account Plan'
+	lineageTag: 58300323-6fdf-4259-86ca-9acadecb1dc9
+
+	column YC_GLACCT
+		dataType: string
+		lineageTag: 9adb2ed4-3223-4105-afcc-8816d53a36e5
+		summarizeBy: none
+		sourceColumn: YC_GLACCT
+
+		annotation SummarizationSetBy = Automatic
+
+	column Account_Name
+		dataType: string
+		lineageTag: bb91ec79-e536-4498-9559-bfb4d6647b4e
+		summarizeBy: none
+		sourceColumn: Account_Name
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Account Plan-5b7581e3-d0bb-4778-94cf-09cca86e9d8f' = m
+		mode: import
+		source =
+				let
+				     Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog=null, Database=null, EnableExperimentalFlagsV1_1_0=null]),
+				    reporting_Database = Source{[Name="reporting",Kind="Database"]}[Data],
+				    global_fi_reporting_Schema = reporting_Database{[Name="global_fi_reporting",Kind="Schema"]}[Data],
+				    bic_gl_account_attr_vw_View = global_fi_reporting_Schema{[Name="bic_gl_account_attr_vw",Kind="View"]}[Data],
+				     #"Filtered Rows" = Table.SelectRows(bic_gl_account_attr_vw_View, each ([YCCHRT_AC] = "INCH") and ([BAL_FLAG] = "") and ([LOGSYS] = "INPODPC300")),
+				     #"Removed Columns" = Table.RemoveColumns(#"Filtered Rows",{"OHREQUID", "DATAPAKID", "RECORD", "LOGSYS", "YCCHRT_AC", "BAL_FLAG", "INCST_FLAG", "SEM_POSIT", "SOURSYSTEM", "GLACCEXT", "ingested_year", "ingested_month", "ingested_date", "ingested_timestamp"}),
+				     #"Merged Queries" = Table.NestedJoin(#"Removed Columns", {"YC_GLACCT"}, #"Account Name", {"YC_GLACCT"}, "Account Name", JoinKind.LeftOuter),
+				     #"Expanded Nombre Cuentas" = Table.ExpandTableColumn(#"Merged Queries", "Account Name", {"TXTLG"}, {"Account Name.TXTLG"}),
+				     #"Renamed Columns" = Table.RenameColumns(#"Expanded Nombre Cuentas",{{"Account Name.TXTLG", "Account_Name"}}),
+				     #"Removed Columns1" = Table.RemoveColumns(#"Renamed Columns",{"Region"})
+				 in
+				     #"Removed Columns1"
+				
+				//let
+				//    Source = PowerPlatform.Dataflows(null),
+				//    Workspaces = Source{[Id="Workspaces"]}[Data],
+				//    #"15620b26-8f27-4f67-a7a7-022c78561548" = Workspaces{[workspaceId="15620b26-8f27-4f67-a7a7-022c78561548"]}[Data],
+				//    #"e938afd4-8ad3-46db-b1fe-b8822b16ff7a" = #"15620b26-8f27-4f67-a7a7-022c78561548"{[dataflowId="e938afd4-8ad3-46db-b1fe-b8822b16ff7a"]}[Data],
+				//    cmp_AccountPlan_ = #"e938afd4-8ad3-46db-b1fe-b8822b16ff7a"{[entity="cmp_AccountPlan",version=""]}[Data]
+				//in
+				//    cmp_AccountPlan_
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

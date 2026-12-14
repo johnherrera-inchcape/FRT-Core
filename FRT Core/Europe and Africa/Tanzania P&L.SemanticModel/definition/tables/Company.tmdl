@@ -1,0 +1,54 @@
+table Company
+	lineageTag: f99d6fe2-642b-4449-9a48-47306055337d
+
+	column COMP_CODE
+		dataType: string
+		lineageTag: d5726a3d-4f07-42f2-b8f8-2eb9a15f2cac
+		summarizeBy: none
+		sourceColumn: COMP_CODE
+
+		annotation SummarizationSetBy = Automatic
+
+	column Company
+		dataType: string
+		lineageTag: 92d9ec6c-f815-44a5-84c9-3bd4db518847
+		summarizeBy: none
+		sourceColumn: Company
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Company-7f774cd5-a396-4919-a253-54614542ff28 = m
+		mode: import
+		source =
+				let
+				    Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog=null, Database=null, EnableExperimentalFlagsV1_1_0=null]),
+				    reporting_Database = Source{[Name="reporting",Kind="Database"]}[Data],
+				    global_fi_reporting_Schema = reporting_Database{[Name="global_fi_reporting",Kind="Schema"]}[Data],
+				    bic_company_text_vw_View = global_fi_reporting_Schema{[Name="bic_company_text_vw",Kind="View"]}[Data],
+				    #"Merged Queries" = Table.NestedJoin(bic_company_text_vw_View, {"COMP_CODE"}, Movements, {"YCSRCCC"}, "Movimientos", JoinKind.LeftOuter),
+				    #"Expanded Movimientos" = Table.ExpandTableColumn(#"Merged Queries", "Movimientos", {"YCSRCCC"}, {"Movimientos.YCSRCCC"}),
+				    #"Filtered Rows1" = Table.SelectRows(#"Expanded Movimientos", each ([Movimientos.YCSRCCC] <> null)),
+				    #"Removed Duplicates" = Table.Distinct(#"Filtered Rows1"),
+				    #"Removed Columns" = Table.RemoveColumns(#"Removed Duplicates",{"OHREQUID", "DATAPAKID", "RECORD", "ingested_year", "ingested_month", "ingested_date", "ingested_timestamp", "Movimientos.YCSRCCC"}),
+				    #"Appended Query" = Table.Combine({#"Removed Columns", ComElimination}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Appended Query",{{"TXTMD", "Company"}})
+				in
+				    #"Renamed Columns"
+				
+				
+				
+				// let
+				//     Source = PowerPlatform.Dataflows(null),
+				//     Workspaces = Source{[Id="Workspaces"]}[Data],
+				//     #"15620b26-8f27-4f67-a7a7-022c78561548" = Workspaces{[workspaceId="15620b26-8f27-4f67-a7a7-022c78561548"]}[Data],
+				//     #"85e0c9eb-457f-448d-8538-c98a7bcfabba" = #"15620b26-8f27-4f67-a7a7-022c78561548"{[dataflowId="85e0c9eb-457f-448d-8538-c98a7bcfabba"]}[Data],
+				//     cmp_Company_ = #"85e0c9eb-457f-448d-8538-c98a7bcfabba"{[entity="cmp_Company",version=""]}[Data],
+				//     #"Filtered Rows" = Table.SelectRows(cmp_Company_, each ([Country] = null or [Country] = "Tanzania Retail")),
+				//     #"Removed Columns" = Table.RemoveColumns(#"Filtered Rows",{"Country"})
+				// in
+				//     #"Removed Columns"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+
