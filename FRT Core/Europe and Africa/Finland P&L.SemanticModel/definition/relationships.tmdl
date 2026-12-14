@@ -1,0 +1,117 @@
+relationship 89bf48f7-9e0b-40cd-81bb-dbda152b2c40
+	crossFilteringBehavior: bothDirections
+	toCardinality: many
+	fromColumn: Movimientos.GL_ACCOUNT
+	toColumn: 'Account Plan'.YC_GLACCT
+
+relationship c7081b60-5e41-4b19-a8d8-250c45b79cca
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Calendar.Date
+	toColumn: LocalDateTable_19eb7ce0-040d-4607-9561-3053b69d9dc5.Date
+
+relationship d77248ae-046d-4289-b5e5-14cf24097bcd
+	fromColumn: Movimientos.DateMov
+	toColumn: Calendar.Date
+
+relationship 662fff0f-afd5-43c0-a57c-a409e818785d
+	crossFilteringBehavior: bothDirections
+	toCardinality: many
+	fromColumn: Movimientos.C_GL_Account
+	toColumn: Transaction.GL_Account
+
+relationship c1441369-5e75-48bd-8add-f5e924778a02
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Transaction.ingested_timestamp
+	toColumn: LocalDateTable_20c27703-23bd-42cb-b33c-a9541e1a43ee.Date
+
+relationship b56e7c05-a56b-42fe-ba13-71f1de4c9661
+	fromColumn: Movimientos.YCSRCCC
+	toColumn: Company.COMP_CODE
+
+relationship 0f630b60-a761-44ca-af29-a57237aa0e4f
+	fromColumn: Movimientos.SRCTAG
+	toColumn: Source.Source
+
+relationship 56473734-5b5f-45a6-9737-eae3bcaf6f18
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Weekly.DATE
+	toColumn: LocalDateTable_037e2746-a99f-428f-8a7e-ad00fca055d2.Date
+
+relationship d58a9d38-5452-4745-b2a3-9956c45c1d5b
+	fromColumn: Movimientos.Country_BusinessUnitCode
+	toColumn: BusinessUnit_lookup.Country_BusinessUnitCode
+
+relationship a968b19e-7221-688d-09bf-64d04c3afa72
+	toCardinality: many
+	fromColumn: Weekly.KeyLink_Weekly
+	toColumn: Movimientos.Country_KeyLink_Weekly
+
+relationship bcb80066-bcee-4bca-858a-0f5df2a2cbbd
+	fromColumn: BusinessUnit_lookup.Country_BranchCode
+	toColumn: BranchOffice.Country_Code
+
+relationship 2c37a416-8993-42ca-bcae-0c7a072a6efd
+	fromColumn: BusinessUnit_lookup.Country_BusinessAreaCode
+	toColumn: BusinessArea.Country_Code
+
+relationship d1f51c07-4c94-4876-b032-36ad80e2ed25
+	fromColumn: BusinessUnit_lookup.Country_BusinessLineCode
+	toColumn: BusinessLine.Country_Code
+
+relationship b2edf864-c314-4df1-aa6a-b816876a758b
+	fromColumn: BusinessUnit_lookup.Country_BrandCode
+	toColumn: Brand.Country_Code
+
+relationship f211e976-12b6-4d1e-9757-1f3d180fb4cd
+	fromColumn: BusinessUnit_lookup.Country_CompanyCode
+	toColumn: Business.Country_Code
+
+relationship a6e581c6-c5a1-5a45-c411-2e5404f57b4b
+	crossFilteringBehavior: bothDirections
+	toCardinality: many
+	fromColumn: Pivot.'PUC Inchcape SAP.Country_GL_Account'
+	toColumn: Movimientos.Country_GL_Account
+
+relationship 38c50b6d-1bc8-4df9-b47e-bd3cb364ec14
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Movimientos.ModifiedTimestamp
+	toColumn: LocalDateTable_d23ec97b-ab7b-4aee-b181-0a8383aba8db.Date
+
+relationship 9a22f418-b8e3-4518-ba6e-f664e3123644
+	joinOnDateBehavior: datePartOnly
+	fromColumn: BusinessUnit_lookup.ModifiedTimestamp
+	toColumn: LocalDateTable_39c56ded-b4af-4b63-a022-163c8e7fe554.Date
+
+relationship 2edfc52a-ccbe-4e03-8322-96c7ba1fa1db
+	joinOnDateBehavior: datePartOnly
+	fromColumn: rates_cube.MODIFIED_TIMESTAMP
+	toColumn: LocalDateTable_73ec1474-ec38-44cc-8810-25029d3a9c0c.Date
+
+relationship 17176daa-511b-9be6-f520-820b80929f4f
+	fromColumn: Movimientos.Curency_YM
+	toColumn: rates_cube.Currency_YM
+
+relationship AutoDetected_5e4c174e-93aa-4abc-970a-1e1b92b60c3a
+	fromColumn: cmp_amd_mapping_status_edp.Country
+	toColumn: Business.Country
+
+relationship a9428c1d-b06a-1915-8187-4fa14fc93890
+	crossFilteringBehavior: bothDirections
+	toCardinality: many
+	fromColumn: Movimientos.Country
+	toColumn: cmp_amd_mapping_status_edp.Country
+
+relationship AutoDetected_e2f2f016-80b1-4372-af2a-f77cd2ce88ff
+	isActive: false
+	fromColumn: rates_cube.CurrencyKey
+	toColumn: 'Currency Conversion'.Currency
+
+relationship 55edbc38-2c38-3ba6-1b28-c169531035bb
+	fromColumn: Movimientos.ThirdCode
+	toColumn: Combined.CombinedCode
+
+relationship 258b1f09-2f80-4a5a-a889-fc678050bec8
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_refresh.'Date Of Refresh'
+	toColumn: LocalDateTable_d6d75e1d-c866-46ff-868a-b8a4e292a36e.Date
+

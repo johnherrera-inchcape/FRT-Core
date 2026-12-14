@@ -1,0 +1,77 @@
+table BusinessArea
+	lineageTag: 2b011459-b328-41cc-95e3-fd78d9e2a36f
+
+	column Category
+		dataType: string
+		lineageTag: 525390d2-5f55-4f67-a943-bdcc34b2f87c
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country
+		dataType: string
+		lineageTag: 74d53301-3d9f-45d8-acb9-d3f88f50fa1c
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country_Code
+		dataType: string
+		lineageTag: faeaa6c1-d263-4756-890e-a8a3325b6dc4
+		summarizeBy: none
+		sourceColumn: Country_Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column BusinessArea
+		dataType: string
+		lineageTag: c8081429-0923-4ad3-92ed-47e604fc0fb5
+		summarizeBy: none
+		sourceColumn: BusinessArea
+
+		annotation SummarizationSetBy = Automatic
+
+	column Code
+		dataType: string
+		lineageTag: c262c732-cecc-4d27-8181-1e25da6722f6
+		summarizeBy: none
+		sourceColumn: Code
+
+		annotation SummarizationSetBy = Automatic
+
+	partition BusinessArea-93d84ac7-1195-4ac8-88b6-85da11816b2c = m
+		mode: import
+		source =
+				let
+				    Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog=null, Database=null, EnableExperimentalFlagsV1_1_0=null]),
+				    production_Database = Source{[Name="production",Kind="Database"]}[Data],
+				    global_financial_Schema = production_Database{[Name="global_financial",Kind="Schema"]}[Data],
+				    shrpt_global_flatfile_business_unit_code_description_Table = global_financial_Schema{[Name="shrpt_global_flatfile_business_unit_code_description",Kind="Table"]}[Data],
+				    #"Country Filter" = Table.SelectRows(shrpt_global_flatfile_business_unit_code_description_Table, each ([Category] = "Value driver") and ([Country] = "Finland Distribution" or [Country] = "Finland Retail")),
+				    #"Removed Columns" = Table.RemoveColumns(#"Country Filter",{ "Regional", "ingested_year", "ingested_month", "ingested_date", "ingested_timestamp"}),
+				    #"Removed Duplicates" = Table.Distinct(#"Removed Columns"),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Removed Duplicates",{{"Code", Int64.Type}}),
+				    #"Added Custom" = Table.AddColumn(#"Changed Type", "Custom", each Number.ToText ([Code], "00")),
+				    #"Removed Columns1" = Table.RemoveColumns(#"Added Custom",{"Code"}),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Removed Columns1",{{"Custom", "Code"}}),
+				    #"Added Custom1" = Table.AddColumn(#"Renamed Columns1", "Country_Code", each [Country]&"_"&[Code]),
+				    #"Renamed Columns" = Table.RenameColumns(#"Added Custom1",{{"Description", "BusinessArea"}})
+				in
+				    #"Renamed Columns"
+				
+				// let
+				//     Source = PowerPlatform.Dataflows(null),
+				//     Workspaces = Source{[Id="Workspaces"]}[Data],
+				//     #"15620b26-8f27-4f67-a7a7-022c78561548" = Workspaces{[workspaceId="15620b26-8f27-4f67-a7a7-022c78561548"]}[Data],
+				//     #"701b75b2-ae1e-4556-9d08-1b8130efe3fb" = #"15620b26-8f27-4f67-a7a7-022c78561548"{[dataflowId="701b75b2-ae1e-4556-9d08-1b8130efe3fb"]}[Data],
+				//     cmp_BusinessArea_ = #"701b75b2-ae1e-4556-9d08-1b8130efe3fb"{[entity="cmp_BusinessArea",version=""]}[Data],
+				//     #"Filtered Rows" = Table.SelectRows(cmp_BusinessArea_, each ([Country] = "Finland Distribution" or [Country] = "Finland Retail"))
+				// in
+				//     #"Filtered Rows"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

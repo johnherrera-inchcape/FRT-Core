@@ -1,0 +1,37 @@
+table stg_PL_BS_Min_Dates
+	lineageTag: 6902191a-8fda-497c-96fd-df1a80da2ce1
+
+	column stg_PL_BS_Min_Dates
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 0b998b6b-6109-4edb-80f1-ade06ca9d5eb
+		summarizeBy: none
+		sourceColumn: stg_PL_BS_Min_Dates
+
+		variation Variation
+			isDefault
+			relationship: 785a5950-dde3-40ea-bd12-c0a7593c620c
+			defaultHierarchy: LocalDateTable_e44f0d5e-f1d3-4a59-9b1c-5448055c830b.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition stg_PL_BS_Min_Dates = m
+		mode: import
+		source =
+				let
+				    Source = PowerPlatform.Dataflows(null),
+				    Workspaces = Source{[Id="Workspaces"]}[Data],
+				    #"15620b26-8f27-4f67-a7a7-022c78561548" = Workspaces{[workspaceId="15620b26-8f27-4f67-a7a7-022c78561548"]}[Data],
+				    #"b02c00e0-7a90-4fd8-9b6f-f7a0138a485b" = #"15620b26-8f27-4f67-a7a7-022c78561548"{[dataflowId="b02c00e0-7a90-4fd8-9b6f-f7a0138a485b"]}[Data],
+				    stg_PL_BS_Min_Dates_ = #"b02c00e0-7a90-4fd8-9b6f-f7a0138a485b"{[entity="stg_PL_BS_Min_Dates",version=""]}[Data],
+				    #"Filtered Rows" = Table.SelectRows(stg_PL_BS_Min_Dates_, each ([Country] = "Finland Distribution" or [Country] = "Finland Retail") and ([TableType] = "bs")),
+				    #"Calculated Earliest" = List.Min(#"Filtered Rows"[MinDate])
+				in
+				    #"Calculated Earliest"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Date
+

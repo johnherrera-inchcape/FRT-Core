@@ -1,0 +1,128 @@
+table rates_cube
+	lineageTag: 5c077652-bd1d-4f5f-bdd7-53f050042bf9
+
+	column S_XCDYOSC
+		dataType: string
+		lineageTag: 370b38ea-06f0-4d14-b6d5-6dfc43f5800c
+		summarizeBy: none
+		sourceColumn: S_XCDYOSC
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Currency Key'
+		dataType: string
+		lineageTag: 6df462b8-a7d8-4c08-9077-cf8334049732
+		summarizeBy: none
+		sourceColumn: Currency Key
+
+		annotation SummarizationSetBy = Automatic
+
+	column S_XCDXMYR
+		dataType: string
+		lineageTag: 7fb62e0e-7484-4ad7-a7f0-3a4d0494cfb8
+		summarizeBy: none
+		sourceColumn: S_XCDXMYR
+
+		annotation SummarizationSetBy = Automatic
+
+	column S_XCDF3JE
+		dataType: string
+		lineageTag: e7cf8111-57c5-4aab-ae77-55f25cf5bacf
+		summarizeBy: none
+		sourceColumn: S_XCDF3JE
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Year.Month'
+		dataType: string
+		lineageTag: 30fc7aa7-32a8-4119-93c3-bfa7451a7557
+		summarizeBy: none
+		sourceColumn: Year.Month
+
+		annotation SummarizationSetBy = Automatic
+
+	column S_SDATA
+		dataType: double
+		lineageTag: bcfee25c-8320-4609-a895-83fcf2b1e2fc
+		summarizeBy: sum
+		sourceColumn: S_SDATA
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column MODIFIED_TIMESTAMP
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 64f4f9db-dab9-429c-937a-c7c31bccf2be
+		summarizeBy: none
+		sourceColumn: MODIFIED_TIMESTAMP
+
+		variation Variation
+			isDefault
+			relationship: 2edfc52a-ccbe-4e03-8322-96c7ba1fa1db
+			defaultHierarchy: LocalDateTable_73ec1474-ec38-44cc-8810-25029d3a9c0c.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column Currency_YM
+		dataType: string
+		lineageTag: 7359933c-2ebb-49ff-bd3a-f477b455bef4
+		summarizeBy: none
+		sourceColumn: Currency_YM
+
+		annotation SummarizationSetBy = Automatic
+
+	column CurrencyKey
+		dataType: string
+		lineageTag: 7e9bbb7e-8622-487a-97a9-b78282e481e2
+		summarizeBy: none
+		sourceColumn: CurrencyKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 6f092098-3e84-495d-9b2a-910b63d375c3
+		summarizeBy: sum
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		dataType: int64
+		formatString: 0
+		lineageTag: 752b4706-c9ef-478b-b5bf-68aa27dd515b
+		summarizeBy: sum
+		sourceColumn: Month
+
+		annotation SummarizationSetBy = Automatic
+
+	partition rates_cube = m
+		mode: import
+		source =
+				// let
+				//     Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog=null, Database=null, EnableAutomaticProxyDiscovery=null]),
+				//     hive_metastore_Database = Source{[Name="hive_metastore",Kind="Database"]}[Data],
+				//     sap_cdc_bpc_temp_Schema = hive_metastore_Database{[Name="sap_cdc_bpc_temp",Kind="Schema"]}[Data],
+				//     rates_cube_Table = sap_cdc_bpc_temp_Schema{[Name="rates_cube",Kind="Table"]}[Data],
+				//     #"Filtered Rows" = Table.SelectRows(rates_cube_Table, each ([S_XCDXMYR] = "AVG") and ([S_XCDYOSC] = "ACTUAL")),
+				//     #"Renamed Columns" = Table.RenameColumns(#"Filtered Rows",{{"S_XCD1GOQ", "Currency Key"}, {"S_XCD3HEW", "Year.Month"}})
+				// in
+				//     #"Renamed Columns"
+				
+				let
+				    Source = PowerPlatform.Dataflows(null),
+				    Workspaces = Source{[Id="Workspaces"]}[Data],
+				    #"15620b26-8f27-4f67-a7a7-022c78561548" = Workspaces{[workspaceId="15620b26-8f27-4f67-a7a7-022c78561548"]}[Data],
+				    #"7992174e-a6f9-495a-b557-1174f1051e68" = #"15620b26-8f27-4f67-a7a7-022c78561548"{[dataflowId="7992174e-a6f9-495a-b557-1174f1051e68"]}[Data],
+				    cmp_rates_cube_ = #"7992174e-a6f9-495a-b557-1174f1051e68"{[entity="cmp_rates_cube",version=""]}[Data],
+				    #"Filtered Rows" = Table.SelectRows(cmp_rates_cube_, each ([S_XCDYOSC] = "ACTUAL") and ([S_XCDXMYR] = "AVG") and ([Currency Key] = "GBP" or [Currency Key] = "EUR"))
+				in
+				    #"Filtered Rows"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

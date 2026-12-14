@@ -1,0 +1,32 @@
+table dim_refresh
+	lineageTag: 0c3b7966-d4fc-4c63-b568-986660ad34a7
+
+	column 'Date Of Refresh'
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: f62c2229-4678-41c6-ab90-deaf33da72b7
+		summarizeBy: none
+		sourceColumn: Date Of Refresh
+
+		variation Variation
+			isDefault
+			relationship: 2e36e8fe-362c-4006-bfc9-5584368d9ca2
+			defaultHierarchy: LocalDateTable_caf29110-1171-4032-962b-435569ce36f9.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_refresh = m
+		mode: import
+		source =
+				let
+				    Source = DateTime.LocalNow(),
+				    #"Converted to Table" = #table(1, {{Source}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Converted to Table",{{"Column1", "Date Of Refresh"}}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Renamed Columns",{{"Date Of Refresh", type datetime}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
