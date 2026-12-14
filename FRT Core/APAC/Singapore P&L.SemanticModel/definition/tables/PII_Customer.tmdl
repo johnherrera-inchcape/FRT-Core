@@ -1,0 +1,48 @@
+table PII_Customer
+	lineageTag: 77bd8b33-b8fc-4d0f-9a8b-ce735809c27a
+
+	column PII_Customer
+		lineageTag: ab203c19-82f2-4071-8f3f-71d6ff18a3b1
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'PII_Customer Order'
+
+		relatedColumnDetails
+			groupByColumn: 'PII_Customer Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'PII_Customer Fields'
+		isHidden
+		lineageTag: 6eb36ba1-1f4c-4b23-8f64-4dcaa12cf05b
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'PII_Customer Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'PII_Customer Order'
+		isHidden
+		formatString: 0
+		lineageTag: 0f430ab3-4623-4b96-a1e6-b8c46afb4e12
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition PII_Customer = calculated
+		mode: import
+		source =
+				{
+				    ("ThirdPartyName", NAMEOF('Combined'[Vendor]), 0),
+				    ("ThirdPartyCode", NAMEOF('Combined'[CombinedCode]), 1)
+				}
+
+	annotation PBI_Id = 0cad91dd85f144bfbc1a91fd59b52ed6
+

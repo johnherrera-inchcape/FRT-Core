@@ -1,0 +1,66 @@
+table Parameter_ComparativePL
+	lineageTag: 3aa78ba0-771e-49c3-a9fe-17dab41afcfd
+
+	column H1
+		lineageTag: 0931b0d2-932a-43fe-9e39-cbaca68b1beb
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Parameter_ComparativePL Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Parameter_ComparativePL Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Parameter_ComparativePL Fields'
+		isHidden
+		lineageTag: a37ab1b7-d76f-4dd6-a62b-4406e4262d67
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Parameter_ComparativePL Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Parameter_ComparativePL Order'
+		isHidden
+		formatString: 0
+		lineageTag: adaa99d9-61fa-40e2-970c-fb37fb943f5f
+		summarizeBy: none
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Key = ```
+			
+			SWITCH(TRUE(),
+			    Parameter_ComparativePL[Parameter_ComparativePL Order] = 2, 1, 
+			    Parameter_ComparativePL[Parameter_ComparativePL Order] = 3, 2,
+			    0
+			)
+			```
+		formatString: 0
+		lineageTag: a4747741-193b-48cf-9739-0418244509a4
+		summarizeBy: count
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Parameter_ComparativePL = calculated
+		mode: import
+		source =
+				{
+				    ("Account", NAMEOF('PL Group'[Level1]), -1 ),
+				    ("Business Area", NAMEOF('Business Unit Code Description'[BusinessArea]), 0),
+				    ("Brand", NAMEOF('Business Unit Code Description'[Brand]), 1),
+				    ("AOP", NAMEOF('PL Group'[Level1]), 2),
+				    ("Weekly", NAMEOF('PL Group'[Level1]), 3)
+				
+				}
+
+	annotation PBI_Id = 56314e31c18646d2821d87a0c2c11852
+

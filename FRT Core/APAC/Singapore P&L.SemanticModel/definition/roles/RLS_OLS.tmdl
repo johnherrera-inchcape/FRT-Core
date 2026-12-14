@@ -1,0 +1,26 @@
+role RLS_OLS
+	modelPermission: read
+
+	tablePermission Country_CompanyCode = ```
+			VAR _Access = 
+			    FILTER(
+			        UserAccess,
+			        UserAccess[Email] = USERPRINCIPALNAME() &&
+			        UserAccess[PIIAccess] = "N" &&
+			        
+			        (ISBLANK(UserAccess[Country]) || UserAccess[Country] = Country_CompanyCode[Country]
+			        )
+			    )
+			
+			RETURN
+			COUNTROWS(_Access)>0
+			```
+
+	tablePermission Parameter_H1 = [H1 Order] <> 4
+
+	tablePermission UserAccess = [Email] = USERPRINCIPALNAME()
+
+	tablePermission PII_Customer = [PII_Customer] == "ThirdPartyCode"
+
+	annotation PBI_Id = d3bf344ff62e4d0788a4df3a2ce8a336
+

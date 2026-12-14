@@ -1,0 +1,201 @@
+table 'BS Group'
+	lineageTag: 6299ada6-b528-4d1c-8c61-7e9c0bd37fed
+
+	column GL_ACCOUNT
+		dataType: string
+		lineageTag: b71e7ff4-02f2-40f7-b444-9b6bbfe8f76d
+		summarizeBy: none
+		sourceColumn: GL_ACCOUNT
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column COMP_CODE
+		dataType: string
+		lineageTag: 2a4a8e04-88d1-474b-9898-6daec1058805
+		summarizeBy: none
+		sourceColumn: COMP_CODE
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column BPC_CODE
+		dataType: string
+		lineageTag: e64031cb-9c56-4851-9f14-2fa6c9d27a41
+		summarizeBy: none
+		sourceColumn: BPC_CODE
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column GL_DESC
+		dataType: string
+		lineageTag: 74b61635-1967-4812-b540-9ca211d427cf
+		summarizeBy: none
+		sourceColumn: GL_DESC
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column BPC_DESC
+		dataType: string
+		lineageTag: 881e2fc1-6872-4483-8de0-270943cb8db0
+		summarizeBy: none
+		sourceColumn: BPC_DESC
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Parent1
+		dataType: string
+		lineageTag: 0f67df84-f9d2-4b38-9afd-63030c61c977
+		summarizeBy: none
+		sourceColumn: Parent1
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Parent2
+		dataType: string
+		lineageTag: b7eb019a-a01b-4df6-984d-dee6ca9b421a
+		summarizeBy: none
+		sourceColumn: Parent2
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Parent3
+		dataType: string
+		lineageTag: 5f7beff5-315c-410b-8dcb-18c6d9b28e79
+		summarizeBy: none
+		sourceColumn: Parent3
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Parent4
+		dataType: string
+		lineageTag: f2f71732-6b22-4fbf-94f9-3219cbd8125c
+		summarizeBy: none
+		sourceColumn: Parent4
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Level1
+		dataType: string
+		lineageTag: 8849c6c8-640f-43dd-ae34-6e3ce8c32715
+		summarizeBy: none
+		sourceColumn: Level1
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Level2
+		dataType: string
+		lineageTag: cb7d6a6b-7e48-4667-806a-2ee475353e98
+		summarizeBy: none
+		sourceColumn: Level2
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Level3
+		dataType: string
+		lineageTag: 6d792121-67a9-4a67-8701-85dfd625a269
+		summarizeBy: none
+		sourceColumn: Level3
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Level4
+		dataType: string
+		lineageTag: 33729aa8-f50c-4f49-9ba0-e6bb0907b509
+		summarizeBy: none
+		sourceColumn: Level4
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Level5
+		dataType: string
+		lineageTag: 021dbc9b-431b-4351-bf87-c46f0b343c3d
+		summarizeBy: none
+		sourceColumn: Level5
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Group
+		dataType: string
+		lineageTag: b607437d-fbb3-4ed8-b4b4-16f5ea1ff9bc
+		summarizeBy: none
+		sourceColumn: Group
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'GL Account Description'
+		dataType: string
+		lineageTag: e0535ea2-3dc5-475e-902b-c2e5fa2e83dc
+		summarizeBy: none
+		sourceColumn: GL Account Description
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column CC_GLAccount
+		dataType: string
+		lineageTag: 8f0c740d-93e1-41b6-8e5a-64b5a44ceba1
+		summarizeBy: none
+		sourceColumn: CC_GLAccount
+
+		annotation SummarizationSetBy = Automatic
+
+	column Parent5
+		dataType: string
+		lineageTag: 42c081e3-9d7e-4fb6-b521-78275bad3c6a
+		summarizeBy: none
+		sourceColumn: Parent5
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'BS Group' = m
+		mode: import
+		queryGroup: Dataflows
+		source =
+				let
+				    Source = PowerPlatform.Dataflows(null),
+				    Workspaces = Source{[Id="Workspaces"]}[Data],
+				    #"15620b26-8f27-4f67-a7a7-022c78561548" = Workspaces{[workspaceId="15620b26-8f27-4f67-a7a7-022c78561548"]}[Data],
+				    #"049e2a70-e547-4e9a-9eb7-bd0dfbd10a44" = #"15620b26-8f27-4f67-a7a7-022c78561548"{[dataflowId="049e2a70-e547-4e9a-9eb7-bd0dfbd10a44"]}[Data],
+				    cmp_apac_amd_v2_BS_ = #"049e2a70-e547-4e9a-9eb7-bd0dfbd10a44"{[entity="cmp_apac_amd_v2_BS",version=""]}[Data],
+				    #"Filtered Rows" = Table.SelectRows(cmp_apac_amd_v2_BS_, each ([COMP_CODE] = null or [COMP_CODE] = "" or (List.Contains(Company_Code_List, [COMP_CODE])))),
+				    #"Inserted Merged Column" = Table.AddColumn(#"Filtered Rows", "GL_ACC_DESC", each Text.Combine({[GL_ACCOUNT], [GL_DESC]}, " - "), type text),
+				    #"Renamed Columns" = Table.RenameColumns(#"Inserted Merged Column",{{"GL_ACC_DESC", "GL Account Description"}, {"Child1", "Level1"}, {"Child2", "Level2"}, {"Child3", "Level3"}, {"Child4", "Level4"}, {"Child5", "Level5"}})
+				in
+				    #"Renamed Columns"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,189 @@
+expression ComElimination =
+		let
+		    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WsjC2NFDSUfIP8XANClaKjQUA", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [COMP_CODE = _t, TXTMD = _t]),
+		    #"Changed Type" = Table.TransformColumnTypes(Source,{{"COMP_CODE", type text}, {"TXTMD", type text}})
+		in
+		    #"Changed Type"
+	lineageTag: 9ed2c7ef-b458-4d55-915a-f5002d409f2e
+	queryGroup: 'Supplemental Tables'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression RangeStart = #datetime(2024, 1, 1, 0, 0, 0) meta [IsParameterQuery=true, Type="DateTime", IsParameterQueryRequired=true]
+	lineageTag: 95cdfe91-44aa-4d41-b066-b242815df515
+	queryGroup: 'Need to Filter\Parameters'
+
+	annotation PBI_ResultType = DateTime
+
+	annotation PBI_NavigationStepName = Navigation
+
+expression RangeEnd = #datetime(2026, 12, 31, 0, 0, 0) meta [IsParameterQuery=true, Type="DateTime", IsParameterQueryRequired=true]
+	lineageTag: 68276eee-7126-415e-8bf5-9faae21931ff
+	queryGroup: 'Need to Filter\Parameters'
+
+	annotation PBI_ResultType = DateTime
+
+	annotation PBI_NavigationStepName = Navigation
+
+expression DateKey =
+		let
+		    Source = (x as datetime) => Date.Year(x)*10000 + Date.Month(x)*100 + Date.Day(x)
+		in
+		    Source
+	lineageTag: fbe02043-880d-4ab0-965f-d52a7db557f2
+	queryGroup: 'Need to Filter\Parameters'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Function
+
+expression DataSource = "global_financial_temp" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 485a791d-3de9-4999-a92a-9115f558df01
+	queryGroup: 'Need to Filter\Parameters'
+
+	annotation PBI_ResultType = Text
+
+	annotation PBI_NavigationStepName = Navigation
+
+expression DataSource2 = "global_financial_temp" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: ac0198f8-5c12-4f1e-919e-2ce32f096be1
+	queryGroup: 'Need to Filter\Parameters'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+
+/// filter for rates cube
+expression Currency_ = "SGD" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: f616c501-a8b9-46b1-8eba-8305c4eb6d9f
+	queryGroup: 'Need to Filter\Parameters'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+
+/// filter for combined table
+expression CountryKey_ = "SG" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 3f5f18a4-8e23-4531-83dd-6f1ba76d35af
+	queryGroup: 'Need to Filter\Parameters'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+
+/// filter for Txn
+expression Country_ = "Singapore" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 0f5c3936-0f20-4c83-9da4-29c97a80ca4b
+	queryGroup: 'Need to Filter\Parameters'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+
+expression Country_Curr_Ref = ```
+		let
+		    Query = 
+		    "
+		select DISTINCT
+		
+		    `CompanyCode`,
+		    `Country`,
+		    `LocalCurrency`,
+		    `CountryKey`
+		
+		
+		from
+		    reporting.apac_fi_reporting.apac_movements_bs_vw 
+		    ",
+		
+		    Source = Value.NativeQuery(Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog="reporting_dev", Database=null, EnableAutomaticProxyDiscovery=null]){[Name="reporting_dev",Kind="Database"]}[Data], Query, null, [EnableFolding=true]),
+		    #"Removed Duplicates" = Table.Distinct(Source, {"CompanyCode", "Country"}),
+		    #"Filtered Rows" = Table.SelectRows(#"Removed Duplicates", each ([Country] = "Singapore Retail"))
+		in
+		     #"Filtered Rows"
+		```
+	lineageTag: 9f72ad16-89fa-4f8f-a6ce-67adeb341f26
+	queryGroup: 'Need to Filter\Parameters'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+/// List of tables affected by the Filter:
+/// - Movements
+/// - Business Unit Code Description
+/// - cmp_amd_mapping_status_esp
+/// - PL Group
+expression Company_Code_List =
+		let
+		    Source = Country_Curr_Ref,
+		    #"Removed Other Columns" = Table.SelectColumns(Source,{"CompanyCode"}),
+		    CompanyCode = #"Removed Other Columns"[CompanyCode]
+		in
+		    CompanyCode
+	lineageTag: ed524c02-7c61-45de-a31c-a50dce4730f3
+	queryGroup: 'Need to Filter\Parameters'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = List
+
+/// List of tables affected by the Filter:
+/// - stg_PL_BS_Min_Dates
+expression Country_list =
+		let
+		    Source = Country_Curr_Ref,
+		    #"Removed Other Columns" = Table.SelectColumns(Source,{"Country"}),
+		    #"Removed Duplicates" = Table.Distinct(#"Removed Other Columns"),
+		    Country = #"Removed Duplicates"[Country]
+		in
+		    Country
+	lineageTag: 883c382d-47ba-4e76-977c-66d7b9ee5910
+	queryGroup: 'Need to Filter\Parameters'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = List
+
+/// List of tables affected by the Filter:
+/// - Movements
+/// - Business Unit Code Description
+/// - cmp_amd_mapping_status_esp
+/// - PL Group
+expression Currency_List =
+		let
+		    Source = Country_Curr_Ref,
+		    #"Removed Other Columns" = Table.SelectColumns(Source,{"LocalCurrency"}),
+		    #"Removed Duplicates" = Table.Distinct(#"Removed Other Columns"),
+		    LocalCurrency = #"Removed Duplicates"[LocalCurrency]
+		in
+		    LocalCurrency
+	lineageTag: 12b869ad-86c2-43e6-9be2-89d886c3e87e
+	queryGroup: 'Need to Filter\Parameters'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = List
+
+/// List of tables affected by the Filter:
+/// - Movements
+/// - Business Unit Code Description
+/// - cmp_amd_mapping_status_esp
+/// - PL Group
+expression CountryKey_List =
+		let
+		    Source = Country_Curr_Ref,
+		    #"Removed Other Columns" = Table.SelectColumns(Source,{"CountryKey"}),
+		    #"Removed Duplicates" = Table.Distinct(#"Removed Other Columns"),
+		    CountryKey = #"Removed Duplicates"[CountryKey]
+		in
+		    CountryKey
+	lineageTag: 419ad0c7-adc4-4a12-8c04-ccedf89f6bac
+	queryGroup: 'Need to Filter\Parameters'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = List
+

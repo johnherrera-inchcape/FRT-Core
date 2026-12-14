@@ -1,0 +1,58 @@
+table Parameter_Comparative_Target
+	lineageTag: 14db4b7e-e803-46f0-a58f-758b8839c339
+
+	measure 'Target Slicer Disable' = ```
+			
+			IF(
+			    VALUES(Selector_Comparative[Comparative PL]) = "AOP", 
+			    1,
+			    0
+			)
+			```
+		formatString: 0
+		lineageTag: 5725e242-e850-4115-8961-79c7f4a4c84a
+
+	column Parameter_Comparative_Target
+		lineageTag: 6f4b26f1-a23f-4c43-8a41-6dfe6f3cf69c
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Parameter_Comparative_Target Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Parameter_Comparative_Target Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Parameter_Comparative_Target Fields'
+		isHidden
+		lineageTag: 54c9a147-86fa-44b5-9bc5-f3ba2cd8546b
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Parameter_Comparative_Target Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Parameter_Comparative_Target Order'
+		isHidden
+		formatString: 0
+		lineageTag: af94b94c-3ff9-4610-9be7-fd211d3f883a
+		summarizeBy: none
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Parameter_Comparative_Target = calculated
+		mode: import
+		source =
+				{
+				    ("Target", NAMEOF('Target'[Target]), 2)
+				}
+
+	annotation PBI_Id = b895f7961b794ab884e52144b31af534
+

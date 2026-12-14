@@ -1,0 +1,52 @@
+table Parameter_Comparative_VAR2
+	lineageTag: 1f0ea2fd-aff3-4b7e-8b5c-ad992788ab98
+
+	column Variance2
+		lineageTag: 3ac32b2c-9e15-495d-8ac6-baf3a558377c
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Parameter_Comparative_VAR2 Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Parameter_Comparative_VAR2 Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Parameter_Comparative_VAR2 Fields'
+		isHidden
+		lineageTag: fb10507f-bb66-4a65-b8d9-119bb4f35457
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Parameter_Comparative_VAR2 Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Parameter_Comparative_VAR2 Order'
+		isHidden
+		formatString: 0
+		lineageTag: 8b1b03f9-da6f-4129-bff0-ffea0c7ee62e
+		summarizeBy: none
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Parameter_Comparative_VAR2 = calculated
+		mode: import
+		source =
+				
+				{
+				    ("Variance (%)", NAMEOF([Variation(%)]), -1 ),
+				    ("Variance (%)", NAMEOF([Variation(%)]), 0),
+				    ("Variance (%)", NAMEOF([Variation(%)]), 1),
+				    ("Variance AOP MTD (%)", NAMEOF([Variance AOP MTD %]), 2),
+				    ("Variance Weekly (%)", NAMEOF([VariacionWeekly(%)]), 3)
+				}
+
+	annotation PBI_Id = 5a85397f2e72405eabf39410ffa98a3b
+

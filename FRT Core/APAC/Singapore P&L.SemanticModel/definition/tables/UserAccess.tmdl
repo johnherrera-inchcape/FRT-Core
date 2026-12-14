@@ -1,0 +1,63 @@
+table UserAccess
+	lineageTag: c6b4324b-2dfc-4a7f-b5ba-69a2a448d8b7
+
+	column Country
+		dataType: string
+		lineageTag: 75184508-8d13-4159-86f8-4ad5cb89b842
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column Email
+		dataType: string
+		lineageTag: afd2a0e6-74c5-48e6-87ef-6c7a5a5d9a98
+		summarizeBy: none
+		sourceColumn: Email
+
+		annotation SummarizationSetBy = Automatic
+
+	column Notes
+		dataType: string
+		lineageTag: 3a097211-6c2c-4fa1-9814-e2d550f918a9
+		summarizeBy: none
+		sourceColumn: Notes
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Modified Date'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: c5463c8f-5ae0-4565-b622-f8d6bff0d318
+		summarizeBy: none
+		sourceColumn: Modified Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column PIIAccess
+		dataType: string
+		lineageTag: e70fbdab-8ece-48e0-a342-144f2164eaca
+		summarizeBy: none
+		sourceColumn: PIIAccess
+
+		annotation SummarizationSetBy = Automatic
+
+	partition UserAccess = m
+		mode: import
+		queryGroup: 'Supplemental Tables'
+		source =
+				let
+				    Source = Excel.Workbook(Web.Contents("https://inchcapeuk.sharepoint.com/sites/GlobalDataBIAutomationAnalytics/Team%20Folder%20%20BI%20FrontEnd%20Design/Power%20BI%20Repository/Global%20Financial/APAC/Supplemental%20Files/Access_List.xlsx"), null, true),
+				    UserAccess_Sheet = Source{[Item="UserAccess",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(UserAccess_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Country", type text}, {"Email", type text}, {"Notes", type text}, {"Modified Date", type date}, {"PIIAccess", type text}}),
+				    #"Filtered Rows" = Table.SelectRows(#"Changed Type", each ([Email] <> null and [Email] <> "") and ([Country] = "Singapore Retail" or [Country] = null))
+				in
+				    #"Filtered Rows"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

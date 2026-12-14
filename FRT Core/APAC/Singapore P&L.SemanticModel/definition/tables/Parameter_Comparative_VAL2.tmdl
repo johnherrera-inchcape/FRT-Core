@@ -1,0 +1,54 @@
+table Parameter_Comparative_VAL2
+	lineageTag: 89e79248-5149-4d26-9a00-64eb149086da
+
+	column Value2
+		lineageTag: 03d4b12d-320d-4e20-b8f5-8b19511d1490
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Parameter_Comparative_VAL2 Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Parameter_Comparative_VAL2 Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Parameter_Comparative_VAL2 Fields'
+		isHidden
+		lineageTag: 124c7194-f536-436d-b4cb-ba541995e480
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Parameter_Comparative_VAL2 Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Parameter_Comparative_VAL2 Order'
+		isHidden
+		formatString: 0
+		lineageTag: ae3fd72c-1ab7-4720-b7d6-82ba9d22e078
+		summarizeBy: none
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Parameter_Comparative_VAL2 = calculated
+		mode: import
+		source = ```
+				
+				{
+				    ("Actual-1", NAMEOF([Actual-1]), -1 ),
+				    ("Actual-1", NAMEOF([Actual-1]), 0),
+				    ("Actual-1", NAMEOF([Actual-1]), 1),
+				    ("AOP MTD", NAMEOF([AOP_MTD]), 2),
+				    ("Weekly", NAMEOF([Weekly]), 3)
+				}
+				
+				```
+
+	annotation PBI_Id = 0491279527ea4bf0a6c901fe726eaf9e
+

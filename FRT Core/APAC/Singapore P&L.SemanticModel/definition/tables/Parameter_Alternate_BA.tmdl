@@ -1,0 +1,47 @@
+table Parameter_Alternate_BA
+	lineageTag: 2138ace4-ae5c-42f8-98f3-2807418e9ef4
+
+	column Parameter_Alternate_BA
+		lineageTag: a29e02d9-4464-4c7a-bf7f-ee48ff6613e9
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Parameter_Alternate_BA Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Parameter_Alternate_BA Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Parameter_Alternate_BA Fields'
+		isHidden
+		lineageTag: 6270a93e-e6fc-4fe1-9404-3beb338da2e3
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Parameter_Alternate_BA Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Parameter_Alternate_BA Order'
+		isHidden
+		formatString: 0
+		lineageTag: dcad8ee0-ef3b-4ffa-9ad7-003958200d44
+		summarizeBy: none
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Parameter_Alternate_BA = calculated
+		mode: import
+		source =
+				{
+				    ("BusinessArea2", NAMEOF('Business Unit Code Description'[BusinessArea2]), 2)
+				}
+
+	annotation PBI_Id = 91b3cca5e8f24b16a20b8975b0178c85
+

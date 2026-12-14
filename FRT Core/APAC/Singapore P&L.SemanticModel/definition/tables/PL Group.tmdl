@@ -1,0 +1,151 @@
+table 'PL Group'
+	lineageTag: 2c309d8e-b8da-4efd-86d2-5a95708ba71c
+
+	column GL_ACCOUNT
+		dataType: string
+		lineageTag: f9a69356-7aed-4087-b591-43bb5f77478b
+		summarizeBy: none
+		sourceColumn: GL_ACCOUNT
+
+		annotation SummarizationSetBy = Automatic
+
+	column COMP_CODE
+		dataType: string
+		lineageTag: 9dbfeaa0-7d16-405b-91ea-e2c051f7eeba
+		summarizeBy: none
+		sourceColumn: COMP_CODE
+
+		annotation SummarizationSetBy = Automatic
+
+	column BPC_CODE
+		dataType: string
+		lineageTag: 24d8934d-cc7a-495d-a4b3-477231734e7e
+		summarizeBy: none
+		sourceColumn: BPC_CODE
+
+		annotation SummarizationSetBy = Automatic
+
+	column GL_DESC
+		dataType: string
+		lineageTag: 3abbeb84-a8b0-477c-b2b3-38fdfe983013
+		summarizeBy: none
+		sourceColumn: GL_DESC
+
+		annotation SummarizationSetBy = Automatic
+
+	column BPC_DESC
+		dataType: string
+		lineageTag: e86e5a02-e1b2-48a2-8925-166dd99d9419
+		summarizeBy: none
+		sourceColumn: BPC_DESC
+
+		annotation SummarizationSetBy = Automatic
+
+	column Parent1
+		dataType: string
+		lineageTag: 7e29e71a-bbfe-4a20-83d0-43cdb3ad0eff
+		summarizeBy: none
+		sourceColumn: Parent1
+
+		annotation SummarizationSetBy = Automatic
+
+	column Parent2
+		dataType: string
+		lineageTag: 44646e96-a590-4129-a154-41ffe4afb2ba
+		summarizeBy: none
+		sourceColumn: Parent2
+
+		annotation SummarizationSetBy = Automatic
+
+	column Parent3
+		dataType: string
+		lineageTag: 0e73849d-c477-4ded-aa4e-2dd6bef08c10
+		summarizeBy: none
+		sourceColumn: Parent3
+
+		annotation SummarizationSetBy = Automatic
+
+	column Parent4
+		dataType: string
+		lineageTag: e796410b-9b3b-4de6-bc08-f515592ed877
+		summarizeBy: none
+		sourceColumn: Parent4
+
+		annotation SummarizationSetBy = Automatic
+
+	column Level1
+		dataType: string
+		lineageTag: 4ebc50c9-672e-4b31-b5e6-6b4a29b20582
+		summarizeBy: none
+		sourceColumn: Level1
+
+		annotation SummarizationSetBy = Automatic
+
+	column Level2
+		dataType: string
+		lineageTag: e2bf45bb-59b4-4d04-9d4f-f5b1d5026f58
+		summarizeBy: none
+		sourceColumn: Level2
+
+		annotation SummarizationSetBy = Automatic
+
+	column Level3
+		dataType: string
+		lineageTag: 40adb69d-efe4-4de6-80a6-3de4d61ed08e
+		summarizeBy: none
+		sourceColumn: Level3
+
+		annotation SummarizationSetBy = Automatic
+
+	column Level4
+		dataType: string
+		lineageTag: 86ecfddc-8f70-444c-b559-78b72076e229
+		summarizeBy: none
+		sourceColumn: Level4
+
+		annotation SummarizationSetBy = Automatic
+
+	column Group
+		dataType: string
+		lineageTag: 8091b4e4-0732-414d-a350-065b9123b305
+		summarizeBy: none
+		sourceColumn: Group
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'GL Account-Description'
+		dataType: string
+		lineageTag: c729931c-3962-405f-ae51-39a0084adef3
+		summarizeBy: none
+		sourceColumn: GL Account-Description
+
+		annotation SummarizationSetBy = Automatic
+
+	column CC_GLAccount
+		dataType: string
+		lineageTag: 9c7a9816-e6f8-4907-8b2c-45100c1f8bed
+		summarizeBy: none
+		sourceColumn: CC_GLAccount
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'PL Group' = m
+		mode: import
+		queryGroup: Dataflows
+		source =
+				let
+				    Source = PowerPlatform.Dataflows(null),
+				    Workspaces = Source{[Id="Workspaces"]}[Data],
+				    #"15620b26-8f27-4f67-a7a7-022c78561548" = Workspaces{[workspaceId="15620b26-8f27-4f67-a7a7-022c78561548"]}[Data],
+				    #"049e2a70-e547-4e9a-9eb7-bd0dfbd10a44" = #"15620b26-8f27-4f67-a7a7-022c78561548"{[dataflowId="049e2a70-e547-4e9a-9eb7-bd0dfbd10a44"]}[Data],
+				    cmp_apac_amd_v2_PL_ = #"049e2a70-e547-4e9a-9eb7-bd0dfbd10a44"{[entity="cmp_apac_amd_v2_PL",version=""]}[Data],
+				    #"Filtered Rows" = Table.SelectRows(cmp_apac_amd_v2_PL_, each ([COMP_CODE] = null or [COMP_CODE] = "" or (List.Contains(Company_Code_List, [COMP_CODE])))),
+				    #"Inserted Merged Column" = Table.AddColumn(#"Filtered Rows", "GL_ACC_DESC", each Text.Combine({[GL_ACCOUNT], [GL_DESC]}, " - "), type text),
+				    #"Renamed Columns" = Table.RenameColumns(#"Inserted Merged Column",{{"L1", "Parent1"}, {"L2", "Parent2"}, {"L3", "Parent3"}, {"L4", "Parent4"}, {"L101", "Level1"}, {"L102", "Level2"}, {"L103", "Level3"}, {"L104", "Level4"}, {"GL_ACC_DESC", "GL Account-Description"}})
+				in
+				    #"Renamed Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

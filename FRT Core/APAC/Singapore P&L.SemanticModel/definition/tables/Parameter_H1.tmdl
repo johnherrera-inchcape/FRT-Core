@@ -1,0 +1,61 @@
+table Parameter_H1
+	lineageTag: 407de0f7-9c45-4a01-8a1d-1fc8e974abb9
+
+	column H1
+		lineageTag: 9f742d2c-02d2-4468-b988-11618142994f
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'H1 Order'
+
+		relatedColumnDetails
+			groupByColumn: 'H1 Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'H1 Fields'
+		isHidden
+		lineageTag: 9e9689f7-eb72-42b2-927d-a0132d556717
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'H1 Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'H1 Order'
+		isHidden
+		formatString: 0
+		lineageTag: 0ab0a63a-e906-4711-a979-108debafecd9
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	column HKey = IF(Parameter_H1[H1 Order] =-1, 1, 2)
+		formatString: 0
+		lineageTag: a3e82308-7d39-4639-a90c-1441b2dc3749
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Parameter_H1 = calculated
+		mode: import
+		source =
+				
+				{
+				    ("Account", NAMEOF('PL Group'[Level1]), -1),
+				    ("Activity Stream", NAMEOF('Business Unit Code Description'[BusinessArea]), 0),
+				    ("Brand", NAMEOF('Business Unit Code Description'[Brand]), 1),
+				    ("Business Unit Code", NAMEOF('Business Unit Code Description'[BusinessUnitCode]), 2),
+				    ("Cost Center", NAMEOF('Business Unit Code Description'[BusinessLine]), 3),
+				    ("Vendor", NAMEOF('Combined'[Vendor]), 4),
+				    ("Vendor", NAMEOF(Movements[CustomerCode]), 5)
+				}
+
+	annotation PBI_Id = f3aa73767793408696ae9c3d036fe6bd
+

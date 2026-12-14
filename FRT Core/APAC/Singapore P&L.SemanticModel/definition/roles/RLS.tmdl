@@ -1,0 +1,24 @@
+role RLS
+	modelPermission: read
+
+	tablePermission Country_CompanyCode = ```
+			VAR _Access = 
+			    FILTER(
+			        UserAccess,
+			        UserAccess[Email] = USERPRINCIPALNAME() &&
+			        UserAccess[PIIAccess] = "Y" &&
+			        
+			        (ISBLANK(UserAccess[Country]) || UserAccess[Country] = Country_CompanyCode[Country]
+			        )
+			    )
+			
+			RETURN
+			COUNTROWS(_Access)>0
+			```
+
+	tablePermission Parameter_H1 = [H1 Order] <> 5
+
+	tablePermission UserAccess = [Email] = USERPRINCIPALNAME()
+
+	annotation PBI_Id = f4d4530bc5a5425ea582473aedc64c98
+

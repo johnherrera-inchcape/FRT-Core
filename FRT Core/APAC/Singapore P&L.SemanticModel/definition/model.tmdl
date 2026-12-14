@@ -1,0 +1,100 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-PH
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+queryGroup Databricks
+
+	annotation PBI_QueryGroupOrder = 1
+
+queryGroup 'Supplemental Tables'
+
+	annotation PBI_QueryGroupOrder = 3
+
+queryGroup Dataflows
+
+	annotation PBI_QueryGroupOrder = 2
+
+queryGroup 'Need to Filter\Parameters'
+
+	annotation PBI_QueryGroupOrder = 0
+
+queryGroup 'Need to Filter'
+
+	annotation PBI_QueryGroupOrder = 0
+
+annotation PBI_QueryOrder = ["Movements","UserAccess","Calculations","ComElimination","Currency Conversion","dim_refresh","GL_Group_Header","Selector_Comparative","Scaling","Source","Trend Line","Tooltip","VariationTranslation","VariationAOP","Company","Account Plan","Business Unit Code Description","Calendar","Combined","cmp_rates_cube","cmp_amd_mapping_status_esp","Period","PL Group","stg_PL_BS_Min_Dates","Txn","Unmapped GLs","RangeEnd","RangeStart","DataSource","DataSource2","DateKey","Currency_","CountryKey_","Country_","Country_Curr_Ref","Company_Code_List","Country_list","Currency_List","CountryKey_List","Country_CompanyCode","Target2","F&I GL Accounts in SAP","Selector_Display_View","Selector_Period"]
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation __TEdtr = 1
+
+ref table Movements
+ref table Period
+ref table Calculations
+ref table 'Account Plan'
+ref table Combined
+ref table Company
+ref table 'Trend Line'
+ref table 'Currency Conversion'
+ref table VariationTranslation
+ref table VariationAOP
+ref table Calendar
+ref table Target
+ref table Source
+ref table cmp_amd_mapping_status_esp
+ref table cmp_rates_cube
+ref table Tooltip
+ref table 'Business Unit Code Description'
+ref table stg_PL_BS_Min_Dates
+ref table 'PL Group'
+ref table GL_Group_Header
+ref table Parameter_H1
+ref table Parameter_H2
+ref table Parameter_H3
+ref table Parameter_H4
+ref table Parameter_H5
+ref table Parameter_Trends
+ref table Parameter_ComparativePL
+ref table Parameter_AOP_Selection
+ref table Selector_Comparative
+ref table Parameter_Comparative_VAL1
+ref table Parameter_Comparative_VAL2
+ref table Parameter_Comparative_VAR1
+ref table Parameter_Comparative_VAR2
+ref table Parameter_Comparative_Variation
+ref table Parameter_Comparative_Target
+ref table dim_refresh
+ref table Txn
+ref table Parameter_Test
+ref table Country_CompanyCode
+ref table Scaling
+ref table SoureceTag
+ref table FilteredDates
+ref table Parameter_Comparative_YTD_VAL1
+ref table Parameter_Comparative_YTD_VAL2
+ref table Parameter_Comparative_YTD_VAR1
+ref table Parameter_Comparative_YTD_VAR2
+ref table Target2
+ref table BusinessArea2
+ref table 'F&I GL Accounts in SAP'
+ref table 'Unmapped GLs'
+ref table Parameter_Alternate_BA
+ref table Selector_Display_View
+ref table Parameter_Period
+ref table Selector_Period
+ref table UserAccess
+ref table PII_Customer
+
+ref role RLS
+ref role RLS_OLS
+ref role 'All Access'
+
+ref perspective 'PL Fields Matrix'
+ref perspective 'Comparative PL'
+
+ref cultureInfo en-US
+

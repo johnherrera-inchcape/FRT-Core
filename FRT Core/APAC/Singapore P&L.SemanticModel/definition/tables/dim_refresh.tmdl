@@ -1,0 +1,44 @@
+table dim_refresh
+	lineageTag: 78534605-5fc4-4786-b76f-30698b14041c
+
+	column 'Date Of Refresh'
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: aee378be-b4de-4de5-b657-1cd8642fb728
+		summarizeBy: none
+		sourceColumn: Date Of Refresh
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_refresh = m
+		mode: import
+		queryGroup: 'Supplemental Tables'
+		source =
+				// let
+				//     Source = DateTime.LocalNow(),
+				//     #"Converted to Table" = #table(1, {{Source}}),
+				//     #"Renamed Columns" = Table.RenameColumns(#"Converted to Table",{{"Column1", "Date Of Refresh"}}),
+				//     #"Changed Type" = Table.TransformColumnTypes(#"Renamed Columns",{{"Date Of Refresh", type datetime}})
+				// in
+				//     #"Changed Type"
+				let
+				    Source = DateTimeZone.UtcNow(),
+				    Record = DateTimeZone.ToRecord(Source),
+				    UTCDateTime = #datetime(
+				        Record[Year],
+				        Record[Month],
+				        Record[Day],
+				        Record[Hour],
+				        Record[Minute],
+				        Number.RoundDown(Record[Second])
+				    ),
+				    #"Converted to Table" = #table(1, {{UTCDateTime}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Converted to Table", {{"Column1", "Date Of Refresh"}}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Renamed Columns", {{"Date Of Refresh", type datetime}})
+				in
+				#"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,56 @@
+/// Line Items are the individual entries listed in a financial statement, such as the Profit and Loss report. Each line represents a specific type of income, cost, or subtotal, and helps in breaking down the company’s financial performance into understandable parts.
+/// 
+/// Revenue refers to the total income a company generates from its core business activities, such as selling goods or providing services, before any costs or expenses are deducted. It is often called the “top line” because it appears at the top of the Profit and Loss statement.
+/// 
+/// Cost of Goods Sold (COGS) includes all direct costs involved in producing the goods or delivering the services a company sells. This typically includes raw materials, direct labor, and production-related expenses. It does not include indirect costs like marketing or administrative expenses.
+/// 
+/// Gross Margin, also known as Gross Profit, is calculated by subtracting COGS from Revenue. It shows how much money the company retains after covering the direct costs of production, and it helps assess the efficiency of the production process.
+/// 
+/// Net Operating Expenses are the indirect costs a business incurs to support its operations. These include expenses like employee salaries (not directly tied to production), rent, utilities, software subscriptions, and marketing. These expenses are necessary to run the business but are not part of the cost of goods sold.
+/// 
+/// Operating Profit, also referred to as Operating Income or EBIT (Earnings Before Interest and Taxes), is the result of subtracting Net Operating Expenses from Gross Margin. It represents the company’s profit from its core business activities before interest and tax expenses are taken into account.
+/// 
+/// Net Finance Cost is the total of all finance-related income and expenses, primarily interest payments on loans minus any interest income the company earns. It reflects the cost of financing the business operations.
+/// 
+/// Profit Before Tax (PBT) is calculated by subtracting Net Finance Cost from Operating Profit. It shows the company’s earnings before accounting for income tax expenses and is a key indicator of profitability.
+/// 
+/// Taxation represents the income tax that the company must pay to the government based on its Profit Before Tax. The amount depends on local tax laws and rates.
+/// 
+/// Profit After Tax, also called Net Profit or Net Income, is the final amount of profit left after all costs, including taxes, have been deducted. It is considered the “bottom line” and is a key measure of a company's overall profitability.
+table GL_Group_Header
+	lineageTag: df0d3fc3-549e-4033-ba0d-bfa89cabc0ab
+
+	column Group
+		dataType: string
+		lineageTag: 50911ce3-8181-4369-80b3-9790804556e3
+		summarizeBy: none
+		sourceColumn: Group
+		sortByColumn: Index
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column Index
+		dataType: int64
+		formatString: 0
+		lineageTag: 8cc30b15-d276-45b2-8434-228ccfc2127a
+		summarizeBy: none
+		sourceColumn: Index
+
+		annotation SummarizationSetBy = Automatic
+
+	partition GL_Group_Header = m
+		mode: import
+		queryGroup: 'Supplemental Tables'
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("TY/LDoJADEV/pZk1C/HtUgFZKUbdERYTKGQS0yEzI+HzLZUYd73ntDdpWao7DkhvVJGKVRWVKinyB4elhNxZ7+GiXWeI4UrgFQMUPTodDHWQjT2SR896LXpWluDmbGsCi83v7mxIU42QWB+mk62Y7yKcsLUO4alHNjsxPEsXg72AbKyxn4h+SQmLw3/HsQ3o5op4ISY1g2mQmonwj9UH", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Group = _t, Index = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Group", type text}, {"Index", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
