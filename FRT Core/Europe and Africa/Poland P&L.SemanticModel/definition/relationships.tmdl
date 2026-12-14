@@ -1,0 +1,133 @@
+relationship 12a0d599-090b-4124-ae2a-ffba65231a16
+	crossFilteringBehavior: bothDirections
+	fromColumn: Movements.YCSRCCC
+	toColumn: Company.COMP_CODE
+
+relationship 89bf48f7-9e0b-40cd-81bb-dbda152b2c40
+	crossFilteringBehavior: bothDirections
+	toCardinality: many
+	fromColumn: Movements.GL_ACCOUNT
+	toColumn: 'Account Plan'.YC_GLACCT
+
+relationship c7081b60-5e41-4b19-a8d8-250c45b79cca
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Calendar.Date
+	toColumn: LocalDateTable_19eb7ce0-040d-4607-9561-3053b69d9dc5.Date
+
+relationship d77248ae-046d-4289-b5e5-14cf24097bcd
+	fromColumn: Movements.DateMov
+	toColumn: Calendar.Date
+
+relationship 69a051e0-959d-456b-95c0-8dda7dccc07e
+	toCardinality: many
+	fromColumn: Weekly.KeyLink_Weekly
+	toColumn: Movements.KeyLink_Weekly
+
+relationship d690a345-887e-4c5c-887a-43fdba517ce5
+	fromColumn: Movements.FISCPER3
+	toColumn: Period.Period
+
+relationship 114e56a3-9bb8-4891-8192-db43820aec7c
+	crossFilteringBehavior: bothDirections
+	toCardinality: many
+	fromColumn: Pivot.'PUC Inchcape SAP.GL_Account'
+	toColumn: Movements.C_GL_Account
+
+relationship 662fff0f-afd5-43c0-a57c-a409e818785d
+	crossFilteringBehavior: bothDirections
+	toCardinality: many
+	fromColumn: Movements.C_GL_Account
+	toColumn: Transaction.GL_Account
+
+relationship c1441369-5e75-48bd-8add-f5e924778a02
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Transaction.ingested_timestamp
+	toColumn: LocalDateTable_20c27703-23bd-42cb-b33c-a9541e1a43ee.Date
+
+relationship a3d18570-2422-4f43-a3af-4a364b739cd3
+	fromColumn: Movements.Country_BusinessUnitCode
+	toColumn: UnidadNegocio.Country_BusinessUnitCode
+
+relationship a2d5399e-f3f4-4721-9903-e137090a5705
+	fromColumn: UnidadNegocio.Country_BranchCode
+	toColumn: BranchOffice.Country_Code
+
+relationship e44f81ab-d72b-4245-84bc-36e7b4b0f2bd
+	fromColumn: UnidadNegocio.Country_BusinessLineCode
+	toColumn: BusinessLine.Country_Code
+
+relationship 545f3b33-1975-43f3-8219-f135a34bef16
+	fromColumn: UnidadNegocio.Country_BrandCode
+	toColumn: Brand.Country_Code
+
+relationship 6af576cd-24a0-48c3-89ec-4223c0da7252
+	fromColumn: UnidadNegocio.Country_CompanyCode
+	toColumn: Business.Country_Code
+
+relationship 6353e66d-510c-4536-bf8b-48d100754e57
+	fromColumn: UnidadNegocio.Country_BusinessAreaCode
+	toColumn: BusinessArea.Country_Code
+
+relationship e9d50c8f-595f-4539-b2e2-67c54ba32468
+	fromColumn: Movements.SRCTAG
+	toColumn: Source.Source
+
+relationship 6e667489-dcaa-44d1-b0d7-c8094cd4b8b9
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Movements.ModifiedTimestamp
+	toColumn: LocalDateTable_27f14f84-ad93-41fc-bda3-03e38f8730d6.Date
+
+relationship 9f33fc53-7d16-4f35-a453-c97444b13945
+	joinOnDateBehavior: datePartOnly
+	fromColumn: UnidadNegocio.ModifiedTimestamp
+	toColumn: LocalDateTable_0b740ff1-1a80-456e-8bba-514f9ddc2e92.Date
+
+relationship 1baa1fab-0408-44a3-87a8-368ae9162352
+	joinOnDateBehavior: datePartOnly
+	fromColumn: cmp_rates_cube.MODIFIED_TIMESTAMP
+	toColumn: LocalDateTable_9783efcf-e8b6-451c-ac8b-72f9da1a6ed5.Date
+
+relationship adc3a540-4485-e5de-756c-38e30942702d
+	fromColumn: Movements.Currency_YM
+	toColumn: cmp_rates_cube.Currency_YM
+
+relationship 8011f8c0-03e5-e1a1-c6b3-22e22ff7082f
+	isActive: false
+	crossFilteringBehavior: bothDirections
+	toCardinality: many
+	fromColumn: Movements.Country
+	toColumn: cmp_amd_mapping_status_edp.Country
+
+relationship 33a15023-63c2-00a5-9ac0-2646bc55fe07
+	fromColumn: Movements.ThirdCode
+	toColumn: Combined.CombinedCode
+
+relationship 6d06d300-7bff-43e7-a2d2-8be66e36ba7d
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_refresh.'Date Of Refresh'
+	toColumn: LocalDateTable_4d452622-4b31-4dc0-8ff5-22ec06c5683d.Date
+
+relationship AutoDetected_074d4926-5b83-4b93-b74f-16f2a8e6d238
+	isActive: false
+	fromColumn: Movements.Country
+	toColumn: Business.Country
+
+relationship AutoDetected_0b8f7fd9-e7b3-454a-9d35-d6e9916abb9a
+	isActive: false
+	fromColumn: BranchOffice.Country
+	toColumn: Business.Country
+
+relationship AutoDetected_991540e6-12bd-44bd-ae20-61f423c02b9b
+	isActive: false
+	fromColumn: Brand.Country
+	toColumn: Business.Country
+
+relationship AutoDetected_44752a73-7c27-4b8c-bd58-60a738355e66
+	isActive: false
+	fromColumn: BusinessArea.Country
+	toColumn: Business.Country
+
+relationship AutoDetected_e7f1997a-4bf3-42c1-9346-8be922c46867
+	fromColumn: cmp_amd_mapping_status_edp.Country
+	toColumn: Business.Country
+

@@ -1,0 +1,146 @@
+table Pivot
+	lineageTag: 03c0d6b6-5a8c-44ac-b4e6-c0ae117474b3
+
+	column KeyBS
+		dataType: string
+		lineageTag: 24fe5b7e-0922-446b-b8cc-4778a4036f59
+		summarizeBy: none
+		sourceColumn: KeyBS
+
+		annotation SummarizationSetBy = Automatic
+
+	column GL_Account
+		dataType: string
+		lineageTag: 430e0401-4a10-4361-981c-e2a2a203cff5
+		summarizeBy: none
+		sourceColumn: GL_Account
+
+		annotation SummarizationSetBy = Automatic
+
+	column GL_Account_Desc
+		dataType: string
+		lineageTag: 7d42936d-fbc6-48a4-b034-b430638e95df
+		summarizeBy: none
+		sourceColumn: GL_Account_Desc
+
+		annotation SummarizationSetBy = Automatic
+
+	column Alternative_Account
+		dataType: string
+		lineageTag: 5be9d1e8-280b-44cf-b971-7d7fb6762483
+		summarizeBy: none
+		sourceColumn: Alternative_Account
+
+		annotation SummarizationSetBy = Automatic
+
+	column Alternative_Account_Desc
+		dataType: string
+		lineageTag: 9d532ac5-7a15-4f5b-bb47-356d3d35a593
+		summarizeBy: none
+		sourceColumn: Alternative_Account_Desc
+
+		annotation SummarizationSetBy = Automatic
+
+	column GL_Account_Group1
+		dataType: string
+		lineageTag: 380b7539-9b79-4e9e-857b-ae1b436ba331
+		summarizeBy: none
+		sourceColumn: GL_Account_Group1
+		sortByColumn: Sort_Key
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column GL_Account_Group2
+		dataType: string
+		lineageTag: 562555f4-1658-4d58-a3b1-80ae7c3e7035
+		summarizeBy: none
+		sourceColumn: GL_Account_Group2
+
+		annotation SummarizationSetBy = Automatic
+
+	column Sort_Key
+		dataType: int64
+		formatString: 0
+		lineageTag: e14c2edf-408e-4f4f-a8f9-f2f54f90d8b9
+		summarizeBy: count
+		sourceColumn: Sort_Key
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ledger
+		dataType: string
+		lineageTag: 4f0ca27e-368d-4b39-b3bf-a35d10c13824
+		summarizeBy: none
+		sourceColumn: Ledger
+
+		annotation SummarizationSetBy = Automatic
+
+	column Main_GL_Account_Group
+		dataType: string
+		lineageTag: 5408cc8d-4ef2-426e-bb65-aefa30ed0e96
+		summarizeBy: none
+		sourceColumn: Main_GL_Account_Group
+
+		annotation SummarizationSetBy = Automatic
+
+	column GL_Account_Group
+		dataType: string
+		lineageTag: 5eb0f100-1559-4cf9-8dfd-2ad0558bc132
+		summarizeBy: none
+		sourceColumn: GL_Account_Group
+		sortByColumn: SortKey_GLAccountGroup
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column AccountName
+		dataType: string
+		lineageTag: 8a440710-2ddf-4020-86d3-e772f53621ba
+		summarizeBy: none
+		sourceColumn: AccountName
+
+		annotation SummarizationSetBy = Automatic
+
+	column SortKey_GLAccountGroup
+		dataType: int64
+		formatString: 0
+		lineageTag: ac704ba3-89b5-499e-86eb-e12d24605a0a
+		summarizeBy: sum
+		sourceColumn: SortKey_GLAccountGroup
+
+		annotation SummarizationSetBy = Automatic
+
+	column BalancePivot = if('Pivot'[Ledger]="Assets",'Pivot'[Ledger],"Liabilities")
+		lineageTag: 7ec70b93-5ecd-4f92-92ba-f0f45db10403
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Pivot-26399062-50fd-43d4-9f32-61f29a1acf1b = m
+		mode: import
+		source =
+				let
+				    Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/endpoints/56331f81eb9c80ef", [Catalog=null, Database=null, EnableExperimentalFlagsV1_1_0=null]),
+				    production_Database = Source{[Name="production",Kind="Database"]}[Data],
+				    global_financial_Schema = production_Database{[Name="global_financial",Kind="Schema"]}[Data],
+				    shrpt_global_flatfile_account_master_data_Table = global_financial_Schema{[Name="shrpt_global_flatfile_account_master_data",Kind="Table"]}[Data],
+				    #"Country Filter" = Table.SelectRows(shrpt_global_flatfile_account_master_data_Table, each ([Country] = "Poland JLR distribution") and ([Type_of_Account] = "BS")),
+				    #"Removed Columns" = Table.RemoveColumns(#"Country Filter",{"Country"}),
+				    Key_BS= Table.AddColumn(#"Removed Columns","KeyBS", each [GL_Account_Group1] &"_"&[GL_Account_Group2]),
+				    #"Added Custom" = Table.AddColumn(Key_BS, "AccountName", each [GL_Account]& " - " &[GL_Account_Desc]),
+				    #"Removed Columns1" = Table.RemoveColumns(#"Added Custom",{"ingested_month", "ingested_date", "ingested_year", "ingested_timestamp", "Type_of_Account"}),
+				    #"Removed Duplicates" = Table.Distinct(#"Removed Columns1"),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Removed Duplicates",{{"Sort_Key", Int64.Type}}),
+				    #"Sorted Rows" = Table.Sort(#"Changed Type",{{"Sort_Key", Order.Ascending}}),
+				    #"Added Conditional Column" = Table.AddColumn(#"Sorted Rows", "SortKey_GLAccountGroup", each if [GL_Account_Group] = "Total Non-current Assets" then 1 else if [GL_Account_Group] = "Total Current Assets" then 2 else if [GL_Account_Group] = "Total Current Liabilities" then 3 else if [GL_Account_Group] = "Total Non-current Liabilities" then 4 else if [GL_Account_Group] = "Intercompany" then 5 else if [GL_Account_Group] = "Total Reserves" then 6 else 10),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Added Conditional Column",{{"SortKey_GLAccountGroup", Int64.Type}})
+				in
+				    #"Changed Type1"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

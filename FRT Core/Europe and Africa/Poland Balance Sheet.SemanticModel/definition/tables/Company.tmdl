@@ -1,0 +1,39 @@
+table Company
+	lineageTag: f99d6fe2-642b-4449-9a48-47306055337d
+
+	column 'Company Name'
+		dataType: string
+		lineageTag: f4b6775b-224c-48bc-b219-f187809d0af2
+		summarizeBy: none
+		sourceColumn: Company Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column COMP_CODE
+		dataType: string
+		lineageTag: 93de059b-fd80-43eb-9ba1-89cab7966211
+		summarizeBy: none
+		sourceColumn: COMP_CODE
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Company-7f774cd5-a396-4919-a253-54614542ff28 = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("pVndcuLKEX6VKV95q3Ydg9e7J5cSCJABQUnCXnNyLsYwxgpCQ0aS/95iL04lValc5S1ym3s/U7p7BAijMaqT2t3xjKxvuqd/vu7R/vrryfn5eePk80lgjdnb72//hD8/3/7N3n6evf1+Bs9h9Y+3v7/96+0nLNoODM7E19PfPgN6aCPaDb7YbJinmVB3PFmytsizdPYQ4w43PI7nUt1X4hsgHvHJ7GHG14KNBy1YDmQylwlMujYNY4R5G0CjALAhT/hCrESSsdPgcZZ+GmTzo+hLPGzGrvhKpH/Jz8+b31PmJmmueDITrMYOjT2FW1KtGQqvBW2UoS7o3ZPxPEoW9dDNzcHd5DFlpPw3ZqWpyNhwkeGrsNddrhYPph0utqaTmVR4cPBYwjNtiEKJ0fO9VHPTFl/LRxg9CpUKXkv95p7dTm0RL6J89akWdOvyTpSQn05d39lA2/ldHBmhW6P1RByDpp08mbNJ8qWO2IuyxgV+0j8K2zORn6dpxNnppF/vqJd7VgogOPhaKlELfIEmDgJmzf6WR2kWyYTiUyqO8wP0JGjvodHKNo+zaLaJDwN6ElSgm2XFBzx7hFPX0XnPyPviB9lR9J6t7aFbS+SejUPI/DQiY9XAXqKR+iJJwDFaTdZVMl8fxeExx0BVnN3wDBOsljQ8Xihfhapiiw8T9fJSQ1lfrNgwimNm5ZmshfxWNk87WkQZj9kgWkWZOK7x9zL4auAzJ1cSIwLxR9CN8z/vEeRqLVSEso9aqrHPykCQIs2wMqTsNJFHwRi7UE0S5iyEyiASCnJtydWaJy9H8ehcTzznexlTS+2iHA25etlUI+tZfAxrviuaRbY4DoWYyFTEeCweo+Vn5nPBHnmMeji74uuEep9v+/u02y02fojiaL2OEpFqm0Qxx217NJSUuNBKYFA9AtdwNrFQ0esoTqIcsYNwK28QFpDGFvKScYVsWgPUrDpsDWCDFNxnFAgpqSAoAteC3/nRAg83uN5hrzfYywqhBasF7hHsQQ5sgSh195deb1Y6EwpdzKFSjfCUHGgDhXXcrTCYavR+4KOwLfTlUNhFpbCxjNMlqIcsdsNVyp/Q2wMaPD0t0LoQQ9MQrVgL3gQMez2TZ/IY8lBNEIpa6iT5APtdB1ooXyREGbhzCXzNnNEIy08g7yO0jN2lwdNTDduKPLOVXAoFvSKzu3WQFHHhUDPm8fcbZQV9uYKkAWP6eJJrGefgPBVhxIxo8PRUIxtV7qgH3U8LXwBPOpCHmaiHb5aVLnqb4Azj08oeRII51fV3jFH4QocbUnoMbZ9gnRj4hgVCPUYzYowPwaSyraDYpg9srIA45gK7ueNy38WPLzIexazoIWlTaLNEjGh7x3Mdv0B/Q3RXYbx1OQVCGypS/ixWdzJXCALah18viHkn7zf45eLygChbMparO3Q0Kb9Z4nREA3FlQHjLp8RpSXCIemGhWK1jdJSFMiy1gDoVJZFAtteP/KAM7v4f4NAgOSQiTqFWoMrWjj2Li5k1MQAnGyCPNZQeTEq9oO1UQ8kxJZeV6lEB7BqA3Q/zzzZY1/YpMPhrFOOEVpQZY10gWlY1rkX+hLvlnLxJK6t0vlbPgMMaGTxFGbRrSG34To+Gzs6urYEBjIq1oPhiBOrFoBRBLc8A8zQsIVVp4d3COO1p2MgAGx0LWVjc0jvrF3avJLB966z4VHA6SuIX1v3TgPHZDHdOmf0lFYtPJ1U3/NbUoMIUn74KuJn5Yo1XuBk+oKdTvGO1tCJtQzSRpK5QK92fHQoGYPOPAfsGiahVWyQrrpY4o2WfRouATlANdDAhgzWnSyotirDXJ+y41TCq9kUxP6kq/h1D4HfoHfqgoTnsHZ117Wqc7jSV4BlDkuaGS3XX334x6jmDgRUc5++ewaQ9tF5PwlWqDwPO6UG/lG09AxH1kHd6OVyPFbpRLycdPUWg264Gurj5FV9ylWHo09Jtl2jINUSci5HiKlH4wz3gL9cr+qM5lIWhnIt4c4H4zFwiLKgwPIbbPL7l0VCGG7jaRXJ24Q6G53R3TO1qGrsaV8OuxnROEI8/aUEpfaWDtW8Inj5uHQiZI2nSou/f4Kj7hr4hnfuYuBb0H8REtOpPUVdfe2NgcCMV220lxhA4LL/DloVY+AHtX7KEYbZcwz92esfjM6Sd998Y9beJIp8B16yGz+WsFvyiDP/65WPZe3QPqK9VYJPkffCPapsNf+CW4jmaYdutVz+8HaEA7uIP4W4N8jBs+jmPOfRMqzU1TPRseFsKX89Q2TwsZuEDTAQQBFVGJAl6rN3saZLwDMXKw+LkSfXEMQH0atTXU8IZQtLDIPTEE5tCb6xzVj+aluhlbEj2sb5Mq//+B3/SwimZamzoAeie/MGteWwwkr72yELNw0vQ2MAN45BwKsuBWE6otdlYtehyAFlZBschOw281qdjeN+h5iCQyVwoEWG7ma/Y6Y3TrYrfvULqOyMsHr64B2TyykZ3fxXLDOruHBQ4DvYxFUAO22xwl88egPDTJeiRHsXraNI0PCMajuDiQBchfUU7qboX+Qae8pGV9LdcTWo42Dt+CwxxFKBiwZOYU4OuVw4Gb6C/FgTdbTG19N7bT744p863W4rXwFBJA9ozlo98We6n9OO+HvUGAwfvMrv/rDnZfCHQ5qOXQmeIQduNJbCcFiLIZcU966SqfQ8NORFiFmDpW0oURsuwZ+spAQ2lKMTNw1wtBSa+Xvm3ekq4GwMO61XIo7XAu69e3aANpx3CTQyN/wS7mMlSQeODZ9VLC9WdaNtNDA2e/h5+Bm0Q/ofX4dfxa0NwXKMNr0UiXnNBhKEfOPaOaKYGXacWJWWePTDrXkUzRNOzqbVxyW//Aw==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [#"Company Code" = _t, #"Company Name" = _t, City = _t, Country = _t, Currency = _t, Language = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Company Code", type text}, {"Company Name", type text}, {"City", type text}, {"Country", type text}, {"Currency", type text}, {"Language", type text}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Changed Type",{{"Company Code", "COMP_CODE"}}),
+				    #"Merged Queries" = Table.NestedJoin(#"Renamed Columns", {"COMP_CODE"}, Movimientos, {"YCSRCCC"}, "Movimientos", JoinKind.LeftOuter),
+				    #"Expanded Movimientos" = Table.ExpandTableColumn(#"Merged Queries", "Movimientos", {"YCSRCCC"}, {"Movimientos.YCSRCCC"}),
+				    #"Filtered Rows" = Table.SelectRows(#"Expanded Movimientos", each [Movimientos.YCSRCCC] <> null),
+				    #"Removed Other Columns" = Table.SelectColumns(#"Filtered Rows",{"Company Name", "COMP_CODE"}),
+				    #"Removed Duplicates" = Table.Distinct(#"Removed Other Columns"),
+				    #"Appended Query" = Table.Combine({#"Removed Duplicates", ComElimination})
+				in
+				    #"Appended Query"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

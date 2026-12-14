@@ -1,0 +1,60 @@
+table BusinessLine
+	lineageTag: ed364dd6-4bae-43f7-b652-4cea71d79a08
+
+	column Category
+		dataType: string
+		lineageTag: a814be98-3eac-4d16-a27f-b723ee4a660f
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column Description
+		dataType: string
+		lineageTag: 64387073-add3-4b24-b12e-476ec3820f0d
+		summarizeBy: none
+		sourceColumn: Description
+
+		annotation SummarizationSetBy = Automatic
+
+	column Code
+		dataType: string
+		lineageTag: 90957854-fd5f-427b-ba19-235cc919be92
+		summarizeBy: none
+		sourceColumn: Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country
+		dataType: string
+		lineageTag: 9d63c29d-34de-43f9-bdc0-7a92aa8a3deb
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column Regional
+		dataType: string
+		lineageTag: 42d76923-b303-4265-95b6-3493d1527c45
+		summarizeBy: none
+		sourceColumn: Regional
+
+		annotation SummarizationSetBy = Automatic
+
+	partition BusinessLine-de5c6771-5ce4-4db9-9033-06797b3434e8 = m
+		mode: import
+		source =
+				let
+				    Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog=null, Database=null, EnableAutomaticProxyDiscovery=null]),
+				    production_Database = Source{[Name="production",Kind="Database"]}[Data],
+				    global_financial_Schema = production_Database{[Name="global_financial",Kind="Schema"]}[Data],
+				    shrpt_global_flatfile_business_unit_code_description_Table = global_financial_Schema{[Name="shrpt_global_flatfile_business_unit_code_description",Kind="Table"]}[Data],
+				    #"Filtered Rows" = Table.SelectRows(shrpt_global_flatfile_business_unit_code_description_Table, each ([Country] = "Poland JLR distribution") and ([Category] = "BusinessLine")),
+				    #"Removed Columns" = Table.RemoveColumns(#"Filtered Rows",{"ingested_year", "ingested_month", "ingested_date", "ingested_timestamp"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+
