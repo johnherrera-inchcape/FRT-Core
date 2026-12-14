@@ -1,0 +1,319 @@
+table Calculations
+	lineageTag: b6f67c4c-7a0b-4e74-854e-677dd4760797
+
+	measure Valor =
+			
+			[Converted Value]
+		formatString: #,0.00
+		displayFolder: Basic measures
+		lineageTag: bc427422-ebbf-4aba-ad5b-36abab037ebf
+
+		changedProperty = FormatString
+
+	measure 'Background Color' =
+			SWITCH(SELECTEDVALUE(Pivot[GL_Account_Group1]),
+			    "Gross Margin","#E6E6E6",
+			    "Operation Profit","#E6E6E6",
+			    "Profit Before Tax","#E6E6E6",
+			    "Net Profit","#E6E6E6")
+		displayFolder: Conditional DAX
+		lineageTag: 48566f52-8a2f-4178-a70f-ff36b98ad0b7
+
+	measure Balance =
+			
+			CALCULATE(
+				[Converted Value],
+				FILTER(
+					ALLSELECTED('Calendar'[Date]),
+					ISONORAFTER('Calendar'[Date], MAX('Calendar'[Date]), DESC)
+				)
+			)
+		formatString: #,0.00
+		displayFolder: Basic measures
+		lineageTag: f65690de-dec9-47e0-ab76-d0982b189317
+
+		extendedProperty MeasureTemplate =
+				{
+				  "version": 0,
+				  "daxTemplateName": "RunningTotal"
+				}
+
+		changedProperty = FormatString
+
+	measure Balance-1Y = CALCULATE([Balance],SAMEPERIODLASTYEAR('Calendar'[Date]))
+		formatString: #,0
+		displayFolder: Basic measures
+		lineageTag: aac7da0f-2b66-4323-963e-0088b639b98b
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure Balance-1P =
+			
+			[Balance]-[Valor]
+		formatString: #,0
+		displayFolder: Basic measures
+		lineageTag: 05076cdb-32aa-46e6-8271-0e6fb1203571
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure BalanceInvested = [Balance]*-1
+		formatString: #,0
+		displayFolder: Basic measures
+		lineageTag: 7a982fb3-4fc8-4de7-8047-07d1a8247bca
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure Balance-1YInvested = [Balance-1Y]*-1
+		displayFolder: Basic measures
+		lineageTag: f44b0740-b806-41de-94e1-ec48a777da0a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '% Variation' = if(abs(divide([Variation],[Balance-1P],0))>100,1,divide([Variation],[Balance-1P],BLANK()))
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Variation
+		lineageTag: 9526ca99-cf46-4ab2-bdee-feea24b32598
+
+	measure Variation = [Balance]-[Balance-1P]
+		formatString: #,0
+		displayFolder: Variation
+		lineageTag: 52f6e308-b643-4c1d-9ab3-6134a4ef1533
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure Percentage =
+			DIVIDE([BalanceABS],
+			                    calculate([BalanceABS],
+			                                'Pivot'[Ledger]="Assets",
+			                                 REMOVEFILTERS('Pivot')
+			                            ),
+			                0)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Basic measures
+		lineageTag: 9a43f558-963e-4e78-bb15-2f84a7ceaa55
+
+		changedProperty = FormatString
+
+	measure BalanceABS = calculate([Balance],'Pivot'[BalancePivot]="Assets")-calculate([Balance],'Pivot'[BalancePivot]="Liabilities")
+		formatString: #,0
+		displayFolder: Basic measures
+		lineageTag: 76accd68-1b07-4264-b731-3e3e785062c3
+
+		changedProperty = FormatString
+
+	measure WorkingCapital = ```
+			
+			
+			var ValorRenglon = [Balance]
+			//if([Balance]<0,[Balance]*-1,[Balance])
+			//var Inventory = CALCULATE([Balance], Pivot[NomRenglonWC]="Inventory")
+			//var Receivables = CALCULATE([Balance], Pivot[NomRenglonWC]="Receivables", AND('Account Plan'[YC_GLACCT]<>"0000221198",'Account Plan'[YC_GLACCT]<>"0000229598"))
+			//var Payables = CALCULATE([Balance], Pivot[NomRenglonWC]="Payables", AND(Pivot[NomRenglonWC]<>"Supplier Related Payables",Pivot[NomSubrenglon]<>"Other Payables"), AND('Account Plan'[YC_GLACCT]<>"0000373104",AND('Account Plan'[YC_GLACCT]<>"0000411098",'Account Plan'[YC_GLACCT]<>"0000416998")))
+			//var SupplierPayables = CALCULATE([Balance], Pivot[NomRenglonWC]="Supplier Related Payables", AND('Account Plan'[YC_GLACCT]<>"0000373104",AND('Account Plan'[YC_GLACCT]<>"0000411098",'Account Plan'[YC_GLACCT]<>"0000416998")))
+			//var WorkinCapital = Inventory+Receivables-
+			//                            if(Payables<0,Payables*-1,Payables) - 
+			//                            if(SupplierPayables<0,SupplierPayables*-1,SupplierPayables)
+			var Result = SWITCH(TRUE(),
+			                   SELECTEDVALUE('Pivot'[GL_Account_Group1])="Inventory",ValorRenglon,
+			                   SELECTEDVALUE('Pivot'[GL_Account_Group1])=" Trade & Other Receivables",ValorRenglon,
+			                   SELECTEDVALUE('Pivot'[GL_Account_Group1])="Trade & Other Payables",ValorRenglon*-1,
+			                   ValorRenglon)     
+			return Result
+			```
+		formatString: #,0
+		displayFolder: Basic measures
+		lineageTag: ff90c605-f52e-4738-b315-4eb9070d5179
+
+		changedProperty = FormatString
+
+	measure T_Movements = "Movements (" & SELECTEDVALUE('Currency Conversion'[Currency]) & ")"
+		displayFolder: Titles
+		lineageTag: 7bd5f7b6-7a6b-4003-b41d-110d50ce1c72
+
+	measure T_BSInchcape = "Balance General Inchcape (" & SELECTEDVALUE('Currency Conversion'[Currency]) & ")"
+		displayFolder: Titles
+		lineageTag: 2fc750a8-7eb3-47d0-8d53-cd47961e6829
+
+	measure T_BSVertical = "Balance US GAAP (" & SELECTEDVALUE('Currency Conversion'[Currency]) & ")"
+		displayFolder: Titles
+		lineageTag: 2c727cbe-b2c6-48b1-9364-62f02d539a71
+
+	measure T_BSInchcapeVar = "Balance General Inchcape Variation (" & SELECTEDVALUE('Currency Conversion'[Currency]) & ")"
+		displayFolder: Titles
+		lineageTag: 76f539cc-d766-418d-bef8-3c85d82b512d
+
+	measure T_BSHorizontal = "Balance US GAAP Variation (" & SELECTEDVALUE('Currency Conversion'[Currency]) & ")"
+		displayFolder: Titles
+		lineageTag: d737ad50-30d2-4a3a-9e27-4f614774c96c
+
+	measure T_TWorkingCapital = "Working Capital (" & SELECTEDVALUE('Currency Conversion'[Currency]) & ")"
+		displayFolder: Titles
+		lineageTag: eec8bbff-7461-4086-bed1-9e471bb9e9ea
+
+	measure T_GWorkingCapital = "Working Capital (" & SELECTEDVALUE('Currency Conversion'[Currency]) & ")"
+		displayFolder: Titles
+		lineageTag: 37e9f8a0-9004-4614-b083-eed5308c9295
+
+	measure T_CapexAccount = "Capex by Account (" & SELECTEDVALUE('Currency Conversion'[Currency]) & ")"
+		displayFolder: Titles
+		lineageTag: 7d218756-5076-4682-93fc-02311d566284
+
+	measure T_CapexBusinessArea = "Capex by Business Area (" & SELECTEDVALUE('Currency Conversion'[Currency]) & ")"
+		displayFolder: Titles
+		lineageTag: f0505bdf-9975-441f-9b69-3e3d06391cf9
+
+	measure 'Last Update' = ```
+			
+			VAR _RefreshDate = MAX(dim_refresh[Date Of Refresh])
+			VAR _TodayDate = TODAY()
+			VAR _DaysDifference = DATEDIFF(_RefreshDate, _TodayDate, DAY)
+			RETURN
+			SWITCH(
+			    TRUE(),
+			    _DaysDifference >= 1, // Delay is equal or more than 1 day
+			    "Warning - Data was last updated over " & _DaysDifference & " day/s ago",
+			    "Last Refresh Date: " & FORMAT(_RefreshDate, "DD.MM.YYYY HH:NN AM/PM") & " UTC"
+			)
+			//Last Update = 
+			//VAR FechaMax = Calculate(LASTDATE(Movimientos[DateMov]))
+			//VAR Fecha = Calculate(FechaMax,ALLSELECTED(Movimientos))
+			//RETURN
+			//Fecha
+			```
+		displayFolder: Basic measures
+		lineageTag: be8b159c-3dbb-4159-b130-6dbfc2a485a9
+
+		changedProperty = FormatString
+
+	measure 'Converted Value' =
+			
+			VAR SelectedCurrencyKey = SELECTEDVALUE('Currency Conversion'[Currency])
+			VAR LocalToGBP = SUM(Movimientos[LocaltoGBP])
+			VAR LocalValue = SUM(Movimientos[Value])
+			RETURN
+			IF(SelectedCurrencyKey = "BGN", LocalValue, LocalToGBP)
+		displayFolder: Basic measures
+		lineageTag: ab131dc2-11b0-44be-bc56-cbe7c0ec0dcb
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Months of History' =
+			
+			DATEDIFF(MIN('Calendar'[Date]), MAX('Calendar'[Date]), MONTH) + 1
+		formatString: 0
+		displayFolder: Data Control
+		lineageTag: a31c7acf-1b5c-4f74-a874-9c8b544fcf6d
+
+	measure 'Last Date Available' = FORMAT(MAX(Movimientos[DateMov]), "DD/MM/YYYY HH:MM:SS AM/PM")
+		displayFolder: Data Control
+		lineageTag: a4c0b605-841d-485c-97a1-248eb69247ca
+
+	measure 'Last Refresh Date' = FORMAT(MAX(dim_refresh[Date Of Refresh]), "DD/MM/YYYY HH:NN:SS AM/PM") & " UTC"
+		displayFolder: Data Control
+		lineageTag: 371922af-5bec-4f82-8de0-6735435e45d9
+
+	measure 'count valo' = COUNT(Movimientos[Value])
+		formatString: 0
+		displayFolder: Data Control
+		lineageTag: 6f9ab9ab-238f-4954-9725-2982218e4461
+
+	measure Week_records =
+			
+			CALCULATE (
+			    COUNTROWS(Movimientos),
+			    Movimientos[VALUE_LC] = 0  // This counts transactions where amount is not zero
+			)
+		formatString: #,0
+		displayFolder: Data Control
+		lineageTag: 29318b78-a54c-4168-9dd4-c6f011a87838
+
+	measure Weeks_with_No_Movements = IF([Week_records] = 0, "No Null Movements", "Null Movements")
+		displayFolder: Data Control
+		lineageTag: d1325720-dd00-4e8e-97e0-fa222d8211d8
+
+	measure Total_0 =
+			
+			IF (
+			    [Week_records] = 0,
+			    "No Transactions with zero amount",
+			    0
+			)
+		formatString: #,0
+		displayFolder: Data Control
+		lineageTag: 07340413-3ffe-4721-964d-7a2d8181b4a8
+
+	measure 'Min GL_ACCOUNT Creation Date' = MIN(Movimientos[CREATEDON])
+		formatString: 0
+		displayFolder: Data Control
+		lineageTag: 906c6fef-d8c1-4c07-a3aa-9110906f35e6
+
+	measure Quantity_of_Accounts =
+			
+			VAR Val = DISTINCTCOUNT(cmp_amd_mapping_status_edp[GL_Account])
+			RETURN
+			IF(ISBLANK(Val), 0, Val)
+		formatString: 0
+		displayFolder: Data Control
+		lineageTag: 91604da0-80fd-47ae-b5dd-5b368003a3ab
+
+	measure 'General Status' = ```
+			
+			VAR Status1 = SWITCH(TRUE(),
+			    [Quantity_of_Accounts] < 2, 1,  // verde
+			    [Quantity_of_Accounts] >= 2 && [Quantity_of_Accounts] < 5, 2,  // Naranja
+			    [Quantity_of_Accounts] >= 5, 3   // rojo
+			)
+			VAR Status2 = 
+			SWITCH(TRUE(),
+			    [Weeks_with_No_Movements] = "No Null Movements", 1,  // verde
+			    [Weeks_with_No_Movements] = "Null Movements", 3   // Rojo
+			)
+			VAR Status3 = 
+			SWITCH(TRUE(),
+			    [Diferencia_Dias1] < 3, 1,  // Verde
+			    [Diferencia_Dias1] >= 3 && [Diferencia_Dias1] < 5, 2,  // Naranja
+			    [Diferencia_Dias1] >= 5, 3   // Rojo
+			)
+			
+			RETURN
+			MAX(Status1, MAX(Status2, Status3))
+			```
+		formatString: 0
+		displayFolder: Data Control
+		lineageTag: 59aa21a3-9b5c-49b0-b3f4-77db157bc479
+
+	measure Diferencia_Dias1 = DATEDIFF([Last Record Timestamp 1], TODAY(), DAY)
+		formatString: 0
+		displayFolder: Data Control
+		lineageTag: eba6f6ce-f954-4725-91f0-64cdaadd0f31
+
+	measure 'Snapshot Title' =
+			
+			VAR _SnapshotDate = MAX(Movimientos[ModifiedTimestamp])
+			VAR _TodayDate = TODAY()
+			VAR _Snapshot = FORMAT(_SnapshotDate, "mm/dd/yyyy")
+			VAR _Today = FORMAT(_TodayDate, "mm/dd/yyyy")
+			RETURN
+			SWITCH(
+			    TRUE(),
+			    _Snapshot = _Today,
+			        "Date of Snapshot: " & FORMAT(_SnapshotDate, "DD.MM.YYYY HH:NN AM/PM") & " UTC",
+			    "Warning - Data was last updated over " & DATEDIFF(_SnapshotDate, _TodayDate, DAY) & " day/s ago"
+			)
+		displayFolder: Data Control
+		lineageTag: 9a110ba8-ecde-4bf6-9e5a-430913c34d5d
+
+	partition Calculations-da8ac801-00c4-48e1-b774-a3af03b51755 = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Changed Type",{"Column1"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

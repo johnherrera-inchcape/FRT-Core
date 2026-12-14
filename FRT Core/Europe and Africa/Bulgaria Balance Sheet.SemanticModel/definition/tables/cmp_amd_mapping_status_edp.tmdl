@@ -1,0 +1,133 @@
+table cmp_amd_mapping_status_edp
+	lineageTag: 522efbd9-aca1-427a-91ff-7cd0f570de11
+
+	column Country
+		dataType: string
+		lineageTag: 8e5e04c1-f4ba-4335-80d2-8f4b7e01d44e
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column CompanyCode
+		dataType: string
+		lineageTag: 0710998f-da69-4ea6-a300-135ca7245107
+		summarizeBy: none
+		sourceColumn: CompanyCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column GL_Account
+		dataType: string
+		lineageTag: bdc3f86b-f2f9-4f28-9557-54b0ed88af1c
+		summarizeBy: none
+		sourceColumn: GL_Account
+
+		annotation SummarizationSetBy = Automatic
+
+	column C_GL_Account
+		dataType: string
+		lineageTag: 2789659e-31e4-4dd8-af47-9b461c63ce33
+		summarizeBy: none
+		sourceColumn: C_GL_Account
+
+		annotation SummarizationSetBy = Automatic
+
+	column Txn_Count
+		dataType: int64
+		formatString: 0
+		lineageTag: 80a7b494-aa65-404e-8ebe-da356cfd3e26
+		summarizeBy: sum
+		sourceColumn: Txn_Count
+
+		annotation SummarizationSetBy = Automatic
+
+	column SAP_GL_Account_Desc
+		dataType: string
+		lineageTag: 59aad8e0-e73f-40ca-a3ef-dcba752d8408
+		summarizeBy: none
+		sourceColumn: SAP_GL_Account_Desc
+
+		annotation SummarizationSetBy = Automatic
+
+	column SAP_GL_Account_Type
+		dataType: string
+		lineageTag: 554615dd-1862-4c22-8e9e-a898736fc70f
+		summarizeBy: none
+		sourceColumn: SAP_GL_Account_Type
+
+		annotation SummarizationSetBy = Automatic
+
+	column SAP_GL_Account_Creation
+		dataType: string
+		lineageTag: d85f7906-f6e7-4f59-8a62-0c0613ce8a75
+		summarizeBy: none
+		sourceColumn: SAP_GL_Account_Creation
+
+		annotation SummarizationSetBy = Automatic
+
+	column MappedFlag
+		dataType: string
+		lineageTag: 3a71631f-ae3c-466c-808c-a0cf5a877dbc
+		summarizeBy: none
+		sourceColumn: MappedFlag
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ledger
+		dataType: string
+		lineageTag: fc52ae9d-c0e3-4bdd-84af-b6f3101f7245
+		summarizeBy: none
+		sourceColumn: Ledger
+
+		annotation SummarizationSetBy = Automatic
+
+	column Main_GL_Account_Group
+		dataType: string
+		lineageTag: dcbbaad1-5d0c-40e9-b5e6-5ece34b5634a
+		summarizeBy: none
+		sourceColumn: Main_GL_Account_Group
+
+		annotation SummarizationSetBy = Automatic
+
+	column GL_Account_Group
+		dataType: string
+		lineageTag: b08782c1-0feb-4ef6-9e23-d257bfaf268c
+		summarizeBy: none
+		sourceColumn: GL_Account_Group
+
+		annotation SummarizationSetBy = Automatic
+
+	column GL_Account_Group1
+		dataType: string
+		lineageTag: a407d333-fcb2-47f0-8355-d131a1a315e0
+		summarizeBy: none
+		sourceColumn: GL_Account_Group1
+
+		annotation SummarizationSetBy = Automatic
+
+	column GL_Account_Group2
+		dataType: string
+		lineageTag: d7afd80c-bd97-4866-8018-79be4d4b4ac1
+		summarizeBy: none
+		sourceColumn: GL_Account_Group2
+
+		annotation SummarizationSetBy = Automatic
+
+	partition cmp_amd_mapping_status_edp = m
+		mode: import
+		source =
+				let
+				    Source = PowerPlatform.Dataflows(null),
+				    Workspaces = Source{[Id="Workspaces"]}[Data],
+				    #"15620b26-8f27-4f67-a7a7-022c78561548" = Workspaces{[workspaceId="15620b26-8f27-4f67-a7a7-022c78561548"]}[Data],
+				    #"fb689753-c67b-41f7-ad0b-e877d4635951" = #"15620b26-8f27-4f67-a7a7-022c78561548"{[dataflowId="fb689753-c67b-41f7-ad0b-e877d4635951"]}[Data],
+				    cmp_amd_mapping_status_edp_ = #"fb689753-c67b-41f7-ad0b-e877d4635951"{[entity="cmp_amd_mapping_status_edp",version=""]}[Data],
+				    #"Filtered Rows" = Table.SelectRows(cmp_amd_mapping_status_edp_, each ([Country] = "Bulgaria Inchcape Brokerage EOOD" or [Country] = "Bulgaria TM Auto EOOD" or [Country] = "Bulgaria Toyota Balkans EOOD") and ([SAP_GL_Account_Type] = "BS") and ([MappedFlag] = "No"))
+				in
+				    #"Filtered Rows"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,23 @@
+table Table
+	lineageTag: 4d430952-2467-4c59-984a-ef44a4505aa1
+
+	column PROFIT_CTR
+		lineageTag: f039b5da-feba-46e7-837f-33bf25ca4df1
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: Movimientos[PROFIT_CTR]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Column = MID('Table'[PROFIT_CTR],4,10)
+		lineageTag: dca94d72-dc61-44d0-a3da-377346cd9102
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Table-79210a83-8e86-4ef5-ade4-1d2a5d481714 = calculated
+		mode: import
+		source = CALCULATETABLE(SUMMARIZE(Movimientos, Movimientos[PROFIT_CTR]), FILTER(Movimientos, Movimientos[PROFIT_CTR] <> ""))
+
+	annotation PBI_Id = 1aea33b399e846c1a33da5fd92bcb4e4
+

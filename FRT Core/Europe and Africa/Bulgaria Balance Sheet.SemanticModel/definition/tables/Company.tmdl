@@ -1,0 +1,45 @@
+table Company
+	lineageTag: f99d6fe2-642b-4449-9a48-47306055337d
+
+	column COMP_CODE
+		dataType: string
+		lineageTag: 4c186b85-7bd3-4783-bec0-f4629cce3a25
+		summarizeBy: none
+		sourceColumn: COMP_CODE
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Company Name'
+		dataType: string
+		lineageTag: 4e7d86b0-2b5a-4443-8d28-e182d639ae04
+		summarizeBy: none
+		sourceColumn: Company Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country
+		dataType: string
+		lineageTag: aa1af84d-d18b-4e51-8a8f-57dfeced768c
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Company-7f774cd5-a396-4919-a253-54614542ff28 = m
+		mode: import
+		source =
+				let
+				    Source = PowerPlatform.Dataflows(null),
+				    Workspaces = Source{[Id="Workspaces"]}[Data],
+				    #"15620b26-8f27-4f67-a7a7-022c78561548" = Workspaces{[workspaceId="15620b26-8f27-4f67-a7a7-022c78561548"]}[Data],
+				    #"85e0c9eb-457f-448d-8538-c98a7bcfabba" = #"15620b26-8f27-4f67-a7a7-022c78561548"{[dataflowId="85e0c9eb-457f-448d-8538-c98a7bcfabba"]}[Data],
+				    cmp_Company_ = #"85e0c9eb-457f-448d-8538-c98a7bcfabba"{[entity="cmp_Company",version=""]}[Data],
+				    #"Filtered Rows" = Table.SelectRows(cmp_Company_, each ([Country] = null or [Country] = "Bulgaria Inchcape Brokerage EOOD" or [Country] = "Bulgaria TM Auto EOOD" or [Country] = "Bulgaria Toyota Balkans EOOD")),
+				    #"Renamed Columns" = Table.RenameColumns(#"Filtered Rows",{{"Company", "Company Name"}})
+				in
+				    #"Renamed Columns"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

@@ -1,0 +1,114 @@
+table Pivot
+	lineageTag: 03c0d6b6-5a8c-44ac-b4e6-c0ae117474b3
+
+	column Renglon
+		dataType: int64
+		formatString: 0
+		lineageTag: 7a55dffa-6b63-41de-bc3e-d9c15593cb97
+		summarizeBy: sum
+		sourceColumn: Renglon
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Inchcape Account Mapping'
+		dataType: string
+		lineageTag: 08513255-264e-4295-a642-6936e7e00fc5
+		summarizeBy: none
+		sourceColumn: Inchcape Account Mapping
+
+		annotation SummarizationSetBy = Automatic
+
+	column NomRenglon
+		dataType: string
+		lineageTag: 5ec2e67c-9a0f-4477-9ef1-ad9255752c19
+		summarizeBy: none
+		sourceColumn: NomRenglon
+		sortByColumn: Renglon
+
+		annotation SummarizationSetBy = Automatic
+
+	column NomSubrenglon
+		dataType: string
+		lineageTag: ed12e21b-2a04-44e9-9ed3-6cc8aed64b4d
+		summarizeBy: none
+		sourceColumn: NomSubrenglon
+
+		annotation SummarizationSetBy = Automatic
+
+	column AccountName
+		dataType: string
+		lineageTag: 6a3a81f6-4248-414a-a560-06b9040c6ab3
+		summarizeBy: none
+		sourceColumn: AccountName
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'AccountName.'
+		dataType: string
+		lineageTag: 21fda9ba-998b-473e-854f-2a43e39853bb
+		summarizeBy: none
+		sourceColumn: AccountName.
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'PUC Inchcape SAP.GL_Account'
+		dataType: string
+		lineageTag: bc47ee3c-223e-405f-b95e-19b56c694bbf
+		summarizeBy: none
+		sourceColumn: PUC Inchcape SAP.GL_Account
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'PUC Inchcape SAP.GL_Account_Desc'
+		dataType: string
+		lineageTag: c1d06d20-ec20-406d-94cf-7edcd3c5b2d2
+		summarizeBy: none
+		sourceColumn: PUC Inchcape SAP.GL_Account_Desc
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'PUC Inchcape SAP.GL_Account_Group2'
+		dataType: string
+		lineageTag: 6dcc97be-406b-417f-bba2-3bbdab5e38e0
+		summarizeBy: none
+		sourceColumn: PUC Inchcape SAP.GL_Account_Group2
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'PUC Inchcape SAP.Country'
+		dataType: string
+		lineageTag: 7861e779-30f9-4ad7-a4d5-8a74049cd3cb
+		summarizeBy: none
+		sourceColumn: PUC Inchcape SAP.Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country_GL_Account
+		dataType: string
+		lineageTag: 2cb6d366-133f-46ef-bee8-30b9f2e3f41f
+		summarizeBy: none
+		sourceColumn: Country_GL_Account
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Pivot-26399062-50fd-43d4-9f32-61f29a1acf1b = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("jZLNDoIwEIRfpeHsAfyJepUo8aAY9UaIachCenBLWjQ8vmmppBZovLTdnW+ynaZZFkRhGMyCK7wBX2Cd8lkWzLUWp8ntu6nu0nEkgktJTlRUDC3A2AbqSqtnaEhag6ANw4rs2xpQgpwWlHPtDDYYR3IRvGSNBZnhHmLyAqOejfYcGFIs4BFz2chBrbjtD3fEgj9h2FBk5D58N43soOQCyJ22NmbyeJnJRF6Xm+kvuA82QXcfR5XdqpsLJ7C6r/XERjdJx0XvrxnibjY/1Ycax7o0tpZ/AA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Renglon = _t, #"CUENTA INCHCAPE NI MAPEO" = _t, NomRenglon = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Renglon", Int64.Type}, {"CUENTA INCHCAPE NI MAPEO", type text}, {"NomRenglon", type text}}),
+				    #"Merged Queries" = Table.NestedJoin(#"Changed Type", {"CUENTA INCHCAPE NI MAPEO"}, #"PUC Inchcape SAP", {"GL_Account_Group"}, "PUC Inchcape SAP", JoinKind.LeftOuter),
+				    #"Expanded PUC Inchcape SAP" = Table.ExpandTableColumn(#"Merged Queries", "PUC Inchcape SAP", {"Country", "GL_Account", "GL_Account_Desc", "GL_Account_Group2"}, {"PUC Inchcape SAP.Country", "PUC Inchcape SAP.GL_Account", "PUC Inchcape SAP.GL_Account_Desc", "PUC Inchcape SAP.GL_Account_Group2"}),
+				    NomSubrenglon = Table.AddColumn(#"Expanded PUC Inchcape SAP","NomSubrenglon",each if [NomRenglon]<>"Gross Margin" and [NomRenglon]<>"Operation Profit" and [NomRenglon]<>"Profit Before Tax" and [NomRenglon]<>"Net Profit" then [PUC Inchcape SAP.GL_Account_Group2] else null),
+				    NombreCuenta = Table.AddColumn(NomSubrenglon, "NombreCuenta", each if [NomRenglon]<>"Gross Margin" and [NomRenglon]<>"Operation Profit" and [NomRenglon]<>"Profit Before Tax" and [NomRenglon]<>"Net Profit" then [PUC Inchcape SAP.GL_Account] &" - "& [PUC Inchcape SAP.GL_Account_Desc] else null),
+				    NombreCuenta2 = Table.AddColumn(NombreCuenta, "NombreCuenta.", each [PUC Inchcape SAP.GL_Account] &" - "& [PUC Inchcape SAP.GL_Account_Desc]),
+				    #"Renamed Columns" = Table.RenameColumns(NombreCuenta2,{{"CUENTA INCHCAPE NI MAPEO", "Inchcape Account Mapping"}, {"NombreCuenta", "AccountName"}, {"NombreCuenta.", "AccountName."}}),
+				    #"Sorted Rows" = Table.Sort(#"Renamed Columns",{{"Renglon", Order.Ascending}}),
+				    #"Added Custom" = Table.AddColumn(#"Sorted Rows", "Country_GL_Account", each [PUC Inchcape SAP.Country] &"_"&[PUC Inchcape SAP.GL_Account])
+				in
+				    #"Added Custom"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

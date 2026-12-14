@@ -1,0 +1,60 @@
+table BranchOffice
+	lineageTag: 5748133f-60f6-48dd-afa8-5100648351a1
+
+	column Category
+		dataType: string
+		lineageTag: 1087919a-4ad3-44f9-b126-ecfaebf775f5
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column Description
+		dataType: string
+		lineageTag: f57e3a16-8217-4289-9e08-7f3f5a394602
+		summarizeBy: none
+		sourceColumn: Description
+
+		annotation SummarizationSetBy = Automatic
+
+	column BranchCode
+		dataType: string
+		lineageTag: b70c3387-3737-493b-84b5-f020a04c0ea0
+		summarizeBy: none
+		sourceColumn: BranchCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country
+		dataType: string
+		lineageTag: a4b89a7a-149a-4de2-826c-9569096e1184
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country_BOCode = BranchOffice[Country]&"-"&BranchOffice[BranchCode]
+		lineageTag: 20967a4f-bfc2-4e16-909a-fcd42754a81d
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition BranchOffice-6a7ba82e-7b4d-4c71-a6fd-7a9ca270dccb = m
+		mode: import
+		source =
+				let
+				    Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog=null, Database=null, EnableExperimentalFlagsV1_1_0=null]),
+				    production_Database = Source{[Name="production",Kind="Database"]}[Data],
+				    global_financial_Schema = production_Database{[Name="global_financial",Kind="Schema"]}[Data],
+				    shrpt_global_flatfile_business_unit_code_description_Table = global_financial_Schema{[Name="shrpt_global_flatfile_business_unit_code_description",Kind="Table"]}[Data],
+				    #"Filtered Rows" = Table.SelectRows(shrpt_global_flatfile_business_unit_code_description_Table, each ([Country] = "Bulgaria Inchcape Brokerage EOOD" or [Country] = "Bulgaria TM Auto EOOD" or [Country] = "Bulgaria Toyota Balkans EOOD") and ([Category] = "Branch Office")),
+				    #"Removed Columns" = Table.RemoveColumns(#"Filtered Rows",{"Regional", "ingested_year", "ingested_month", "ingested_date", "ingested_timestamp"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Removed Columns",{{"Code", "BranchCode"}}),
+				    #"Removed Duplicates" = Table.Distinct(#"Renamed Columns")
+				in
+				    #"Removed Duplicates"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+
