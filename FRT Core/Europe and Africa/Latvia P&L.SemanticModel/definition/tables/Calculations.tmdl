@@ -1,0 +1,1787 @@
+table Calculations
+	lineageTag: b6f67c4c-7a0b-4e74-854e-677dd4760797
+
+	measure Valor = ```
+			
+			if(OR(SELECTEDVALUE(Pivot[NomRenglon])="Revenue", 
+			                        OR(SELECTEDVALUE(Pivot[NomRenglon])="Gross Margin",
+			                            OR(SELECTEDVALUE(Pivot[NomRenglon])="Finance Income",
+			                             OR(SELECTEDVALUE(Pivot[NomRenglon])="Profit Before Tax",
+			                                OR(SELECTEDVALUE(Pivot[NomRenglon])="Operation Profit", 
+			                                SELECTEDVALUE(Pivot[NomRenglon])="Net Profit"))))), 
+			                                    -[Converted Value],
+			                                    [Converted Value])
+			```
+		formatString: #,0.00
+		displayFolder: Basic Measures
+		lineageTag: bc427422-ebbf-4aba-ad5b-36abab037ebf
+
+		changedProperty = FormatString
+
+	measure Percentage =
+			
+			VAR TotalRevenue =
+			    CALCULATE (
+			        SUM ( Movimientos[Value] ),
+			        Pivot[NomRenglon] = "Revenue",
+			        REMOVEFILTERS ( Pivot )
+			    )
+			RETURN
+			    ABS (
+			        DIVIDE (
+			            [ValorPesos],
+			            TotalRevenue
+			        )
+			    )
+		formatString: 0%;-0%;0%
+		displayFolder: Basic Measures
+		lineageTag: c7176261-44ac-46ad-8db2-9216f2db2935
+
+		changedProperty = FormatString
+
+	measure 'Revenue Trend' = ```
+			
+			CALCULATE (
+			    -[Converted Value],
+			    Pivot[NomRenglon] = "Revenue"
+			)
+			
+			
+			// var c1 = CALCULATE(if(SELECTEDVALUE('Currency Conversion'[Currency])="GBP",
+			//                             sum(Movimientos[ExchangeValue])/-1,
+			//                             sum(Movimientos[Value])/-1), Pivot[NomRenglon]="Revenue")
+			
+			
+			//                             RETURN  CALCULATE(if(ISFILTERED('Currency Conversion'[Currency]),
+			//         SWITCH(TRUE(),
+			//                 VALUES('Currency Conversion'[Currency])="GBP", 
+			//                 Sum(Movimientos[ExchangeValue])/1, 
+			//                 VALUES('Currency Conversion'[Currency])="LC",
+			//                 SUM(Movimientos[Value])/-1, 
+			//                 SUM(Movimientos[VALUE_LC2])/-1 ) ), Pivot[NomRenglon] = "Revenue") 
+			```
+		displayFolder: Trending
+		lineageTag: 33be2f9c-b921-4d30-a0e8-b276733ab8a5
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Revenue percentage' = ```
+			
+			Var AccumRevenueCurrent= 
+			    if([Revenue Trend]<>BLANK(),
+			        CALCULATE( [Revenue Trend],
+			                    FILTER(
+			                        ALLSELECTED(Movimientos),
+			                            AND(Movimientos[FISCPER3]<= max(Movimientos[FISCPER3]),
+			                                AND(Movimientos[FISCPER3] <> BLANK(), 
+			                                 Movimientos[FISCYEAR] = max(Movimientos[FISCYEAR])
+			                            )
+			                        )
+			                    )
+			        )
+			    )
+			
+			Var AccumRevenuePrevious= 
+			    if([Revenue Trend]<>BLANK(),
+			        CALCULATE( [Revenue Trend],
+			                    FILTER(
+			                        ALLSELECTED(Movimientos),
+			                            AND(Movimientos[FISCPER3]< max(Movimientos[FISCPER3]),
+			                                AND(Movimientos[FISCPER3] <> BLANK(), 
+			                                 Movimientos[FISCYEAR] = max(Movimientos[FISCYEAR])
+			                            )
+			                        )
+			                    )
+			        )
+			    )    
+			return 
+			AccumRevenueCurrent- AccumRevenuePrevious
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Trending
+		lineageTag: 802afc4e-9bff-4830-b8ad-571441765277
+
+	measure 'Revenue Accum Trend' = ```
+			
+			IF([Revenue Trend]<>BLANK(),
+			CALCULATE([Revenue Trend],
+			                FILTER(
+			                        ALLSELECTED(Movimientos),
+			                        AND(Movimientos[FISCPER3]<= max(Movimientos[FISCPER3]),
+			                            AND(Movimientos[FISCPER3]<>BLANK(),
+			                                Movimientos[AOPYear]=max(Movimientos[AOPYear])
+			                                )
+			                        )    
+			                    )
+			                
+			)     
+			)
+			```
+		displayFolder: Trending
+		lineageTag: c26fe354-7032-482f-a179-b45d19a47e1f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'COGS Trend' = ```
+			CALCULATE([Converted Value], Pivot[NomRenglon]="COGS")
+			
+			// var c1 = CALCULATE(
+			//     IF(SELECTEDVALUE('Currency Conversion'[Currency])="LC",
+			//                         sum(Movimientos[Value])/1,
+			//                         sum(Movimientos[VALUE_LC2])/1), Pivot[NomRenglon]="COGS")
+			
+			// RETURN CALCULATE(if(ISFILTERED('Currency Conversion'[Currency]),
+			//         SWITCH(TRUE(),
+			//                 VALUES('Currency Conversion'[Currency])="GBP", 
+			//                 Sum(Movimientos[ExchangeValue])/1, 
+			//                 VALUES('Currency Conversion'[Currency])="LC",
+			//                 SUM(Movimientos[Value])/1, 
+			//                 SUM(Movimientos[VALUE_LC2])/1 ) ), Pivot[NomRenglon] = "COGS")                             
+			```
+		displayFolder: Trending
+		lineageTag: a3fc50d4-b792-4c89-97eb-b11214eae779
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'COGS Percentage' = ```
+			
+			Var TotalRevenue = CALCULATE(sum(Movimientos[Value]), Pivot[NomRenglon]="Revenue" ,REMOVEFILTERS(Pivot)) 
+			return Abs(Divide(CALCULATE(sum(Movimientos[Value]), Pivot[NomRenglon]="COGS") ,TotalRevenue))
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Trending
+		lineageTag: 81ccad9c-dacd-437f-98bd-c547e65644c0
+
+	measure 'COGS Accum Trend' = ```
+			
+			IF([COGS Trend]<>BLANK(),
+			CALCULATE([COGS Trend],
+			                FILTER(
+			                        ALLSELECTED(Movimientos),
+			                        AND(Movimientos[FISCPER3]<= max(Movimientos[FISCPER3]),
+			                            AND(Movimientos[FISCPER3]<>BLANK(),
+			                                Movimientos[AOPYear]=max(Movimientos[AOPYear])
+			                                )
+			                        )    
+			                    )
+			                
+			)     
+			)
+			```
+		displayFolder: Trending
+		lineageTag: 77be2d3e-0d15-442d-ac74-f2fa7248c312
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Trend = ```
+			
+			if( ISFILTERED(Pivot[NomRenglon]) && ISFILTERED('Trend Line'[Trend]),
+			        SWITCH(TRUE(),
+			                VALUES(Pivot[NomRenglon])="Revenue", 
+			                        SWITCH( TRUE(),
+			                                    VALUES('Trend Line'[Trend])="Valor",[Revenue Trend], 
+			                                    VALUES('Trend Line'[Trend])="Accumulated",[Revenue Accum Trend], 
+			                                    VALUES('Trend Line'[Trend])="Percentage",[Revenue percentage], 
+			                                    [Revenue Trend]
+			                        ),
+			                VALUES(Pivot[NomRenglon])="COGS",
+			                         SWITCH( TRUE(),
+			                                    VALUES('Trend Line'[Trend])="Valor",[COGS Trend], 
+			                                    VALUES('Trend Line'[Trend])="Accumulated",[COGS Accum TrenD], 
+			                                    VALUES('Trend Line'[Trend])="Percentage",[COGS Percentage], 
+			                                    [COGS Trend]
+			                        ),
+			                VALUES(Pivot[NomRenglon])="Gross Margin",
+			                         SWITCH( TRUE(),
+			                                    VALUES('Trend Line'[Trend])="Valor",[GM Trend], 
+			                                    VALUES('Trend Line'[Trend])="Accumulated",[GM Accum TrenD], 
+			                                    VALUES('Trend Line'[Trend])="Percentage",[GM Percentage], 
+			                                    [GM Trend]
+			                        ),
+			                VALUES(Pivot[NomRenglon])="Net Operating Expenses",
+			                         SWITCH( TRUE(),
+			                                    VALUES('Trend Line'[Trend])="Valor",[OVH Trend], 
+			                                    VALUES('Trend Line'[Trend])="Accumulated",[OVH Accum TrenD], 
+			                                    VALUES('Trend Line'[Trend])="Percentage",[OVH Percentage], 
+			                                    [OVH Trend]
+			                        ),
+			                VALUES(Pivot[NomRenglon])="Operation Profit",
+			                         SWITCH( TRUE(),
+			                                    VALUES('Trend Line'[Trend])="Valor",[OP Trend], 
+			                                    VALUES('Trend Line'[Trend])="Accumulated",[OP Accum TrenD], 
+			                                    VALUES('Trend Line'[Trend])="Percentage",[OP Percentage], 
+			                                    [OP Trend]
+			                        ),
+			                VALUES(Pivot[NomRenglon])="Finance Costs",
+			                         SWITCH( TRUE(),
+			                                    VALUES('Trend Line'[Trend])="Valor",[FIN_COS Trend], 
+			                                    VALUES('Trend Line'[Trend])="Accumulated",[FIN_COS Accum TrenD], 
+			                                    VALUES('Trend Line'[Trend])="Percentage",[FIN_COS Percentage], 
+			                                    [FIN_COS Trend]
+			                        ),
+			                VALUES(Pivot[NomRenglon])="Finance Income",
+			                         SWITCH( TRUE(),
+			                                    VALUES('Trend Line'[Trend])="Valor",[FIN_INC Trend], 
+			                                    VALUES('Trend Line'[Trend])="Accumulated",[FIN_INC Accum TrenD], 
+			                                    VALUES('Trend Line'[Trend])="Percentage",[FIN_INC Percentage], 
+			                                    [FIN_INC Trend]
+			                        ),
+			                VALUES(Pivot[NomRenglon])="Profit Before Tax",
+			                         SWITCH( TRUE(),
+			                                    VALUES('Trend Line'[Trend])="Valor",[PBT Trend], 
+			                                    VALUES('Trend Line'[Trend])="Accumulated",[PBT Accum TrenD], 
+			                                    VALUES('Trend Line'[Trend])="Percentage",[PBT Percentage], 
+			                                    [PBT Trend]
+			                        ),
+			                VALUES(Pivot[NomRenglon])="Tax",
+			                         SWITCH( TRUE(),
+			                                    VALUES('Trend Line'[Trend])="Valor",[Tax Trend], 
+			                                    VALUES('Trend Line'[Trend])="Accumulated",[Tax Accum TrenD], 
+			                                    VALUES('Trend Line'[Trend])="Percentage",[Tax Percentage], 
+			                                    [Tax Trend]
+			                        ),
+			                VALUES(Pivot[NomRenglon])="Net Profit",
+			                         SWITCH( TRUE(),
+			                                    VALUES('Trend Line'[Trend])="Value",[NetProfit Trend], 
+			                                    VALUES('Trend Line'[Trend])="Accumulated",[NetProfit Accum TrenD], 
+			                                    VALUES('Trend Line'[Trend])="Percentage",[NetProfit Percentage], 
+			                                    [NetProfit Trend]
+			                        )
+			
+			        )
+			                        
+			)
+			```
+		displayFolder: Trending
+		lineageTag: f2be3efd-80c9-4ba4-9625-beaf63959aea
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'GM Trend' = ```
+			VAR c1 = CALCULATE( IF(SELECTEDVALUE('Currency Conversion'[Currency])="LC",
+			                        sum(Movimientos[Value])/1,
+			                        sum(Movimientos[VALUE_LC2])/1), Pivot[NomRenglon]="Gross Margin")
+			
+			      RETURN  CALCULATE(-[Converted Value], Pivot[NomRenglon] = "Gross Margin") 
+			```
+		displayFolder: Trending
+		lineageTag: 32468509-aaff-499c-b8cc-28990470241d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'GM Accum TrenD' = ```
+			
+			IF([GM Trend]<>BLANK(),
+			CALCULATE([GM Trend],
+			                FILTER(
+			                        ALLSELECTED(Movimientos),
+			                        AND(Movimientos[FISCPER3]<= max(Movimientos[FISCPER3]),
+			                            AND(Movimientos[FISCPER3]<>BLANK(),
+			                                Movimientos[AOPYear]=max(Movimientos[AOPYear])
+			                                )
+			                        )    
+			                    )
+			                
+			)     
+			)
+			```
+		displayFolder: Trending
+		lineageTag: 2d1986d1-e19f-42e6-9f3b-18818b7e7f68
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'GM Percentage' = ```
+			
+			VAR TotalRevenue =
+			    CALCULATE (
+			        SUM ( Movimientos[Value] ),
+			        Pivot[NomRenglon] = "Revenue",
+			        REMOVEFILTERS ( Pivot )
+			    )
+			RETURN
+			    ABS (
+			        DIVIDE (
+			            CALCULATE ( - SUM ( Movimientos[Value] ), Pivot[NomRenglon] = "Gross Margin" ),
+			            TotalRevenue
+			        )
+			    )
+			
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Trending
+		lineageTag: f9d9ddd0-2e3e-48c1-867a-bbb83d944630
+
+	measure 'OVH Trend' = ```
+			
+			CALCULATE([Converted Value], Pivot[NomRenglon]="Net Operating Expenses")
+			
+			
+			// var c1 = CALCULATE(if(SELECTEDVALUE('Currency Conversion'[Currency])="GBP",
+			//                             sum(Movimientos[ExchangeValue])/1,
+			//                             sum(Movimientos[Value])/1), Pivot[NomRenglon]="Net Operating Expenses")
+			
+			// RETURN  CALCULATE(if(ISFILTERED('Currency Conversion'[Currency]),
+			//         SWITCH(TRUE(),
+			//                 VALUES('Currency Conversion'[Currency])="GBP", 
+			//                 Sum(Movimientos[ExchangeValue])/1, 
+			//                 VALUES('Currency Conversion'[Currency])="LC",
+			//                 SUM(Movimientos[Value])/1, 
+			//                 SUM(Movimientos[VALUE_LC2])/1 ) ), Pivot[NomRenglon] = "Net Operating Expenses") 
+			```
+		displayFolder: Trending
+		lineageTag: c04997e7-521e-4b64-95c4-45c602648d44
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'OVH Accum TrenD' = ```
+			
+			IF([OVH Trend]<>BLANK(),
+			CALCULATE([OVH Trend],
+			                FILTER(
+			                        ALLSELECTED(Movimientos),
+			                        AND(Movimientos[FISCPER3]<= max(Movimientos[FISCPER3]),
+			                            AND(Movimientos[FISCPER3]<>BLANK(),
+			                                Movimientos[AOPYear]=max(Movimientos[AOPYear])
+			                                )
+			                        )    
+			                    )
+			                
+			)     
+			)
+			```
+		displayFolder: Trending
+		lineageTag: 8e515f86-8cbe-4aaf-8960-a23681817ba4
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'OVH Percentage' = ```
+			
+			Var TotalRevenue = CALCULATE(sum(Movimientos[Value]), Pivot[NomRenglon]="Revenue" ,REMOVEFILTERS(Pivot)) 
+			return Abs(Divide(CALCULATE(sum(Movimientos[Value]), Pivot[NomRenglon]="Net Operating Expenses"),TotalRevenue))
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Trending
+		lineageTag: 7eeb9a85-95e1-4825-96e5-f837e8359435
+
+	measure 'OP Trend' = ```
+			
+			CALCULATE(-[Converted Value], Pivot[NomRenglon]="Operation Profit")
+			
+			// var c1 = CALCULATE(if(SELECTEDVALUE('Currency Conversion'[Currency])="GBP",
+			//                             sum(Movimientos[ExchangeValue])/-1,
+			//                              sum(Movimientos[Value])/-1), Pivot[NomRenglon]="Operation Profit")
+			//  RETURN  CALCULATE(if(ISFILTERED('Currency Conversion'[Currency]),
+			//         SWITCH(TRUE(),
+			//                 VALUES('Currency Conversion'[Currency])="GBP", 
+			//                 Sum(Movimientos[ExchangeValue])/-1, 
+			//                 VALUES('Currency Conversion'[Currency])="LC",
+			//                 SUM(Movimientos[Value])/-1, 
+			//                 SUM(Movimientos[VALUE_LC2])/-1 ) ), Pivot[NomRenglon] = "Operation Profit") 
+			```
+		displayFolder: Trending
+		lineageTag: 8478f755-e221-49d7-a346-25eda7eb46d0
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'OP Accum TrenD' = ```
+			
+			IF([OP Trend]<>BLANK(),
+			CALCULATE([OP Trend],
+			                FILTER(
+			                        ALLSELECTED(Movimientos),
+			                        AND(Movimientos[FISCPER3]<= max(Movimientos[FISCPER3]),
+			                            AND(Movimientos[FISCPER3]<>BLANK(),
+			                                Movimientos[AOPYear]=max(Movimientos[AOPYear])
+			                                )
+			                        )    
+			                    )
+			                
+			)     
+			)
+			```
+		displayFolder: Trending
+		lineageTag: 14eb99c4-1064-425f-b088-b954d0ba5b3e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'OP Percentage' = ```
+			
+			Var TotalRevenue = CALCULATE(sum(Movimientos[Value]), Pivot[NomRenglon]="Revenue" ,REMOVEFILTERS(Pivot)) 
+			return Abs(Divide(CALCULATE(sum(Movimientos[Value]),Pivot[NomRenglon]="Operation Profit"),TotalRevenue))
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Trending
+		lineageTag: 7b24b2cc-5d45-4800-adf7-be266b5efdec
+
+	measure 'FIN_COS Trend' = ```
+			
+			CALCULATE (
+			    [Converted Value],
+			    Pivot[NomRenglon] = "Finance Costs"
+			)
+			
+			
+			// VAR c1 = CALCULATE( IF(SELECTEDVALUE('Currency Conversion'[Currency])="LC",
+			//                         sum(Movimientos[Value])/1,
+			//                         sum(Movimientos[VALUE_LC2])/1), Pivot[NomRenglon]="Finance Costs")
+			
+			//       RETURN  CALCULATE(if(ISFILTERED('Currency Conversion'[Currency]),
+			//         SWITCH(TRUE(),
+			//                 VALUES('Currency Conversion'[Currency])="GBP", 
+			//                 Sum(Movimientos[ExchangeValue])/1, 
+			//                 VALUES('Currency Conversion'[Currency])="LC",
+			//                 SUM(Movimientos[Value])/1, 
+			//                 SUM(Movimientos[VALUE_LC2])/1 ) ), Pivot[NomRenglon] = "Finance Costs")                   
+			```
+		displayFolder: Trending
+		lineageTag: 40372150-9fd8-4849-bbe9-2dae7abba452
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'FIN_COS Accum TrenD' = ```
+			
+			IF([FIN_COS Trend]<>BLANK(),
+			CALCULATE([FIN_COS Trend],
+			                FILTER(
+			                        ALLSELECTED(Movimientos),
+			                        AND(Movimientos[FISCPER3]<= max(Movimientos[FISCPER3]),
+			                            AND(Movimientos[FISCPER3]<>BLANK(),
+			                                Movimientos[AOPYear]=max(Movimientos[AOPYear])
+			                                )
+			                        )    
+			                    )
+			                
+			)     
+			)
+			```
+		displayFolder: Trending
+		lineageTag: 8de0ba07-76d1-4cb5-ac10-d7d9fc7931ec
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'FIN_COS Percentage' = ```
+			
+			Var TotalRevenue = CALCULATE(sum(Movimientos[Value]), Pivot[NomRenglon]="Revenue" ,REMOVEFILTERS(Pivot)) 
+			return Abs(Divide(CALCULATE(sum(Movimientos[Value]),Pivot[NomRenglon]="Finance Costs"),TotalRevenue))
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Trending
+		lineageTag: 4f8033fc-2c3d-47f9-a28e-cb69cbe19950
+
+	measure 'FIN_INC Trend' = ```
+			
+			CALCULATE (
+			    - [Converted Value],
+			    Pivot[NomRenglon] = "Finance Income"
+			)
+			
+			
+			
+			// VAR c1 = CALCULATE( IF(SELECTEDVALUE('Currency Conversion'[Currency])="LC",
+			//                         sum(Movimientos[Value])/1,
+			//                         sum(Movimientos[VALUE_LC2])/1), Pivot[NomRenglon]="Finance_Income")
+			
+			//       RETURN   CALCULATE(if(ISFILTERED('Currency Conversion'[Currency]),
+			//         SWITCH(TRUE(),
+			//                 VALUES('Currency Conversion'[Currency])="GBP", 
+			//                 Sum(Movimientos[ExchangeValue])/-1, 
+			//                 VALUES('Currency Conversion'[Currency])="LC",
+			//                 SUM(Movimientos[Value])/-1, 
+			//                 SUM(Movimientos[VALUE_LC2])/-1 ) ), Pivot[NomRenglon] = "Finance_Income") 
+			```
+		displayFolder: Trending
+		lineageTag: c741d174-cefd-4024-b5ee-9312fd2f7c79
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'FIN_INC Accum TrenD' = ```
+			
+			IF([FIN_INC Trend]<>BLANK(),
+			CALCULATE([FIN_INC Trend],
+			                FILTER(
+			                        ALLSELECTED(Movimientos),
+			                        AND(Movimientos[FISCPER3]<= max(Movimientos[FISCPER3]),
+			                            AND(Movimientos[FISCPER3]<>BLANK(),
+			                                Movimientos[AOPYear]=max(Movimientos[AOPYear])
+			                                )
+			                        )    
+			                    )
+			                
+			)     
+			)
+			```
+		displayFolder: Trending
+		lineageTag: 41b53ea4-b135-4b7c-9ac3-98c67ba376a7
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'FIN_INC Percentage' = ```
+			
+			Var TotalRevenue = CALCULATE(sum(Movimientos[Value]), Pivot[NomRenglon]="Revenue" ,REMOVEFILTERS(Pivot)) 
+			return Abs(Divide(CALCULATE(-sum(Movimientos[Value]),Pivot[NomRenglon]="Finance Income"),TotalRevenue))
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Trending
+		lineageTag: 300df9be-b053-4068-9b4e-31c230070cdd
+
+	measure 'PBT Trend' = ```
+			
+			CALCULATE (
+			    - [Converted Value],
+			    Pivot[NomRenglon] = "Profit Before Tax"
+			)
+			
+			
+			
+			// var c1 = CALCULATE(if(selectedvalue('Currency Conversion'[Currency])="GBP",
+			//                             sum(Movimientos[ExchangeValue])/-1,
+			//                             sum(Movimientos[Value])/-1), Pivot[NomRenglon]="Profit Before Tax")
+			
+			// RETURN  CALCULATE(if(ISFILTERED('Currency Conversion'[Currency]),
+			//         SWITCH(TRUE(),
+			//                 VALUES('Currency Conversion'[Currency])="GBP", 
+			//                 Sum(Movimientos[ExchangeValue])/-1, 
+			//                 VALUES('Currency Conversion'[Currency])="LC",
+			//                 SUM(Movimientos[Value])/-1, 
+			//                 SUM(Movimientos[VALUE_LC2])/-1 ) ), Pivot[NomRenglon] = "Profit Before Tax") 
+			```
+		displayFolder: Trending
+		lineageTag: d8f6d116-0b84-4e4f-a177-e8c23f554b1d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'PBT Accum TrenD' = ```
+			
+			IF([PBT Trend]<>BLANK(),
+			CALCULATE([PBT Trend],
+			                FILTER(
+			                        ALLSELECTED(Movimientos),
+			                        AND(Movimientos[FISCPER3]<= max(Movimientos[FISCPER3]),
+			                            AND(Movimientos[FISCPER3]<>BLANK(),
+			                                Movimientos[AOPYear]=max(Movimientos[AOPYear])
+			                                )
+			                        )    
+			                    )
+			                
+			)     
+			)
+			```
+		displayFolder: Trending
+		lineageTag: 92730826-681e-4a54-9370-3d03cd1afc67
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'PBT Percentage' = ```
+			
+			Var TotalRevenue = CALCULATE(sum(Movimientos[Value]), Pivot[NomRenglon]="Revenue" ,REMOVEFILTERS(Pivot)) 
+			return Abs(Divide(CALCULATE(-sum(Movimientos[Value]), Pivot[NomRenglon]="Profit Before Tax"),TotalRevenue))
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Trending
+		lineageTag: f944ed9e-8d10-4a31-a26c-af74eda0876e
+
+	measure 'Tax Trend' = ```
+			
+			CALCULATE (
+			    [Converted Value],
+			    Pivot[NomRenglon] = "Tax"
+			)
+			
+			
+			// var c1 = CALCULATE(if(SELECTEDVALUE('Currency Conversion'[Currency])="GBP",
+			//                             sum(Movimientos[ExchangeValue])/1,
+			//                             sum(Movimientos[Value])/1), Pivot[NomRenglon]="Tax")
+			
+			// RETURN  CALCULATE(if(ISFILTERED('Currency Conversion'[Currency]),
+			//         SWITCH(TRUE(),
+			//                 VALUES('Currency Conversion'[Currency])="GBP", 
+			//                 Sum(Movimientos[ExchangeValue])/1, 
+			//                 VALUES('Currency Conversion'[Currency])="LC",
+			//                 SUM(Movimientos[Value])/1, 
+			//                 SUM(Movimientos[VALUE_LC2])/1 ) ), Pivot[NomRenglon] = "Tax")                
+			```
+		displayFolder: Trending
+		lineageTag: b0ac3484-45ae-41d0-8125-bf05c10dc359
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Tax Accum TrenD' = ```
+			
+			IF([Tax Trend]<>BLANK(),
+			CALCULATE([Tax Trend],
+			                FILTER(
+			                        ALLSELECTED(Movimientos),
+			                        AND(Movimientos[FISCPER3]<= max(Movimientos[FISCPER3]),
+			                            AND(Movimientos[FISCPER3]<>BLANK(),
+			                                Movimientos[AOPYear]=max(Movimientos[AOPYear])
+			                                )
+			                        )    
+			                    )
+			                
+			)     
+			)
+			```
+		displayFolder: Trending
+		lineageTag: 48a87c95-1bb3-4ea1-aee2-1336e32faa16
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Tax Percentage' = ```
+			
+			Var TotalRevenue = CALCULATE(sum(Movimientos[Value]), Pivot[NomRenglon]="Revenue" ,REMOVEFILTERS(Pivot)) 
+			return Abs(Divide( CALCULATE(sum(Movimientos[Value]), Pivot[NomRenglon]="Tax"),TotalRevenue))
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Trending
+		lineageTag: 93035ad7-572b-4dce-ad06-c4f2c4e1f04c
+
+	measure 'NetProfit Trend' = ```
+			
+			CALCULATE(-[Converted Value], Pivot[NomRenglon]="Net Profit")
+			
+			// VAR C1 = CALCULATE(if(SELECTEDVALUE('Currency Conversion'[Currency])="GBP",
+			//                             sum(Movimientos[ExchangeValue])/-1,
+			//                             sum(Movimientos[Value])/-1), Pivot[NomRenglon]="Net Profit")
+			                            
+			// RETURN  CALCULATE(if(ISFILTERED('Currency Conversion'[Currency]),
+			//         SWITCH(TRUE(),
+			//                 VALUES('Currency Conversion'[Currency])="GBP", 
+			//                 Sum(Movimientos[ExchangeValue])/-1, 
+			//                 VALUES('Currency Conversion'[Currency])="LC",
+			//                 SUM(Movimientos[Value])/-1, 
+			//                 SUM(Movimientos[VALUE_LC2])/-1 ) ), Pivot[NomRenglon] = "Net Profit") 
+			```
+		displayFolder: Trending
+		lineageTag: f51313c0-80c0-442e-b804-bad56533f65b
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'NetProfit Accum TrenD' = ```
+			
+			IF([NetProfit Trend]<>BLANK(),
+			CALCULATE([NetProfit Trend],
+			                FILTER(
+			                        ALLSELECTED(Movimientos),
+			                        AND(Movimientos[FISCPER3]<= max(Movimientos[FISCPER3]),
+			                            AND(Movimientos[FISCPER3]<>BLANK(),
+			                                Movimientos[AOPYear]=max(Movimientos[AOPYear])
+			                                )
+			                        )    
+			                    )
+			                
+			)     
+			)
+			```
+		displayFolder: Trending
+		lineageTag: faf7c105-0972-49ac-ba8f-309499e7bfe2
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'NetProfit Percentage' =
+			
+			Var TotalRevenue = CALCULATE(sum(Movimientos[Value]), Pivot[NomRenglon]="Revenue" ,REMOVEFILTERS(Pivot))
+			return Abs(Divide(CALCULATE(-sum(Movimientos[Value]),Pivot[NomRenglon]="Net Profit"),TotalRevenue))
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Trending
+		lineageTag: 12b452e1-86bb-46ea-86e2-77759490f7a8
+
+	measure 'Gross Margin' =
+			
+			CALCULATE (
+			    - [Converted Value],
+			    Pivot[NomRenglon] = "Gross Margin"
+			)
+		displayFolder: Basic Measures
+		lineageTag: bf3a0492-831c-4dba-8ac5-a9bfd37c9257
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Valor-LY = CALCULATE([Valor],SAMEPERIODLASTYEAR('Calendar'[Date] ))
+		displayFolder: Variation
+		lineageTag: 23281939-d1df-4efa-8aaa-437de16c0af6
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Variacion YoY%' = ```
+			
+			VAR __PREV_YEAR = CALCULATE([Valor], DATEADD('Calendar'[Date] , -1, YEAR))
+			RETURN
+					DIVIDE([Valor] - __PREV_YEAR, __PREV_YEAR)
+			
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Variation
+		lineageTag: a795d9cb-61a5-41a8-bdc6-79b368249ef0
+
+		extendedProperty MeasureTemplate =
+				{
+				  "version": 0,
+				  "daxTemplateName": "YearOverYear"
+				}
+
+	measure 'Actual YTD' = ```
+			
+			TOTALYTD (
+			
+			                    IF (
+			                        OR (
+			                            SELECTEDVALUE ( Pivot[NomRenglon] ) = "Revenue",
+			                            OR (
+			                                SELECTEDVALUE ( Pivot[NomRenglon] ) = "Gross Margin",
+			                                OR (
+			                                    SELECTEDVALUE ( Pivot[NomRenglon] ) = "Finance Income",
+			                                    OR (
+			                                        SELECTEDVALUE ( Pivot[NomRenglon] ) = "Profit Before Tax",
+			                                        OR(SELECTEDVALUE(Pivot[NomRenglon])="Operation Profit", 
+			                                        SELECTEDVALUE ( Pivot[NomRenglon] ) = "Net Profit"
+			                                    )
+			                                )
+			                            )
+			                        )),
+			                        -[Converted Value],
+			                        [Converted Value]
+			                    )
+			,
+			    'Calendar'[Date]
+			)
+			```
+		formatString: #,0
+		displayFolder: Variation
+		lineageTag: b044ba3d-4d39-48f8-bce0-5e0adc385904
+
+		extendedProperty MeasureTemplate =
+				{
+				  "version": 0,
+				  "daxTemplateName": "YearToDate"
+				}
+
+	measure 'Actual YTD-1' =
+			
+			CALCULATE (
+			    [Actual YTD],
+			    SAMEPERIODLASTYEAR ( 'Calendar'[Date] )
+			)
+		formatString: #,0
+		displayFolder: Variation
+		lineageTag: 3c41e702-8a41-4b7b-8c70-21847c0344d0
+
+	measure 'Variacion PBT' =
+			
+			var Valor = CALCULATE([Converted Value], Pivot[NomRenglon] = "Profit Before Tax"
+			                    // or(Pivot[NomRenglon]="Gross Margin",
+			                    //     or(Pivot[NomRenglon]="Net Operating Expenses",
+			                    //             or(Pivot[NomRenglon]="Finance Costs",
+			                    //                 Pivot[NomRenglon]="Finance Income")))
+			                                    )
+			
+			return
+			    -Valor
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: Variation
+		lineageTag: 78eb9243-ef34-4424-bb60-bd721b0c1ec3
+
+	measure 'Actual Mes-1' =
+			
+			CALCULATE (
+			    [Valor],
+			    DATEADD (
+			        'Calendar'[Date] ,
+			        -1,
+			        MONTH
+			    )
+			)
+		formatString: #,0
+		displayFolder: Variation
+		lineageTag: a5d90cbb-845d-4e51-ba11-f6d5514bcc37
+
+	measure 'Actual M-1Y' =
+			
+			CALCULATE (
+			    [Valor],
+			    DATEADD (
+			        'Calendar'[Date] ,
+			        -1,
+			        YEAR
+			    )
+			)
+		formatString: #,0
+		displayFolder: Variation
+		lineageTag: eadd29bb-6cc0-4aa6-b290-790caa4e75f0
+
+	measure PBT =
+			
+			- CALCULATE (
+			    [Converted Value],
+			    Pivot[NomRenglon] = "Profit Before Tax"
+			)
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		displayFolder: Basic Measures
+		lineageTag: 6ea1b472-ae1d-4d24-b670-38a8805a6b75
+
+	measure 'Trend Value' = ```
+			
+			if( ISFILTERED(Pivot[NomRenglon]),
+			        SWITCH(TRUE(),
+			                VALUES(Pivot[NomRenglon])="Revenue", [Revenue Trend],
+			                VALUES(Pivot[NomRenglon])="COGS", [COGS Trend], 
+			                VALUES(Pivot[NomRenglon])="Gross Margin",[GM Trend], 
+			                VALUES(Pivot[NomRenglon])="Net Operating Expenses",[OVH Trend], 
+			                VALUES(Pivot[NomRenglon])="Operation Profit",[OP Trend], 
+			                VALUES(Pivot[NomRenglon])="Finance Costs",[FIN_COS Trend], 
+			                VALUES(Pivot[NomRenglon])="Finance Income",[FIN_INC Trend], 
+			                VALUES(Pivot[NomRenglon])="Profit Before Tax",[PBT Trend], 
+			                VALUES(Pivot[NomRenglon])="Tax",[Tax Trend], 
+			                VALUES(Pivot[NomRenglon])="Net Profit",[NetProfit Trend]
+			
+			        )
+			                        
+			)
+			```
+		displayFolder: Trending
+		lineageTag: a61ffbf2-c1fa-413d-9874-827622030963
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Trend Percentage' = ```
+			
+			if( ISFILTERED(Pivot[NomRenglon]),
+			        SWITCH(TRUE(),
+			                //VALUES(Pivotante[NomRenglon])="Revenue", [Revenue percentage],
+			                VALUES(Pivot[NomRenglon])="COGS", [COGS Percentage], 
+			                VALUES(Pivot[NomRenglon])="Gross Margin",[GM Percentage], 
+			                VALUES(Pivot[NomRenglon])="Net Operating Expenses",[OVH Percentage], 
+			                VALUES(Pivot[NomRenglon])="Operation Profit",[OP Percentage], 
+			                VALUES(Pivot[NomRenglon])="Finance Costs",[FIN_COS Percentage], 
+			                VALUES(Pivot[NomRenglon])="Finance Income",[FIN_INC Percentage], 
+			                VALUES(Pivot[NomRenglon])="Profit Before Tax",[PBT Percentage], 
+			                VALUES(Pivot[NomRenglon])="Tax",[Tax Percentage], 
+			                VALUES(Pivot[NomRenglon])="Net Profit",[NetProfit Percentage]
+			
+			        )
+			                        
+			)
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Trending
+		lineageTag: b99f1ea9-dda2-488f-9841-11e8b9070231
+
+	measure 'Trend Accumulated' = ```
+			
+			if( ISFILTERED(Pivot[NomRenglon]),
+			        SWITCH(TRUE(),
+			                VALUES(Pivot[NomRenglon])="Revenue", [Revenue Accum Trend],
+			                VALUES(Pivot[NomRenglon])="COGS", [COGS Accum Trend], 
+			                VALUES(Pivot[NomRenglon])="Gross Margin",[GM Accum TrenD], 
+			                VALUES(Pivot[NomRenglon])="Net Operating Expenses",[OVH Accum TrenD],
+			                VALUES(Pivot[NomRenglon])="Operation Profit",[OP Accum TrenD], 
+			                VALUES(Pivot[NomRenglon])="Finance Costs",[FIN_COS Accum TrenD], 
+			                VALUES(Pivot[NomRenglon])="Finance Income",[FIN_INC Accum TrenD], 
+			                VALUES(Pivot[NomRenglon])="Profit Before Tax",[PBT Accum TrenD], 
+			                VALUES(Pivot[NomRenglon])="Tax",[Tax Accum TrenD], 
+			                VALUES(Pivot[NomRenglon])="Net Profit",[NetProfit Accum TrenD]
+			
+			        )
+			                        
+			)
+			```
+		displayFolder: Trending
+		lineageTag: ba8f0b64-2ac9-4416-bf4e-725f2c50a676
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Variacion YoY($)' = [Actual YTD]-[Actual YTD-1]
+		formatString: #,0
+		displayFolder: Variation
+		lineageTag: f6a60d6d-f71b-4008-8543-515fdde37575
+
+	measure 'Actual Mes' = ```
+			
+			                IF (
+			                    OR (
+			                        SELECTEDVALUE ( Pivot[NomRenglon] ) = "Revenue",
+			                        OR (
+			                            SELECTEDVALUE ( Pivot[NomRenglon] ) = "Gross Margin",
+			                            OR (
+			                                SELECTEDVALUE ( Pivot[NomRenglon] ) = "Finance Income",
+			                                OR (
+			                                    SELECTEDVALUE ( Pivot[NomRenglon] ) = "Profit Before Tax",
+			                                    OR(SELECTEDVALUE(Pivot[NomRenglon])="Operation Profit", 
+			                                    SELECTEDVALUE ( Pivot[NomRenglon] ) = "Net Profit"
+			                                )
+			                            )
+			                        )
+			                    )),
+			                    -[Converted Value],
+			                    [Converted Value]
+			                )
+			```
+		formatString: #,0
+		displayFolder: Variation
+		lineageTag: 26b451fa-d738-41e0-9208-3d087aae8a46
+
+	measure 'Variacion MoM($)' = [Actual Mes]-[Actual Mes-1]
+		formatString: #,0
+		displayFolder: Variation
+		lineageTag: a02976fa-151b-48db-b64e-8bdff1743ddf
+
+	measure 'Variacion MoM%' =
+			
+			VAR __PREV_MONTH = CALCULATE([Valor], DATEADD('Calendar'[Date] , -1, MONTH))
+			RETURN
+					DIVIDE([Valor] - __PREV_MONTH, __PREV_MONTH)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Variation
+		lineageTag: 011a8817-2cb4-477a-98c4-5f1b215298f9
+
+	measure ValorPesos = ```
+			
+			IF (
+			    OR (
+			        SELECTEDVALUE ( Pivot[NomRenglon] ) = "Revenue",
+			        OR (
+			            SELECTEDVALUE ( Pivot[NomRenglon] ) = "Gross Margin",
+			            OR (
+			                SELECTEDVALUE ( Pivot[NomRenglon] ) = "Finance Income",
+			                OR (
+			                    SELECTEDVALUE ( Pivot[NomRenglon] ) = "Profit Before Tax",
+			                    OR(SELECTEDVALUE(Pivot[NomRenglon])="Operation Profit", 
+			                    SELECTEDVALUE ( Pivot[NomRenglon] ) = "Net Profit"
+			                )
+			            )
+			        )
+			    )),
+			    -SUM ( Movimientos[Value] ),
+			    SUM ( Movimientos[Value] ) 
+			)
+			```
+		formatString: #,0.00
+		displayFolder: Basic Measures
+		lineageTag: b0039256-8a02-4302-b38d-89429d6447fd
+
+		changedProperty = FormatString
+
+	measure 'Background Color' =
+			SWITCH(SELECTEDVALUE(Pivot[NomRenglon]),
+			    "Gross Margin","#E6E6E6",
+			    "Operation Profit","#E6E6E6",
+			    "Profit Before Tax","#E6E6E6",
+			    "Net Profit","#E6E6E6")
+		displayFolder: Conditional DAX
+		lineageTag: 48566f52-8a2f-4178-a70f-ff36b98ad0b7
+
+	measure 'Abs(Variacion YoY($))' = ```
+			Abs([Actual YTD]-[Actual YTD-1]) 
+			```
+		displayFolder: Variation
+		lineageTag: fd316c98-9816-471a-89fc-2f1e49e10c4d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Variacion MoM-1Y%' =
+			
+			VAR __PREV_MONTH_YEAR = CALCULATE([Valor], DATEADD('Calendar'[Date] , -1, YEAR))
+			RETURN
+					DIVIDE([Valor] - __PREV_MONTH_YEAR, __PREV_MONTH_YEAR)
+		formatString: #,0.00%;-#,0.00%;#,0.00%
+		displayFolder: Variation
+		lineageTag: 3bd5f063-5a51-4fc2-b8b0-69d4b5d546bb
+
+	measure 'Variacion MoM-1Y($)' = [Actual Mes]-[Actual M-1Y]
+		formatString: #,0
+		displayFolder: Variation
+		lineageTag: db80db8c-eb99-489e-ba67-2ea61431f7b3
+
+	measure T_PLCuenta = "PL by Bill (" & SELECTEDVALUE('Currency Conversion'[Currency]) & ")"
+		displayFolder: Titles
+		lineageTag: 573e6329-62e2-4adb-a3f0-49aa1231846a
+
+	measure T_PLActivityStream = "PL by Activity Stream (" & SELECTEDVALUE('Currency Conversion'[Currency]) & ")"
+		displayFolder: Titles
+		lineageTag: d3f19904-fc15-443a-8809-d4d4ec7f5417
+
+	measure T_PLBrand = "PL Brand (" & SELECTEDVALUE('Currency Conversion'[Currency]) & ")"
+		displayFolder: Titles
+		lineageTag: c5602097-bd4f-412e-b481-03580f833de4
+
+	measure T_Movements = "Movements (" & SELECTEDVALUE('Currency Conversion'[Currency]) & ")"
+		displayFolder: Titles
+		lineageTag: 1b45d11f-ea9b-4761-82f4-656d52cbda6d
+
+	measure T_PLDYearMonth = "PL Year-Month (" & SELECTEDVALUE('Currency Conversion'[Currency]) & ")"
+		displayFolder: Titles
+		lineageTag: aeec1fd1-bc37-4115-94a1-e8c25ed9cae3
+
+	measure T_PBTVariationYearRow = "PBT by Year and RowName (" & SELECTEDVALUE('Currency Conversion'[Currency]) & ")"
+		displayFolder: Titles
+		lineageTag: 28cbf689-f8a6-448b-868d-1a704a2ceb13
+
+	measure T_PLDSemester = "PL Semester (" & SELECTEDVALUE('Currency Conversion'[Currency]) & ")"
+		displayFolder: Titles
+		lineageTag: a89ab861-91d1-4c99-968e-84410ab3ddc6
+
+	measure T_PLDQuarter = "PL Quarterly (" & SELECTEDVALUE('Currency Conversion'[Currency]) & ")"
+		displayFolder: Titles
+		lineageTag: c56d69fb-bc92-4740-a89b-0bb22626f64f
+
+	measure T_PLBusinessArea = "PL Business Area (" & SELECTEDVALUE('Currency Conversion'[Currency]) & ")"
+		displayFolder: Titles
+		lineageTag: e355c035-7cc3-44d3-8de9-b38bb0c13e8b
+
+	measure T_PLDGBusinessArea = "Gross Margin per Business Area and Year (" & SELECTEDVALUE('Currency Conversion'[Currency]) & ")"
+		displayFolder: Titles
+		lineageTag: 939a86b8-1db9-4848-8f14-2c08fa40d158
+
+	measure T_PLDBranch = "PL Branch (" & SELECTEDVALUE('Currency Conversion'[Currency]) & ")"
+		displayFolder: Titles
+		lineageTag: d2b2606e-d36a-4ce8-a620-d2736f84e033
+
+	measure T_PLDGBranch = "PBT by Branch (" & SELECTEDVALUE('Currency Conversion'[Currency]) & ")"
+		displayFolder: Titles
+		lineageTag: 8dc277b0-d133-474b-904a-aaa1d90f2cff
+
+	measure T_PLEmpresa = "PL Empresa (" & SELECTEDVALUE('Currency Conversion'[Currency]) & ")"
+		displayFolder: Titles
+		lineageTag: 8ed651b9-44db-4eb5-8b07-097489d8c0e5
+
+	measure T_PLDGMarginYearCompany = "Gross Margin by Year and Company (" & SELECTEDVALUE('Currency Conversion'[Currency]) & ")"
+		displayFolder: Titles
+		lineageTag: 9cbf8f0f-d37c-4f9c-a17b-cf1bdd584052
+
+	measure T_PLDGCompany2 = "PBT by Company (" & SELECTEDVALUE('Currency Conversion'[Currency]) & ")"
+		displayFolder: Titles
+		lineageTag: 99966b40-2aa2-4dcd-8657-f24afea89a81
+
+	measure T_PLDBrand = "PL by Brand (" & SELECTEDVALUE('Currency Conversion'[Currency]) & ")"
+		displayFolder: Titles
+		lineageTag: 57934086-8d1a-49fa-9527-a3e4ce509aff
+
+	measure T_PLDGBrand = "Gross Margin per Brands Grouped and Business Area (" & SELECTEDVALUE('Currency Conversion'[Currency]) & ")"
+		displayFolder: Titles
+		lineageTag: 13b2c0e5-3a54-46cd-acca-9343c048b04e
+
+	measure T_TrendValue =
+			"Trend " &
+			            SELECTEDVALUE(Pivot[NomRenglon]) &
+			            " - Value " &
+			            "(" & SELECTEDVALUE('Currency Conversion'[Currency]) & ")"
+		displayFolder: Titles
+		lineageTag: ab6478b9-df3e-4d39-9e10-ce256ac9bf67
+
+	measure T_TrendPercentage =
+			"Trend " &
+			            SELECTEDVALUE(Pivot[NomRenglon]) &
+			            " - Percentage " &
+			           "(" & SELECTEDVALUE('Currency Conversion'[Currency]) & ")"
+		displayFolder: Titles
+		lineageTag: c9fe9da5-f81f-427a-8ac6-c2606d3bb3ba
+
+	measure T_TrendAccumulated =
+			"Trend " &
+			            SELECTEDVALUE(Pivot[NomRenglon]) &
+			            " - Accumulated " &
+			            "(" & SELECTEDVALUE('Currency Conversion'[Currency]) & ")"
+		displayFolder: Titles
+		lineageTag: f76c374b-acda-47ef-8b7c-a166977d65c0
+
+	measure T_VariacionAño = "Variation per Year (" & SELECTEDVALUE('Currency Conversion'[Currency]) & ")"
+		displayFolder: Titles
+		lineageTag: fead4028-390d-4a0c-942e-d4c282eedd8b
+
+	measure T_VariacionAñoG1 = "Variation Actual Year vs Previous per RowName (" & SELECTEDVALUE('Currency Conversion'[Currency]) & ")"
+		displayFolder: Titles
+		lineageTag: f711914f-815f-4461-b635-242e52ff1f42
+
+	measure T_VariacionAñoG2 = "Variation YoY per RowName (" & SELECTEDVALUE('Currency Conversion'[Currency]) & ")"
+		displayFolder: Titles
+		lineageTag: d33971cd-ffcc-4ce4-bcca-89c0ef5006f3
+
+	measure T_VariacionMoM = "Variation MoM (" & SELECTEDVALUE('Currency Conversion'[Currency]) & ")"
+		displayFolder: Titles
+		lineageTag: 2962331b-22a6-4224-83b9-afdba89cc943
+
+	measure T_VariacionMoMG1 = "Variation Actual Month vs Previous per RowName (" & SELECTEDVALUE('Currency Conversion'[Currency]) & ")"
+		displayFolder: Titles
+		lineageTag: d131e6e7-5f34-488f-9d3e-500fefc7731a
+
+	measure T_VariacionMoMG2 = "Variation YoY per RowName (" & SELECTEDVALUE('Currency Conversion'[Currency]) & ")"
+		displayFolder: Titles
+		lineageTag: 82e32ef2-586d-4c54-bd86-cc46e2157528
+
+	measure T_VariacionMoM-1Y = "Variación MoM-1Y per RowName (" & SELECTEDVALUE('Currency Conversion'[Currency]) & ")"
+		displayFolder: Titles
+		lineageTag: 05629be8-d391-471e-81df-14ea625b68b3
+
+	measure T_VariacionMoMY-1G1 = "Variation Actual Month vs Previous Month per RowName (" & SELECTEDVALUE('Currency Conversion'[Currency]) & ")"
+		displayFolder: Titles
+		lineageTag: e4070ce0-250a-46eb-9e1c-ffa34f6af25d
+
+	measure T_VariacionMoMy-1G2 = "Variation MoM-1Y per RowName (" & SELECTEDVALUE('Currency Conversion'[Currency]) & ")"
+		displayFolder: Titles
+		lineageTag: 30d7d449-91db-4381-8be3-3d3a148ac1fb
+
+	measure T_GroupedMovements = "Grouped Movements (" & SELECTEDVALUE('Currency Conversion'[Currency]) & ")"
+		displayFolder: Titles
+		lineageTag: f2d3619f-f53c-4f84-acd9-a6a33b64bdbe
+
+	measure Actual =
+			
+			VAR _variation = SELECTEDVALUE(VariationTranslation[Variation])
+			RETURN
+			SWITCH(
+			    TRUE(),
+			    _variation = "YTD vs YTD-1Y", [Actual YTD],
+			    _variation = "Month vs Previous Month", [Actual Mes],
+			    _variation = "Month vs Month-1Y", [Actual Mes]
+			)
+			
+			// IF (
+			//     ISFILTERED ( VariationTranslation[Variation] ),
+			//     SWITCH (
+			//         TRUE (),
+			//         VALUES ( VariationTranslation[Variation] ) = "YTD vs YTD-1Y", [Actual YTD],
+			//         VALUES ( VariationTranslation[Variation] ) = "Month vs Previous Month", [Actual Mes],
+			//         VALUES ( VariationTranslation[Variation] ) = "Month vs Month-1Y", [Actual Mes]
+			//     )
+			// )
+		formatString: #,0
+		displayFolder: Variation
+		lineageTag: 5302f567-e5ce-4a15-be3c-b90e8757ed6e
+
+	measure Actual-1 =
+			
+			IF (
+			    ISFILTERED ( VariationTranslation[Variation] ),
+			    SWITCH (
+			        TRUE (),
+			        VALUES ( VariationTranslation[Variation] ) = "YTD vs YTD-1Y", [Actual YTD-1],
+			        VALUES ( VariationTranslation[Variation] ) = "Month vs Previous Month", [Actual Mes-1],
+			        VALUES ( VariationTranslation[Variation] ) = "Month vs Month-1Y", [Actual M-1Y]
+			    )
+			)
+		formatString: #,0
+		displayFolder: Variation
+		lineageTag: 38d8db7b-02b5-4b7c-8372-5b579473861c
+
+	measure Variation($) = ```
+			
+			if( ISFILTERED(VariationTranslation[Variation]),
+			        SWITCH(TRUE(),
+			                VALUES(VariationTranslation[Variation])="YTD vs YTD-1Y", [Variacion YoY($)],
+			                VALUES(VariationTranslation[Variation])="Month vs Previous Month", [Variacion MoM($)], 
+			                VALUES(VariationTranslation[Variation])="Month vs Month-1Y",[Variacion MoM-1Y($)]
+			        )                 
+			)
+			```
+		formatString: #,0
+		displayFolder: Variation
+		lineageTag: b0a519f1-3937-4f0c-a909-ac665d463d14
+
+	measure Variation(%) = ```
+			
+			if( ISFILTERED(VariationTranslation[Variation]),
+			        SWITCH(TRUE(),
+			                VALUES(VariationTranslation[Variation])="YTD vs YTD-1Y", [Variacion YoY%],
+			                VALUES(VariationTranslation[Variation])="Month vs Previous Month", [Variacion MoM%], 
+			                VALUES(VariationTranslation[Variation])="Month vs Month-1Y",[Variacion MoM-1Y%]
+			        )                 
+			)
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Variation
+		lineageTag: 9c6e984f-a301-4d14-96c7-406bab20ca20
+
+	measure 'Variacion GrossMargin' =
+			
+			var Valor = CALCULATE([Converted Value], Pivot[NomRenglon] = "Gross Margin"
+			                    // or(Pivot[NomRenglon]="Revenue",
+			                    //     Pivot[NomRenglon]="COGS")
+			                        )
+			return
+			    -Valor
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: Variation
+		lineageTag: 39b0f438-b5ff-4da9-be82-468a6a25a1d1
+
+	measure T_WaterfallGM = "Gross Margin per Year & RowName (" & SELECTEDVALUE('Currency Conversion'[Currency]) & ")"
+		displayFolder: Titles
+		lineageTag: fc07532f-0983-4bff-9e35-f304ad67712f
+
+	measure T_PLBrandVariation =
+			"PL by Brand - " &
+			            SWITCH(TRUE(),
+			                VALUES(VariationTranslation[Variaciones])="YTD vs YTD-1Y","Actual Year vs Previous Year",
+			                VALUES(VariationTranslation[Variaciones])="Mes vs Mes-1Y","Actual Month vs Previous Month of Previous Year ",
+			                VALUES(VariationTranslation[Variaciones])="Mes vs MesAnterior","Actual Month vs Previous Month ") &
+			            "(" & SELECTEDVALUE('Currency Conversion'[Currency]) & ")"
+		displayFolder: Titles
+		lineageTag: 0f13cc94-4ce5-4a2d-8c4c-39ac0ea0c5de
+
+	measure T_PLBusinessAreaVariation =
+			"PL by Business Area - " &
+			            SWITCH(TRUE(),
+			                VALUES(VariationTranslation[Variaciones])="YTD vs YTD-1Y","Actual Year vs Previous Year ",
+			                VALUES(VariationTranslation[Variaciones])="Mes vs Mes-1Y","Actual Month vs Month of the Previous Year ",
+			                VALUES(VariationTranslation[Variaciones])="Mes vs MesAnterior","Actual Month vs Previous Year ") &
+			            "(" & SELECTEDVALUE('Currency Conversion'[Currency]) & ")"
+		displayFolder: Titles
+		lineageTag: 6c6f50e6-a84b-4684-9a9b-9073ca60ec68
+
+	measure T_PLAccountVariation =
+			"PL by Account - " &
+			            SWITCH(TRUE(),
+			                VALUES(VariationTranslation[Variaciones])="YTD vs YTD-1Y","Actual Year vs Previous Year",
+			                VALUES(VariationTranslation[Variaciones])="Mes vs Mes-1Y","Actual Month vs Previous Month of Previous Year ",
+			                VALUES(VariationTranslation[Variaciones])="Mes vs MesAnterior","Actual Month vs Previous Month ") &
+			            "(" & SELECTEDVALUE('Currency Conversion'[Currency]) & ")"
+		displayFolder: Titles
+		lineageTag: f97ed626-dfcb-445d-bfd0-6fa0d3839e80
+
+	measure T_PLDCostCenter = "PL Cost Center (" & SELECTEDVALUE('Currency Conversion'[Currency]) & ")"
+		displayFolder: Titles
+		lineageTag: 34caf5dc-1e27-4303-a85a-20f4fc8f79ae
+
+	measure T_PLDGCostCenter = "Gross Margin per Cost Center and Year (" & SELECTEDVALUE('Currency Conversion'[Currency]) & ")"
+		displayFolder: Titles
+		lineageTag: 71f7f955-fa69-42c3-9c0e-cad9e76a9767
+
+	measure Weekly = ```
+			
+			                    if(SELECTEDVALUE(Weekly[WeeklyAccountGrouping])="COGS", 
+			                                    -[Weekly Value], 
+			                                    [Weekly Value])
+			```
+		formatString: #,0
+		displayFolder: Variation
+		lineageTag: 27d60962-2d8e-4efd-be38-2f55696f0611
+
+	measure ActualAOP = ```
+			
+			VAR _target = SELECTEDVALUE(Target[Target])
+			VAR IsCurrencyFiltered = SELECTEDVALUE('Currency Conversion'[Currency])
+			VAR IsPAndLFiltered =
+			    OR (
+			        SELECTEDVALUE(Pivot[NomRenglon]) = "Revenue",
+			        OR (
+			            SELECTEDVALUE(Pivot[NomRenglon]) = "Gross Margin",
+			            OR (
+			                SELECTEDVALUE(Pivot[NomRenglon]) = "Finance Income",
+			                OR (
+			                    SELECTEDVALUE(Pivot[NomRenglon]) = "Profit Before Tax",
+			                    OR (
+			                        SELECTEDVALUE(Pivot[NomRenglon]) = "Operation Profit",
+			                        SELECTEDVALUE(Pivot[NomRenglon]) = "Net Profit"
+			                    )
+			                )
+			            )
+			        )
+			    )
+			VAR result =
+			    IF (
+			        IsPAndLFiltered,
+			        CALCULATE(
+			            -[Converted Value],KEEPFILTERS(Movimientos[Target_Name] = _target)
+			        ),
+			        CALCULATE(
+			            [Converted Value],KEEPFILTERS(Movimientos[Target_Name] = _target)
+			        )
+			    )
+			
+			RETURN
+			    result
+			
+			
+			// var _target = SELECTEDVALUE(Target[Target])
+			// return
+			// IF (
+			//     ISFILTERED ( 'Currency Conversion'[Currency] ),
+			//     SWITCH (
+			//         TRUE (),
+			//         VALUES ( 'Currency Conversion'[Currency] ) = "GBP",
+			//             //Valor libra
+			//             (
+			//                 IF (
+			//                     OR (
+			//                         SELECTEDVALUE ( Pivot[NomRenglon] ) = "Revenue",
+			//                         OR (
+			//                             SELECTEDVALUE ( Pivot[NomRenglon] ) = "Gross Margin",
+			//                             OR (
+			//                                 SELECTEDVALUE ( Pivot[NomRenglon] ) = "Finance Income",
+			//                                 OR (
+			//                                     SELECTEDVALUE ( Pivot[NomRenglon] ) = "Profit Before Tax",
+			//                                     OR(SELECTEDVALUE(Pivot[NomRenglon])="Operation Profit", 
+			//                                     SELECTEDVALUE ( Pivot[NomRenglon] ) = "Net Profit"
+			//                                 )
+			//                             )
+			//                         )
+			//                     )),
+			//                     CALCULATE (
+			//                         SUM ( Movimientos[ExchangeValue] ) / -1, Movimientos[Target_Name] = _target
+			//                        // RIGHT (
+			//                          //   Movimientos[AOPYear],
+			//                            // 3
+			//                         //) = "AOP"
+			//                     ),
+			//                     CALCULATE (
+			//                         SUM ( Movimientos[ExchangeValue] ) / 1, Movimientos[Target_Name] = _target
+			//                       //  RIGHT (
+			//                         //    Movimientos[AOPYear],
+			//                           //  3
+			//                         //) = "AOP"
+			//                     )
+			//                 )
+			//             ),
+			//         //Valor pesos
+			//         (
+			//             IF (
+			//                 OR (
+			//                     SELECTEDVALUE ( Pivot[NomRenglon] ) = "Revenue",
+			//                     OR (
+			//                         SELECTEDVALUE ( Pivot[NomRenglon] ) = "Gross Margin",
+			//                         OR (
+			//                             SELECTEDVALUE ( Pivot[NomRenglon] ) = "Finance Income",
+			//                             OR (
+			//                                 SELECTEDVALUE ( Pivot[NomRenglon] ) = "Profit Before Tax",
+			//                                 OR(SELECTEDVALUE(Pivot[NomRenglon])="Operation Profit", 
+			//                                 SELECTEDVALUE ( Pivot[NomRenglon] ) = "Net Profit"
+			//                             )
+			//                         )
+			//                     )
+			//                 )),
+			//                 CALCULATE (
+			//                     SUM ( Movimientos[Value] ) / -1, Movimientos[Target_Name] = _target
+			//                      //RIGHT (
+			//                       //  Movimientos[AOPYear],
+			//                        // 3
+			//                     //) = "AOP"
+			//                 ),
+			//                 CALCULATE (
+			//                     SUM ( Movimientos[Value] ) / 1,  Movimientos[Target_Name] = _target
+			//                    // RIGHT (
+			//                      //   Movimientos[AOPYear],
+			//                        // 3
+			//                     //) = "AOP"
+			//                 )
+			//             )
+			//         )
+			//     )
+			// )
+			```
+		displayFolder: Variation
+		lineageTag: 251f6a08-55e3-4089-9436-f1e8c8fef70d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure VariacionMesAOP($) = ```
+			'Calculations'[ActualVSAOP] -'Calculations'[AOP] 
+			//'Calculations'[Actual Mes]-'Calculations'[ActualAOP] 
+			```
+		displayFolder: Variation
+		lineageTag: 5a3c15fd-3533-4e17-92b5-7a61d927c552
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure VariacionMesAOP(%) = DIVIDE([VariacionMesAOP($)],'Calculations'[ActualAOP])
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Variation
+		lineageTag: 073bda24-d648-4e33-be31-98f554f80702
+
+	measure YTDAOP = ```
+			
+			VAR _target = SELECTEDVALUE(Target[Target])
+			VAR IsCurrencyFiltered = SELECTEDVALUE('Currency Conversion'[Currency])
+			VAR IsPAndLFiltered =
+			    OR (
+			        SELECTEDVALUE(Pivot[NomRenglon]) = "Revenue",
+			        OR (
+			            SELECTEDVALUE(Pivot[NomRenglon]) = "Gross Margin",
+			            OR (
+			                SELECTEDVALUE(Pivot[NomRenglon]) = "Finance Income",
+			                OR (
+			                    SELECTEDVALUE(Pivot[NomRenglon]) = "Profit Before Tax",
+			                    OR (
+			                        SELECTEDVALUE(Pivot[NomRenglon]) = "Operation Profit",
+			                        SELECTEDVALUE(Pivot[NomRenglon]) = "Net Profit"
+			                    )
+			                )
+			            )
+			        )
+			    )
+			VAR result =
+			    TOTALYTD(
+			            IF (
+			            IsPAndLFiltered,
+			            CALCULATE(
+			                -[Converted Value],KEEPFILTERS(Movimientos[Target_Name] = _target)
+			            ),
+			            CALCULATE(
+			                [Converted Value],KEEPFILTERS(Movimientos[Target_Name] = _target)
+			            )
+			        ),
+			        'Calendar'[Date]
+			    )
+			RETURN
+			    result
+			
+			// var _target = SELECTEDVALUE(Target[Target])
+			// return
+			// TOTALYTD(if(ISFILTERED('Currency Conversion'[Currency]),
+			//         SWITCH(TRUE(),
+			//                 VALUES('Currency Conversion'[Currency])="GBP",
+			                    
+			//                     //Valor libra
+			//                     (if(OR(SELECTEDVALUE(Pivot[NomRenglon])="Revenue", 
+			//                         OR(SELECTEDVALUE(Pivot[NomRenglon])="Gross Margin",
+			//                             OR(SELECTEDVALUE(Pivot[NomRenglon])="Finance_Income",
+			//                             OR(SELECTEDVALUE(Pivot[NomRenglon])="Operation Profit", 
+			//                              OR(SELECTEDVALUE(Pivot[NomRenglon])="Profit Before Tax", 
+			//                                 SELECTEDVALUE(Pivot[NomRenglon])="Net Profit"))))), 
+			//                                     CALCULATE(SUM(Movimientos[ExchangeValue])/-1,
+			//                                              Movimientos[Target_Name] = _target),
+			//                                              //RIGHT(Movimientos[AOPYear],3)="AOP"), 
+			//                                     CALCULATE(SUM(Movimientos[ExchangeValue])/1,
+			//                                               Movimientos[Target_Name] = _target))),
+			//                                               //RIGHT(Movimientos[AOPYear],3)="AOP"))),
+			                    
+			//                     //Valor pesos
+			//                     (if(OR(SELECTEDVALUE(Pivot[NomRenglon])="Revenue", 
+			//                         OR(SELECTEDVALUE(Pivot[NomRenglon])="Gross Margin",
+			//                             OR(SELECTEDVALUE(Pivot[NomRenglon])="Finance_Income",
+			//                             OR(SELECTEDVALUE(Pivot[NomRenglon])="Operation Profit", 
+			//                                 OR(SELECTEDVALUE(Pivot[NomRenglon])="Profit Before Tax", 
+			//                                     SELECTEDVALUE(Pivot[NomRenglon])="Net Profit"))))), 
+			//                                         CALCULATE(SUM(Movimientos[Value])/-1,
+			//                                             Movimientos[Target_Name] = _target),
+			//                                             // RIGHT(Movimientos[AOPYear],3)="AOP"), 
+			//                                         CALCULATE(SUM(Movimientos[Value])/1,
+			//                                              Movimientos[Target_Name] = _target))))),
+			//                                             //  RIGHT(Movimientos[AOPYear],3)="AOP"))))),
+			//                                             'Calendar'[Date] )
+			```
+		formatString: #,0
+		displayFolder: Variation
+		lineageTag: 9c2e6bbd-c853-4857-b15b-9e92f70db91f
+
+	measure VariacionAOP($) = ```
+			
+			if( ISFILTERED(VariationAOP[Variation1]),
+			        SWITCH(TRUE(),
+			                VALUES(VariationAOP[Variation1])="Month vs AOP", [VariacionMesAOP($)],
+			                VALUES(VariationAOP[Variation1])="YTD vs AOP", [VariacionYTDAOP($)]
+			        )                 
+			)
+			```
+		formatString: #,0
+		displayFolder: Variation
+		lineageTag: 9d863210-0a3c-4cae-89e4-407a7417b29e
+
+	measure VariacionYTDAOP($) =
+			'Calculations'[ActualVSAOP]-[AOP]
+			//'Calculations'[Actual YTD]-[YTDAOP]
+		displayFolder: Variation
+		lineageTag: 1154cb52-366f-46de-a731-1e4ac9a2446a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure VariacionYTDAOP(%) = Divide('Calculations'[VariacionYTDAOP($)],[YTDAOP])
+		displayFolder: Variation
+		lineageTag: 49d1d438-c65c-40f0-a6bd-598587d8d3a3
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure VariacionAOP(%) = ```
+			
+			if( ISFILTERED(VariationAOP[Variation1]),
+			        SWITCH(TRUE(),
+			                VALUES(VariationAOP[Variation1])="Month vs AOP", [VariacionMesAOP(%)],
+			                VALUES(VariationAOP[Variation1])="YTD vs AOP", [VariacionYTDAOP(%)]
+			        )                 
+			)
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Variation
+		lineageTag: dff3a458-c3a6-4520-b761-01f3db106399
+
+	measure AOP = ```
+			
+			VAR _variation = SELECTEDVALUE(VariationAOP[Variation])
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        _variation = "Mes vs AOP",[ActualAOP],
+			        _variation = "YTD vs AOP", [YTDAOP]
+			    )                 
+			// if( ISFILTERED(VariationAOP[Variation]),
+			//         SWITCH(TRUE(),
+			//                 VALUES(VariationAOP[Variation])="Month vs AOP",[ActualAOP],
+			//                 VALUES(VariationAOP[Variation])="YTD vs AOP", [YTDAOP]
+			//         )                 
+			// )
+			```
+		formatString: #,0
+		displayFolder: Variation
+		lineageTag: f8dba5cc-c187-40dc-9f46-28e6b9057032
+
+	measure ActualVSAOP =
+			
+			VAR _variation = SELECTEDVALUE(VariationAOP[Variation])
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        _variation =  "Mes vs AOP", CALCULATE([Actual Mes],KEEPFILTERS(Movimientos[AOP_Year_count]=4)),
+			        _variation =  "YTD vs AOP", CALCULATE([Actual YTD],KEEPFILTERS(Movimientos[AOP_Year_count]=4))
+			    )
+			
+			// IF (
+			//     ISFILTERED ( VariationAOP[Variation] ),
+			//     SWITCH (
+			//         TRUE (),
+			//       VALUES ( VariationAOP[Variation] ) = "Month vs AOP", CALCULATE([Actual Mes],Movimientos[AOP_Year_count]=4),
+			//         VALUES ( VariationAOP[Variation] ) = "YTD vs AOP", CALCULATE([Actual YTD],Movimientos[AOP_Year_count]=4)
+			//     )
+			// )
+		formatString: #,0
+		displayFolder: Variation
+		lineageTag: f850c64f-5f19-4c90-a661-2a3c4e09e6ef
+
+	measure T_PLvsAOP =
+			"PL vs AOP" &
+			            SWITCH(TRUE(),
+			                VALUES(VariationAOP[Variation1])="Mes vs AOP"," Per Month ",
+			                VALUES(VariationAOP[Variation1])="YTD vs AOP"," Per YTD ") &
+			            "(" & SELECTEDVALUE('Currency Conversion'[Currency]) & ")"
+		displayFolder: Titles
+		lineageTag: f22e60f1-954a-47a5-af15-abfd692934ea
+
+	measure VariacionWeekly($) = [Valor]-[Weekly]
+		formatString: #,0
+		displayFolder: Variation
+		lineageTag: 2d5253b5-80bf-490b-a90f-bcf7b16d0428
+
+	measure VariacionWeekly(%) = DIVIDE([VariacionWeekly($)],[Weekly])
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Variation
+		lineageTag: 66722543-5ecc-4136-91f1-e98b58143633
+
+	measure T_PLWeekly = "PL vs Weekly (" & SELECTEDVALUE('Currency Conversion'[Currency]) & ")"
+		displayFolder: Titles
+		lineageTag: 50724257-ef28-4163-bfd3-3aea5e2aa2aa
+
+	measure 'Last Update' = ```
+			
+			VAR _RefreshDate = MAX(dim_refresh[Date Of Refresh])
+			VAR _TodayDate = TODAY()
+			VAR _DaysDifference = DATEDIFF(_RefreshDate, _TodayDate, DAY)
+			RETURN
+			SWITCH(
+			    TRUE(),
+			    _DaysDifference >= 1, // Delay is equal or more than 1 day
+			    "Warning - Data was last updated over " & _DaysDifference & " day/s ago",
+			    "Last Refresh Date: " & FORMAT(_RefreshDate, "DD.MM.YYYY HH:NN AM/PM") & " UTC"
+			)
+			//Last Update = 
+			//VAR FechaMax = Calculate(LASTDATE(Movimientos[DateMov]), Right(Movimientos[AOPYear],3)<>"AOP")
+			//VAR Fecha = Calculate(FechaMax,ALLSELECTED(Movimientos))
+			//RETURN
+			//Fecha
+			```
+		displayFolder: Basic Measures
+		lineageTag: 40e89590-235c-4552-8f23-a00849309d67
+
+		changedProperty = FormatString
+
+	measure T_PLCostCenter =
+			
+			"PL by Cost Center (" & SELECTEDVALUE('Currency Conversion'[Currency]) & ")"
+		displayFolder: Titles
+		lineageTag: 7c973129-b6b0-424f-a1ed-1b8abe819ac6
+
+	measure 'Valor Cambio' = SUM ( Movimientos[LocaltoGBP] )
+		displayFolder: Basic Measures
+		lineageTag: dc0fbfe0-1ac2-4429-8b27-82527dec4b2b
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure T_PLVendor = "PL by Vendor (" & SELECTEDVALUE('Currency Conversion'[Currency]) & ")"
+		displayFolder: Titles
+		lineageTag: 44c0c925-fd4c-4869-8416-13780a35e054
+
+	measure ValorReal = ```
+			
+			[Converted Value]
+			 
+			    // if(ISFILTERED('Currency Conversion'[Currency]),
+			    //     SWITCH(TRUE(),
+			    //             VALUES('Currency Conversion'[Currency])="GBP", Sum(Movimientos[ExchangeValue]), VALUES('Currency Conversion'[Currency])="LC",
+			    //             SUM(Movimientos[Value]), SUM(Movimientos[VALUE_LC2]
+			    //     )
+			    // ) )                                
+			```
+		formatString: #,0
+		displayFolder: Basic Measures
+		lineageTag: 780a2395-91e5-409c-a5b1-b5fb7169ca38
+
+		changedProperty = FormatString
+
+	measure T_PLAccount = "PL by Account (" & SELECTEDVALUE('Currency Conversion'[Currency]) & ")"
+		displayFolder: Titles
+		lineageTag: ca50f9ff-e7d3-45ab-8e4e-5a0845d60ccd
+
+	measure T_PLBusiness = "PL by Company (" & SELECTEDVALUE('Currency Conversion'[Currency]) & ")"
+		displayFolder: Titles
+		lineageTag: 515b0241-4aec-443f-8b66-9d06a2ef08c1
+
+	measure 'Converted Value' =
+			
+			VAR SelectedCurrencyKey = SELECTEDVALUE('Currency Conversion'[Currency])
+			VAR LocalToGBP = SUM(Movimientos[LocaltoGBP])
+			VAR LocalValue = SUM(Movimientos[Value])
+			RETURN
+			IF(SelectedCurrencyKey = "EUR", LocalValue, LocalToGBP)
+		displayFolder: Basic Measures
+		lineageTag: 918c6ff8-1801-4900-92e4-080571626a5c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Weekly Value' = ```
+			
+			VAR SelectedCurrencyKey = SELECTEDVALUE('Currency Conversion'[Currency])
+			VAR GBPToSelectedCurrency = 
+			    LOOKUPVALUE(
+			        cmp_rates_cube[S_SDATA],
+			        cmp_rates_cube[Currency_YM], SelectedCurrencyKey& MAX('Calendar'[Year.Month])
+			    )
+			VAR LocalToGBP = 
+			    LOOKUPVALUE(
+			        cmp_rates_cube[S_SDATA],
+			        cmp_rates_cube[Currency_YM], "EUR"&MAX('Calendar'[Year.Month])
+			    )
+			VAR LocalValue = SUM(Weekly[Value])
+			RETURN
+			(LocalValue / LocalToGBP) * 
+			GBPToSelectedCurrency
+			```
+		displayFolder: Basic Measures
+		lineageTag: 6e5f548c-88e0-4753-b07a-1f53efa5fa23
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Months of History' =
+			
+			DATEDIFF(MIN('Calendar'[Date]), MAX('Calendar'[Date]), MONTH) + 1
+		formatString: 0
+		displayFolder: Data Control
+		lineageTag: e4a4c34f-b3c3-48e6-9e86-9b2fe13935e9
+
+	measure 'Last Date Available' = FORMAT(MAX(Movimientos[DateMov]), "DD/MM/YYYY HH:MM:SS AM/PM")
+		displayFolder: Data Control
+		lineageTag: 20467072-5ac4-473f-8da7-98c24f530f21
+
+	measure 'Last Refresh Date' = FORMAT(MAX(dim_refresh[Date Of Refresh]), "DD/MM/YYYY HH:NN:SS AM/PM") & " UTC"
+		displayFolder: Data Control
+		lineageTag: fd7a8bf3-2829-44df-89af-35ed1ef3ee36
+
+	measure 'count valo' = COUNT(Movimientos[Value])
+		formatString: 0
+		displayFolder: Data Control
+		lineageTag: 45a3b071-8d40-444d-9680-3d9dd8acb327
+
+	measure Week_records =
+			
+			CALCULATE (
+			    COUNTROWS(Movimientos),
+			    Movimientos[VALUE_LC] = 0  // This counts transactions where amount is not zero
+			)
+		formatString: #,0
+		displayFolder: Data Control
+		lineageTag: c054575b-e5b0-4151-a8a0-e7e24724bfad
+
+	measure Weeks_with_No_Movements = IF([Week_records] = 0, "No Null Movements", "Null Movements")
+		displayFolder: Data Control
+		lineageTag: aba59214-e6c4-47d7-a7ee-b1e24c6afcb1
+
+	measure Total_0 =
+			
+			IF (
+			    [Week_records] = 0,
+			    "No Transactions with zero amount",
+			    0
+			)
+		formatString: #,0
+		displayFolder: Data Control
+		lineageTag: 5ed2ce2b-7f90-4dd9-8049-7cd4f47d1ef0
+
+	measure 'Min GL_ACCOUNT Creation Date' = MIN(Movimientos[CREATEDON])
+		formatString: 0
+		displayFolder: Data Control
+		lineageTag: f534a581-0494-493a-a909-4b2fb61b71f9
+
+	measure Quantity_of_Accounts =
+			
+			VAR Val = DISTINCTCOUNT(cmp_amd_mapping_status_edp[GL_Account])
+			RETURN
+			IF(ISBLANK(Val), 0, Val)
+		formatString: 0
+		displayFolder: Data Control
+		lineageTag: af4ac0c2-cb29-45db-ac5f-254025921c90
+
+	measure 'General Status' = ```
+			
+			VAR Status1 = SWITCH(TRUE(),
+			    [Quantity_of_Accounts] < 2, 1,  // verde
+			    [Quantity_of_Accounts] >= 2 && [Quantity_of_Accounts] < 5, 2,  // Naranja
+			    [Quantity_of_Accounts] >= 5, 3   // rojo
+			)
+			VAR Status2 = 
+			SWITCH(TRUE(),
+			    [Weeks_with_No_Movements] = "No Null Movements", 1,  // verde
+			    [Weeks_with_No_Movements] = "Null Movements", 3   // Rojo
+			)
+			VAR Status3 = 
+			SWITCH(TRUE(),
+			    [Diferencia_Dias1] < 3, 1,  // Verde
+			    [Diferencia_Dias1] >= 3 && [Diferencia_Dias1] < 5, 2,  // Naranja
+			    [Diferencia_Dias1] >= 5, 3   // Rojo
+			)
+			
+			RETURN
+			MAX(Status1, MAX(Status2, Status3))
+			```
+		formatString: 0
+		displayFolder: Data Control
+		lineageTag: ed01cad2-cc0f-4dcf-b72a-268a2ef3ff1c
+
+	measure Diferencia_Dias1 = DATEDIFF([Last Record Timestamp 1], TODAY(), DAY)
+		formatString: 0
+		displayFolder: Data Control
+		lineageTag: f7c29e27-3920-4c4a-8795-f4873f1d954b
+
+	measure 'Snapshot Title' =
+			
+			VAR _SnapshotDate = MAX(Movimientos[ModifiedTimestamp])
+			VAR _TodayDate = TODAY()
+			VAR _Snapshot = FORMAT(_SnapshotDate, "mm/dd/yyyy")
+			VAR _Today = FORMAT(_TodayDate, "mm/dd/yyyy")
+			RETURN
+			SWITCH(
+			    TRUE(),
+			    _Snapshot = _Today,
+			        "Date of Snapshot: " & FORMAT(_SnapshotDate, "DD.MM.YYYY HH:NN AM/PM") & " UTC",
+			    "Warning - Data was last updated over " & DATEDIFF(_SnapshotDate, _TodayDate, DAY) & " day/s ago"
+			)
+		displayFolder: Data Control
+		lineageTag: 3afddc82-0065-4fc1-8687-9a8eb8fdba55
+
+	partition Calculations-da8ac801-00c4-48e1-b774-a3af03b51755 = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Changed Type",{"Column1"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

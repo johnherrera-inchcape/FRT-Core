@@ -1,0 +1,117 @@
+relationship 89bf48f7-9e0b-40cd-81bb-dbda152b2c40
+	crossFilteringBehavior: bothDirections
+	toCardinality: many
+	fromColumn: Movimientos.GL_ACCOUNT
+	toColumn: 'Account Plan'.YC_GLACCT
+
+relationship c7081b60-5e41-4b19-a8d8-250c45b79cca
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Calendar.Date
+	toColumn: LocalDateTable_19eb7ce0-040d-4607-9561-3053b69d9dc5.Date
+
+relationship d77248ae-046d-4289-b5e5-14cf24097bcd
+	fromColumn: Movimientos.DateMov
+	toColumn: Calendar.Date
+
+relationship 662fff0f-afd5-43c0-a57c-a409e818785d
+	crossFilteringBehavior: bothDirections
+	toCardinality: many
+	fromColumn: Movimientos.C_GL_Account
+	toColumn: Transaction.GL_Account
+
+relationship c1441369-5e75-48bd-8add-f5e924778a02
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Transaction.ingested_timestamp
+	toColumn: LocalDateTable_20c27703-23bd-42cb-b33c-a9541e1a43ee.Date
+
+relationship b56e7c05-a56b-42fe-ba13-71f1de4c9661
+	fromColumn: Movimientos.YCSRCCC
+	toColumn: Company.COMP_CODE
+
+relationship 0f630b60-a761-44ca-af29-a57237aa0e4f
+	fromColumn: Movimientos.SRCTAG
+	toColumn: Source.Source
+
+relationship 913ea9d7-f01f-c0b6-3a46-8a263eee5ae7
+	fromColumn: Movimientos.FISCPER3
+	toColumn: Period.Period2
+
+relationship 56473734-5b5f-45a6-9737-eae3bcaf6f18
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Weekly.DATE
+	toColumn: LocalDateTable_037e2746-a99f-428f-8a7e-ad00fca055d2.Date
+
+relationship d58a9d38-5452-4745-b2a3-9956c45c1d5b
+	fromColumn: Movimientos.Country_BusinessUnitCode
+	toColumn: BusinessUnit_lookup.Country_BusinessUnitCode
+
+relationship a968b19e-7221-688d-09bf-64d04c3afa72
+	toCardinality: many
+	fromColumn: Weekly.KeyLink_Weekly
+	toColumn: Movimientos.Country_KeyLink_Weekly
+
+relationship bcb80066-bcee-4bca-858a-0f5df2a2cbbd
+	fromColumn: BusinessUnit_lookup.Country_BranchCode
+	toColumn: BranchOffice.Country_Code
+
+relationship 2c37a416-8993-42ca-bcae-0c7a072a6efd
+	fromColumn: BusinessUnit_lookup.Country_BusinessAreaCode
+	toColumn: BusinessArea.Country_Code
+
+relationship d1f51c07-4c94-4876-b032-36ad80e2ed25
+	fromColumn: BusinessUnit_lookup.Country_BusinessLineCode
+	toColumn: BusinessLine.Country_Code
+
+relationship b2edf864-c314-4df1-aa6a-b816876a758b
+	fromColumn: BusinessUnit_lookup.Country_BrandCode
+	toColumn: Brand.Country_Code
+
+relationship f211e976-12b6-4d1e-9757-1f3d180fb4cd
+	fromColumn: BusinessUnit_lookup.Country_CompanyCode
+	toColumn: Business.Country_Code
+
+relationship a6e581c6-c5a1-5a45-c411-2e5404f57b4b
+	crossFilteringBehavior: bothDirections
+	toCardinality: many
+	fromColumn: Pivot.'PUC Inchcape SAP.Country_GL_Account'
+	toColumn: Movimientos.Country_GL_Account
+
+relationship b0719b62-3d39-46d8-ae45-f469403207de
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Movimientos.ModifiedTimestamp
+	toColumn: LocalDateTable_12e8bedb-025f-4607-be12-c0a673ed1896.Date
+
+relationship 11c8d8d4-31fc-4f72-a335-992e646afdc5
+	joinOnDateBehavior: datePartOnly
+	fromColumn: BusinessUnit_lookup.ModifiedTimestamp
+	toColumn: LocalDateTable_3322b116-dee5-4114-99e5-015f86cccf6c.Date
+
+relationship fb61d921-00f4-4d8d-96b0-a281274c2342
+	joinOnDateBehavior: datePartOnly
+	fromColumn: cmp_rates_cube.MODIFIED_TIMESTAMP
+	toColumn: LocalDateTable_bf4ce126-38e7-43cb-b55b-326e666cf833.Date
+
+relationship c679508f-57df-bffb-4878-e459e8816140
+	fromColumn: Movimientos.Currency_YM
+	toColumn: cmp_rates_cube.Currency_YM
+
+relationship 755c0292-f021-642a-25d6-ff3b6785a219
+	crossFilteringBehavior: bothDirections
+	toCardinality: many
+	fromColumn: Movimientos.Country
+	toColumn: cmp_amd_mapping_status_edp.Country
+
+relationship 063c447c-64dd-44e0-79cd-ecbd1ec6196d
+	fromColumn: Movimientos.ThirdCode
+	toColumn: Combined.CombinedCode
+
+relationship AutoDetected_53227803-127c-49db-9989-135ab4c63db4
+	isActive: false
+	fromColumn: Weekly.'Year.Month'
+	toColumn: cmp_rates_cube.'Year.Month'
+
+relationship 2cb223d7-9e29-4a15-95ea-75e97563779e
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_refresh.'Date Of Refresh'
+	toColumn: LocalDateTable_8c2dc710-84f3-4cb9-b0f4-c416a80761b7.Date
+

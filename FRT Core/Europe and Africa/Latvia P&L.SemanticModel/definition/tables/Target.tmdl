@@ -1,0 +1,17 @@
+table Target
+	lineageTag: e0f93091-6d0a-4c00-9cd8-ad84152ad642
+
+	column Target
+		lineageTag: 5fb093a2-cbee-490f-be3f-35c585281bb6
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Target]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Target-eae73613-1bfb-4139-bf9a-77952d1724e1 = calculated
+		mode: import
+		source = DISTINCT(SELECTCOLUMNS(Movimientos,"Target",Movimientos[Target_Name]))
+
+	annotation PBI_Id = 29dbef451f8d437581b7b4c190139df7
+

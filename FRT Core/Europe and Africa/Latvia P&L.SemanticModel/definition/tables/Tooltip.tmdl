@@ -1,0 +1,39 @@
+table Tooltip
+	lineageTag: 25c7f206-60a7-4661-a58c-a9bf07d0c7d8
+
+	column Index
+		dataType: string
+		lineageTag: bff6efb1-f634-4019-8c42-8bfe112986ab
+		summarizeBy: none
+		sourceColumn: Index
+
+		annotation SummarizationSetBy = Automatic
+
+	column Visual
+		dataType: string
+		lineageTag: 763f18cf-573b-4e28-9ffb-b7cc91b48a37
+		summarizeBy: none
+		sourceColumn: Visual
+
+		annotation SummarizationSetBy = Automatic
+
+	column Description
+		dataType: string
+		lineageTag: 2d269181-0d4c-43bb-8dfc-83f3e3a8f4f7
+		summarizeBy: none
+		sourceColumn: Description
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Tooltip = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("jVLNbtswDH4Vwudga7euPQcI0B3WYWgL7BD0wMjMLEQWXZG2kbcfJdt101Ov5PdLab+vrqtNdU+REgZ4UtRebPAn8eBrEkB47b07weBpBD6CNgQ8ZHAAKehlWnvpAp6phpY0eScbMBCPPv6DXigJKIOPRooazoAiJFKYrz0Gr+c3IVT8Ur1s9tU3S/ILRWGHSrAd0Ac8BLLpU8PjRFbfkmm2HRw5lUkwsHESOU414MIy77JO1HHSyeD7YvBIx0TSFKOvzyb5OY8c1QQn7hz/vf6NyTyz2mUfOGqB/PSinM622E0Hmyxi3x4oZUCbkVKcxsa7BprC8M5Uip+XtdRk8+PNZvuwg61z3EeViwpllOVx3toUFTCZNSu02HX2cvOJsgrGumyDua8bXU1vTf8v0Ulg9FbtN1vHgVr66Kwl2Pt+MwryLRNGQaeeo8wvZmb5g5WjlxQOIxwIhCguMVyDy4nvcvdVZQpzBQOG/vIR1wTjlLqhUv4ygzKfwJ7F5ZYv/wE=", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Index = _t, Visual = _t, Description = _t])
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

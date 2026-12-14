@@ -1,0 +1,98 @@
+table BusinessUnit_lookup
+	lineageTag: 95bc1a86-a809-4274-8115-5741a8f1759f
+
+	column Country_BusinessUnitCode
+		dataType: string
+		lineageTag: d18e9647-07c7-461a-8d2e-e79cbccc7f0e
+		summarizeBy: none
+		sourceColumn: Country_BusinessUnitCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country_CompanyCode
+		dataType: string
+		lineageTag: 87ed8a8d-e1cb-47b8-8073-642b127cefd7
+		summarizeBy: none
+		sourceColumn: Country_CompanyCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country_BranchCode
+		dataType: string
+		lineageTag: b74d88e0-85f3-4a46-8e85-11cbf2906a86
+		summarizeBy: none
+		sourceColumn: Country_BranchCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country_BrandCode
+		dataType: string
+		lineageTag: fea56f91-05dc-4e51-8232-d81f088218dd
+		summarizeBy: none
+		sourceColumn: Country_BrandCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country_BusinessAreaCode
+		dataType: string
+		lineageTag: b5beec19-a800-4057-a2af-42e7512a5c47
+		summarizeBy: none
+		sourceColumn: Country_BusinessAreaCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country_BusinessLineCode
+		dataType: string
+		lineageTag: aad3bf5f-67af-4fc4-a353-6c51be0de3a4
+		summarizeBy: none
+		sourceColumn: Country_BusinessLineCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country
+		dataType: string
+		lineageTag: a97e8a08-c5f1-4630-9e16-1fac53562b69
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column ModifiedTimestamp
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 9cd787a8-d526-4ac8-ab24-ed6f5aa2a450
+		summarizeBy: none
+		sourceColumn: ModifiedTimestamp
+
+		variation Variation
+			isDefault
+			relationship: fc5a41ca-f55e-4759-b226-e09aec7a4b0a
+			defaultHierarchy: LocalDateTable_f349f7ae-4f14-4049-96b6-50740decbf52.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition BusinessUnit_lookup-1ea46122-a54b-4475-b0e9-06980050c049 = m
+		mode: import
+		source =
+				let
+				    Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog=null, Database=null, EnableExperimentalFlagsV1_1_0=null]),
+				    production_Database = Source{[Name="production",Kind="Database"]}[Data],
+				    global_financial_Schema = production_Database{[Name="global_financial",Kind="Schema"]}[Data],
+				    emea_business_unit_bs_Table = global_financial_Schema{[Name="emea_business_unit_bs",Kind="Table"]}[Data],
+				    #"Country Filter" = Table.SelectRows(emea_business_unit_bs_Table, each ([Country] = "Latvia Distribution" or [Country] = "Latvia Retail")),
+				    #"Removed Duplicates" = Table.Distinct(#"Country Filter"),
+				    BusinessUnitCode = Table.AddColumn(#"Removed Duplicates", "Country_BusinessUnitCode", each [Country]&"_"&[BusinessUnitCode]),
+				    CompanyCode = Table.AddColumn(BusinessUnitCode, "Country_CompanyCode", each [Country]&"_"&[CompanyCode]),
+				    BranchCode = Table.AddColumn(CompanyCode, "Country_BranchCode", each [Country]&"_"&[BranchCode]),
+				    BrandCode = Table.AddColumn(BranchCode, "Country_BrandCode", each [Country]&"_"&[BrandCode]),
+				    BusinessAreaCode = Table.AddColumn(BrandCode, "Country_BusinessAreaCode", each [Country]&"_"&[BusinessAreaCode]),
+				    BusinessLineCode = Table.AddColumn(BusinessAreaCode, "Country_BusinessLineCode", each [Country]&"_"&[BusinessLineCode]),
+				    #"Removed Columns" = Table.RemoveColumns(BusinessLineCode,{"BusinessUnitCode", "CompanyCode", "BranchCode", "BrandCode", "BusinessAreaCode", "BusinessLineCode"}),
+				    #"Removed Duplicates1" = Table.Distinct(#"Removed Columns")
+				in
+				    #"Removed Duplicates1"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

@@ -1,0 +1,65 @@
+table BusinessLine
+	lineageTag: ed364dd6-4bae-43f7-b652-4cea71d79a08
+
+	column Category
+		dataType: string
+		lineageTag: a814be98-3eac-4d16-a27f-b723ee4a660f
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column BusinessLine
+		dataType: string
+		lineageTag: 64387073-add3-4b24-b12e-476ec3820f0d
+		summarizeBy: none
+		sourceColumn: BusinessLine
+
+		annotation SummarizationSetBy = Automatic
+
+	column Code
+		dataType: string
+		lineageTag: 90957854-fd5f-427b-ba19-235cc919be92
+		summarizeBy: none
+		sourceColumn: Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country
+		dataType: string
+		lineageTag: 9d63c29d-34de-43f9-bdc0-7a92aa8a3deb
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country_Code
+		dataType: string
+		lineageTag: 196ab001-7fa7-4037-9453-6b5aea1e543b
+		summarizeBy: none
+		sourceColumn: Country_Code
+
+		annotation SummarizationSetBy = Automatic
+
+	partition BusinessLine-de5c6771-5ce4-4db9-9033-06797b3434e8 = m
+		mode: import
+		source =
+				let
+				    Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog=null, Database=null, EnableExperimentalFlagsV1_1_0=null]),
+				    production_Database = Source{[Name="production",Kind="Database"]}[Data],
+				    global_financial_Schema = production_Database{[Name="global_financial",Kind="Schema"]}[Data],
+				    shrpt_global_flatfile_business_unit_code_description_Table = global_financial_Schema{[Name="shrpt_global_flatfile_business_unit_code_description",Kind="Table"]}[Data],
+				    #"Country Filter" = Table.SelectRows(shrpt_global_flatfile_business_unit_code_description_Table, each ([Country] = "Latvia Distribution" or [Country] = "Latvia Retail") and ([Category] = "Value driver")),
+				    #"Added Custom" = Table.AddColumn(#"Country Filter", "Code_length", each Text.Length([Code])),
+				    #"Code Length" = Table.SelectRows(#"Added Custom", each [Code_length] = 3),
+				    #"Renamed Columns" = Table.RenameColumns(#"Code Length",{{"Description", "BusinessLine"}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Renamed Columns",{ "Regional", "ingested_year", "ingested_month", "ingested_date", "ingested_timestamp", "Code_length"}),
+				    #"Added Custom1" = Table.AddColumn(#"Removed Columns", "Country_Code", each [Country]&"_"&[Code]),
+				    #"Removed Duplicates" = Table.Distinct(#"Added Custom1")
+				in
+				    #"Removed Duplicates"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+
