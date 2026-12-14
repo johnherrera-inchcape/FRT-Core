@@ -1,0 +1,32 @@
+table Source
+	lineageTag: 3d389a3f-6440-4a03-8b1d-fb12fdd436c6
+
+	column Source
+		dataType: string
+		lineageTag: edc47185-c3ba-4f0a-9410-9d386ef7cdb2
+		summarizeBy: none
+		sourceColumn: Source
+
+		annotation SummarizationSetBy = Automatic
+
+	column Name
+		dataType: string
+		lineageTag: c256f557-5f47-4dbb-b6ea-0cf9326d4633
+		summarizeBy: none
+		sourceColumn: Name
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Source-6902a927-9e02-42a6-919a-21c0c8f066b2 = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45W8nX0c3TxUghJzS3ISSxJVdJR8k3MK03MUXBMySotLslNzStRitWJVgp2DFBw83T3ASqAM0Hibs7BIci63fKLUpMTi4GaYgE=", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Source = _t, Name = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Source", type text}, {"Name", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

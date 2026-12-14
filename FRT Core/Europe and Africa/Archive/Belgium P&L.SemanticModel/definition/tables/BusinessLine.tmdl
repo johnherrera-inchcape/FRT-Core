@@ -1,0 +1,55 @@
+table BusinessLine
+	lineageTag: ed364dd6-4bae-43f7-b652-4cea71d79a08
+
+	column Category
+		dataType: string
+		lineageTag: a814be98-3eac-4d16-a27f-b723ee4a660f
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column BusinessLine
+		dataType: string
+		lineageTag: 64387073-add3-4b24-b12e-476ec3820f0d
+		summarizeBy: none
+		sourceColumn: BusinessLine
+
+		annotation SummarizationSetBy = Automatic
+
+	column Code
+		dataType: string
+		lineageTag: 943b2691-86ed-4177-bf67-e888d02ec361
+		summarizeBy: none
+		sourceColumn: Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country
+		dataType: string
+		lineageTag: 8b27964a-1fef-4314-b17b-aa95be3fbce6
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	partition BusinessLine-de5c6771-5ce4-4db9-9033-06797b3434e8 = m
+		mode: import
+		source =
+				let
+				    Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/endpoints/56331f81eb9c80ef", [Catalog=null, Database=null, EnableExperimentalFlagsV1_1_0=null]),
+				    hive_metastore_Database = Source{[Name="hive_metastore",Kind="Database"]}[Data],
+				    global_financial_temp_Schema = hive_metastore_Database{[Name=DataSource,Kind="Schema"]}[Data],
+				    shrpt_global_flatfile_business_unit_code_description_Table = global_financial_temp_Schema{[Name="shrpt_global_flatfile_business_unit_code_description",Kind="Table"]}[Data],
+				    #"Added Custom" = Table.AddColumn(shrpt_global_flatfile_business_unit_code_description_Table, "Code_length", each Text.Length([Code])),
+				    #"Filtered Rows" = Table.SelectRows(#"Added Custom", each ([Country] = "Belgium") and ([Category] = "BusinessLine")),
+				    #"Renamed Columns" = Table.RenameColumns(#"Filtered Rows",{{"Description", "BusinessLine"}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Renamed Columns",{ "Regional", "ingested_year", "ingested_month", "ingested_date", "ingested_timestamp", "Code_length"}),
+				    #"Removed Duplicates" = Table.Distinct(#"Removed Columns")
+				in
+				    #"Removed Duplicates"
+
+	annotation PBI_ResultType = Exception
+
+	annotation PBI_NavigationStepName = Navigation
+

@@ -1,0 +1,54 @@
+table BranchOffice
+	lineageTag: 5748133f-60f6-48dd-afa8-5100648351a1
+
+	column Category
+		dataType: string
+		lineageTag: 1087919a-4ad3-44f9-b126-ecfaebf775f5
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column BranchOffice
+		dataType: string
+		lineageTag: f57e3a16-8217-4289-9e08-7f3f5a394602
+		summarizeBy: none
+		sourceColumn: BranchOffice
+
+		annotation SummarizationSetBy = Automatic
+
+	column Code
+		dataType: string
+		lineageTag: b70c3387-3737-493b-84b5-f020a04c0ea0
+		summarizeBy: none
+		sourceColumn: Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country
+		dataType: string
+		lineageTag: a4b89a7a-149a-4de2-826c-9569096e1184
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	partition BranchOffice-6a7ba82e-7b4d-4c71-a6fd-7a9ca270dccb = m
+		mode: import
+		source =
+				let
+				    Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/endpoints/56331f81eb9c80ef", [Catalog=null, Database=null, EnableExperimentalFlagsV1_1_0=null]),
+				    hive_metastore_Database = Source{[Name="hive_metastore",Kind="Database"]}[Data],
+				    global_financial_temp_Schema = hive_metastore_Database{[Name=DataSource,Kind="Schema"]}[Data],
+				    shrpt_global_flatfile_business_unit_code_description_Table = global_financial_temp_Schema{[Name="shrpt_global_flatfile_business_unit_code_description",Kind="Table"]}[Data],
+				    #"Filtered Rows" = Table.SelectRows(shrpt_global_flatfile_business_unit_code_description_Table, each ([Country] = "Belgium") and ([Category] = "Branch Office")),
+				    #"Renamed Columns" = Table.RenameColumns(#"Filtered Rows",{{"Description", "BranchOffice"}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Renamed Columns",{ "Regional", "ingested_year", "ingested_month", "ingested_date", "ingested_timestamp"}),
+				    #"Removed Duplicates" = Table.Distinct(#"Removed Columns")
+				in
+				    #"Removed Duplicates"
+
+	annotation PBI_ResultType = Exception
+
+	annotation PBI_NavigationStepName = Navigation
+

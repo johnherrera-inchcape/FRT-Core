@@ -1,0 +1,77 @@
+table BusinessArea
+	lineageTag: 2b011459-b328-41cc-95e3-fd78d9e2a36f
+
+	column Category
+		dataType: string
+		lineageTag: 525390d2-5f55-4f67-a943-bdcc34b2f87c
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column BusinessArea
+		dataType: string
+		lineageTag: f9041382-bbd8-4d06-a42b-09c04d5cb862
+		summarizeBy: none
+		sourceColumn: BusinessArea
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country
+		dataType: string
+		lineageTag: 700e2b6e-55c6-43ed-ba7f-f32fd7bd408d
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column Custom
+		dataType: string
+		lineageTag: ef268ce7-7cad-4bb0-a92e-213da364da90
+		summarizeBy: none
+		sourceColumn: Custom
+
+		annotation SummarizationSetBy = Automatic
+
+	column Code
+		dataType: int64
+		formatString: 0
+		lineageTag: 678e1cda-53fe-485b-8fc0-5c4142e55952
+		summarizeBy: none
+		sourceColumn: Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Business Area'
+		dataType: string
+		lineageTag: f6e127e3-d1a3-4b9e-833e-979d7eedb0f2
+		summarizeBy: none
+		sourceColumn: Business Area
+
+		annotation SummarizationSetBy = Automatic
+
+	partition BusinessArea-93d84ac7-1195-4ac8-88b6-85da11816b2c = m
+		mode: import
+		source =
+				let
+				    Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/endpoints/56331f81eb9c80ef", [Catalog=null, Database=null, EnableExperimentalFlagsV1_1_0=null]),
+				    hive_metastore_Database = Source{[Name="hive_metastore",Kind="Database"]}[Data],
+				    global_financial_temp_Schema = hive_metastore_Database{[Name=DataSource,Kind="Schema"]}[Data],
+				    shrpt_global_flatfile_business_unit_code_description_Table = global_financial_temp_Schema{[Name="shrpt_global_flatfile_business_unit_code_description",Kind="Table"]}[Data],
+				    #"Filtered Rows" = Table.SelectRows(shrpt_global_flatfile_business_unit_code_description_Table, each ([Category] = "Value Driver") and ([Country] = "Belgium")),
+				    #"Renamed Columns" = Table.RenameColumns(#"Filtered Rows",{{"Description", "BusinessArea"}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Renamed Columns",{ "Regional", "ingested_year", "ingested_month", "ingested_date", "ingested_timestamp"}),
+				    #"Removed Duplicates" = Table.Distinct(#"Removed Columns"),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Removed Duplicates",{{"Code", Int64.Type}}),
+				    #"Added Custom" = Table.AddColumn(#"Changed Type", "Custom", each Number.ToText ([Code], "00")),
+				    #"Duplicated Column" = Table.DuplicateColumn(#"Added Custom", "BusinessArea", "BusinessArea - Copy"),
+				    #"Added Conditional Column" = Table.AddColumn(#"Duplicated Column", "Business Area", each if Text.Contains([BusinessArea], "Used Ve") then "Used Vehicle" else if Text.Contains([BusinessArea], "Used Veh") then "Used Vehicle" else if Text.Contains([BusinessArea], "Bodyshop") then "Bodyshop" else if Text.Contains([BusinessArea], "New Vehicles") then "New Vehicles" else if Text.Contains([BusinessArea], "New Veh") then "New Vehicles" else if Text.Contains([BusinessArea], "Used Veh") then "Used Vehicle" else if Text.Contains([BusinessArea], "Overheads") then "Overheads" else if Text.Contains([BusinessArea], "Service") then "Service" else if Text.Contains([BusinessArea], "Parts") then "Parts" else if Text.Contains([BusinessArea], "Parts") then "Parts" else if Text.Contains([BusinessArea], "Overh") then "Overheads" else if Text.Contains([BusinessArea], "Serv") then "Service" else if Text.Contains([BusinessArea], "Bod") then "Bodyshop" else if Text.Contains([BusinessArea], "Used V") then "Used Vehicle" else if Text.Contains([BusinessArea], "New") then "New Vehicles" else if Text.Contains([BusinessArea], "Bodysho") then "Bodyshop" else null),
+				    #"Removed Columns1" = Table.RemoveColumns(#"Added Conditional Column",{"BusinessArea - Copy"}),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Removed Columns1",{"Country", "Category", "Code", "BusinessArea", "Business Area", "Custom"})
+				in
+				    #"Reordered Columns"
+
+	annotation PBI_ResultType = Exception
+
+	annotation PBI_NavigationStepName = Navigation
+

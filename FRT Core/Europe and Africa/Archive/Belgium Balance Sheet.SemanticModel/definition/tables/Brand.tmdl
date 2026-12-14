@@ -1,0 +1,52 @@
+table Brand
+	lineageTag: d45f612a-6ad1-4263-84dd-1a583c9897a4
+
+	column Category
+		dataType: string
+		lineageTag: fad407c0-60ae-4099-bfbc-6296df031455
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column Brand
+		dataType: string
+		lineageTag: 1a84e31c-d4f6-4315-bc96-78e4442794a7
+		summarizeBy: none
+		sourceColumn: Brand
+
+		annotation SummarizationSetBy = Automatic
+
+	column BrandCode
+		dataType: string
+		lineageTag: ad3c4f4d-3574-4d13-acf1-1f67560a48d0
+		summarizeBy: none
+		sourceColumn: BrandCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country
+		dataType: string
+		lineageTag: c59bd87b-6a67-40ec-96bc-ffe730387649
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Brand-b855f47e-42fe-48f0-b171-d20dd74d7533 = m
+		mode: import
+		source =
+				let
+				    Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/endpoints/56331f81eb9c80ef", [Catalog=null, Database=null, EnableExperimentalFlagsV1_1_0=null]),
+				    hive_metastore_Database = Source{[Name="hive_metastore",Kind="Database"]}[Data],
+				    global_financial_temp_Schema = hive_metastore_Database{[Name=DataSource,Kind="Schema"]}[Data],
+				    shrpt_global_flatfile_business_unit_code_description_Table = global_financial_temp_Schema{[Name="shrpt_global_flatfile_business_unit_code_description",Kind="Table"]}[Data],
+				    #"Filtered Rows1" = Table.SelectRows(shrpt_global_flatfile_business_unit_code_description_Table, each ([Country] = "Belgium") and ([Category] = "Brand")),
+				    #"Renamed Columns" = Table.RenameColumns(#"Filtered Rows1",{{"Description", "Brand"}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Renamed Columns",{ "Regional", "ingested_year", "ingested_month", "ingested_date", "ingested_timestamp"}),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Removed Columns",{{"Code", "BrandCode"}})
+				in
+				    #"Renamed Columns1"
+
+	annotation PBI_ResultType = Table
+

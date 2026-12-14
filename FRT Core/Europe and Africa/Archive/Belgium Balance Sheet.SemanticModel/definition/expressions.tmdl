@@ -1,0 +1,164 @@
+expression 'PUC Inchcape SAP' =
+		let
+		    Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/endpoints/56331f81eb9c80ef", [Catalog=null, Database=null, EnableExperimentalFlagsV1_1_0=null]),
+		    hive_metastore_Database = Source{[Name="hive_metastore",Kind="Database"]}[Data],
+		    global_financial_temp_Schema = hive_metastore_Database{[Name=DataSource,Kind="Schema"]}[Data],
+		    shrpt_global_flatfile_account_master_data_Table = global_financial_temp_Schema{[Name="shrpt_global_flatfile_account_master_data",Kind="Table"]}[Data],
+		    #"Country filter" = Table.SelectRows(shrpt_global_flatfile_account_master_data_Table, each ([Country] = "Belgium")),
+		    Key_BS= Table.AddColumn(#"Country filter","KeyBS", each [GL_Account_Group1] &"_"&[GL_Account_Group2]),
+		    #"Removed Columns" = Table.RemoveColumns(Key_BS,{"Country"}),
+		    #"Removed Duplicates" = Table.Distinct(#"Removed Columns"),
+		    #"Replaced Value" = Table.ReplaceValue(#"Removed Duplicates","REVENUE","Revenue",Replacer.ReplaceText,{"GL_Account_Group1"})
+		in
+		    #"Replaced Value"
+	lineageTag: 6472e713-45df-4dd7-8469-cae623fcde01
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression 'Account Name' =
+		let
+		    Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/endpoints/56331f81eb9c80ef", [Catalog=null, Database=null, EnableExperimentalFlagsV1_1_0=null]),
+		    hive_metastore_Database = Source{[Name="hive_metastore",Kind="Database"]}[Data],
+		    global_financial_Schema = hive_metastore_Database{[Name="global_financial",Kind="Schema"]}[Data],
+		    bic_gl_account_text_vw_Table = global_financial_Schema{[Name="bic_gl_account_text_vw",Kind="Table"]}[Data],
+		    #"Filtered Rows" = Table.SelectRows(bic_gl_account_text_vw_Table, each ([YCCHRT_AC] = "INCH") and ([LANGU] = "E"))
+		in
+		    #"Filtered Rows"
+	lineageTag: c31a5d9e-8749-4a42-8bc0-ef3bc25fbb16
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression Client = ```
+		let
+		    Source = SapHana.Database("vhinhhhpdb.sap.inchcape.digital:30241", [Implementation="2.0"]),
+		    Contents = Source{[Name="Contents"]}[Data],
+		    ReportingViews.Common.FinancialTransactions = Contents{[Name="ReportingViews.Common.FinancialTransactions"]}[Data],
+		    CV_RV_EURDIST_PII1 = ReportingViews.Common.FinancialTransactions{[Name="CV_RV_EURDIST_PII"]}[Data],
+		    #"Added Items" = Cube.Transform(CV_RV_EURDIST_PII1,
+		        {
+		            {Cube.AddAndExpandDimensionColumn, "[CV_RV_EURDIST_PII]", {"[0COUNTRY].[0COUNTRY].Attribute", "[YC_CUST].[YC_CUST].Attribute", "[YC_ERNAM].[YC_ERNAM].Attribute", "[0NAME].[0NAME].Attribute", "[0TAX_NUMB].[0TAX_NUMB].Attribute", "[0TAX_NUMB2].[0TAX_NUMB2].Attribute"}, {"Country Key", "Customer Number - global", "Entered By", "Name 1", "Tax Number 1", "Tax Number 2"}}
+		        }),
+		    #"Renamed Columns1" = Table.RenameColumns(#"Added Items",{{"Customer Number - global", "YC_CUST"}, {"Name 1", "NAME"}, {"Tax Number 1", "TAX_NUMB"}, {"Tax Number 2", "TAX_NUMB2"}, {"Entered By", "YC_ERNAM"}}),
+		    #"Filtered Rows" = Table.SelectRows(#"Renamed Columns1", each ([Country Key] = "LT")),
+		    #"Removed Columns2" = Table.RemoveColumns(#"Filtered Rows",{"Country Key"}),
+		    DocIdCliente = Table.AddColumn(#"Removed Columns2","DocIdentificacion",each if Text.Length(Text.Trim([TAX_NUMB]))>0 or Text.Length(Text.Trim([TAX_NUMB2]))=0 then
+		                                                                                [TAX_NUMB] else
+		                                                                                "Ext-"&[TAX_NUMB2]),
+		    ClienteTMP= Table.AddColumn(DocIdCliente,"CodTercero", each "C"&[YC_CUST]),
+		    #"Renamed Columns" = Table.RenameColumns(ClienteTMP,{{"NAME", "NomTercero"}}),
+		    #"Removed Columns1" = Table.RemoveColumns(#"Renamed Columns",{"YC_CUST", "TAX_NUMB", "TAX_NUMB2", "YC_ERNAM"})                                                                        
+		in
+		    #"Removed Columns1"
+		```
+	lineageTag: 804d90c8-beb9-4426-97cb-576ff9979274
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression Supplier = ```
+		let
+		    Source = SapHana.Database("vhinhhhpdb.sap.inchcape.digital:30241", [Implementation="2.0"]),
+		    Contents = Source{[Name="Contents"]}[Data],
+		    ReportingViews.Common.FinancialTransactions = Contents{[Name="ReportingViews.Common.FinancialTransactions"]}[Data],
+		    CV_RV_EURDIST_VENDOR1 = ReportingViews.Common.FinancialTransactions{[Name="CV_RV_EURDIST_VENDOR"]}[Data],
+		    #"Added Items" = Cube.Transform(CV_RV_EURDIST_VENDOR1,
+		        {
+		            {Cube.AddAndExpandDimensionColumn, "[CV_RV_EURDIST_VENDOR]", {"[CV_RV_EURDIST_VENDOR].[0COUNTRY]", "[CV_RV_EURDIST_VENDOR].[0NAME]", "[CV_RV_EURDIST_VENDOR].[0TAX_NUMB]", "[CV_RV_EURDIST_VENDOR].[0TAX_NUMB2]", "[CV_RV_EURDIST_VENDOR].[YC_VENDOR]"}, {"Country Key", "Name 1", "Tax Number 1", "Tax Number 2", "Vendor."}}
+		        }),
+		    #"Filtered Rows" = Table.SelectRows(#"Added Items", each ([Country Key] = "LT")),
+		    #"Removed Columns" = Table.RemoveColumns(#"Filtered Rows",{"Country Key"}),
+		    #"Renamed Columns1" = Table.RenameColumns(#"Removed Columns",{{"Tax Number 1", "TAX_NUMB"}, {"Tax Number 2", "TAX_NUMB2"}, {"Name 1", "NAME"}, {"Vendor.", "YC_VENDOR"}}),
+		    DocIdProveedor = Table.AddColumn(#"Renamed Columns1","DocIdentificacion",each if Text.Length(Text.Trim([TAX_NUMB]))>0 or Text.Length(Text.Trim([TAX_NUMB2]))=0 then
+		                                                                                [TAX_NUMB] else
+		                                                                                "Ext-"&[TAX_NUMB2]),
+		    ProveedorTMP= Table.AddColumn(DocIdProveedor,"CodTercero", each "P"&[YC_VENDOR]),                                                                            
+		    #"Renamed Columns" = Table.RenameColumns(ProveedorTMP,{{"NAME", "NomTercero"}}),
+		    #"Removed Columns1" = Table.RemoveColumns(#"Renamed Columns",{"YC_VENDOR", "TAX_NUMB", "TAX_NUMB2"})
+		in
+		    #"Removed Columns1"
+		```
+	lineageTag: 172f8aef-01c0-40aa-93bd-a311be74cf80
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression ComElimination =
+		let
+		    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WsjC2NFDSUXJKzUnPLM1V8E3MK03MUXBMySotLslNzStRio0FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [COMP_CODE = _t, TXTMD = _t]),
+		    #"Changed Type" = Table.TransformColumnTypes(Source,{{"COMP_CODE", type text}, {"TXTMD", type text}}),
+		    #"Renamed Columns" = Table.RenameColumns(#"Changed Type",{{"TXTMD", "Company Name"}})
+		in
+		    #"Renamed Columns"
+	lineageTag: 9ed2c7ef-b458-4d55-915a-f5002d409f2e
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression Currency =
+		let
+		    Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/endpoints/56331f81eb9c80ef", [Catalog=null, Database=null, EnableExperimentalFlagsV1_1_0=null]),
+		    hive_metastore_Database = Source{[Name="hive_metastore",Kind="Database"]}[Data],
+		    global_financial_temp_Schema = hive_metastore_Database{[Name=DataSource,Kind="Schema"]}[Data],
+		    shrpt_global_flatfile_currency_conversion_Table = global_financial_temp_Schema{[Name="shrpt_global_flatfile_currency_conversion",Kind="Table"]}[Data],
+		    #"Changed Type" = Table.TransformColumnTypes(shrpt_global_flatfile_currency_conversion_Table,{{"Year", type text}}),
+		    #"Country filter" = Table.SelectRows(#"Changed Type", each ([Country] = "Belgium")),
+		    #"Removed Columns" = Table.RemoveColumns(#"Country filter",{"Country"}),
+		    #"Removed Duplicates" = Table.Distinct(#"Removed Columns")
+		in
+		    #"Removed Duplicates"
+	lineageTag: e57c1e3a-b299-4fa0-a096-5f2779a28056
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression Periodos =
+		let
+		    Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/endpoints/56331f81eb9c80ef", [Catalog=null, Database=null, EnableExperimentalFlagsV1_1_0=null]),
+		    hive_metastore_Database = Source{[Name="hive_metastore",Kind="Database"]}[Data],
+		    global_financial_temp_Schema = hive_metastore_Database{[Name="global_financial_temp",Kind="Schema"]}[Data],
+		    periodos_Table = global_financial_temp_Schema{[Name="global_period_md",Kind="Table"]}[Data],
+		    #"Removed Columns" = Table.RemoveColumns(periodos_Table,{"Mes"})
+		in
+		    #"Removed Columns"
+	lineageTag: 7d8ea8cc-7557-42c2-b810-caa7bb3eea7e
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression RangeStart = #datetime(2023, 1, 1, 0, 0, 0) meta [IsParameterQuery=true, Type="DateTime", IsParameterQueryRequired=true]
+	lineageTag: 948b3589-b6c7-413f-af04-95e461c778cd
+
+	annotation PBI_ResultType = DateTime
+
+expression RangeEnd = #datetime(2023, 1, 15, 0, 0, 0) meta [IsParameterQuery=true, Type="DateTime", IsParameterQueryRequired=true]
+	lineageTag: ce46b943-e2b7-4381-a275-d9113e6cd721
+
+	annotation PBI_ResultType = DateTime
+
+expression DateKey =
+		let
+		    Source = (x as datetime) => Date.Year(x)*10000 + Date.Month(x)*100 + Date.Day(x)
+		in
+		    Source
+	lineageTag: 91b937c2-aa9c-4dce-9b6f-bd92f1f25951
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Function
+
+expression DataSource = "global_financial" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 94ea6846-b78d-46e6-86be-2b559868b41c
+
+	annotation PBI_ResultType = Text
+
+	annotation PBI_NavigationStepName = Navigation
+
