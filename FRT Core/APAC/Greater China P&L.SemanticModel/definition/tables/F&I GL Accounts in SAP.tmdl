@@ -1,0 +1,39 @@
+table 'F&I GL Accounts in SAP'
+	lineageTag: edafc1a1-9259-4252-b11e-fb33e7aadc5c
+
+	column 'F&I GL Accounts in SAP'
+		dataType: string
+		lineageTag: 5d34a87b-d6fd-4d11-9ed7-64355ef24d93
+		summarizeBy: none
+		sourceColumn: F&I GL Accounts in SAP
+
+		annotation SummarizationSetBy = Automatic
+
+	column Group
+		dataType: string
+		lineageTag: 4f224e98-d2bd-430c-8133-60ef0aae59d3
+		summarizeBy: none
+		sourceColumn: Group
+
+		annotation SummarizationSetBy = Automatic
+
+	column L1
+		dataType: string
+		lineageTag: 90c6ad7b-0058-45c9-835e-ec5e12508654
+		summarizeBy: none
+		sourceColumn: L1
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'F&I GL Accounts in SAP' = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("ldE9C8IwEAbgvxIyd7iPRM1cRDoJdiwdgsSpJmJb0X9vQAsVHC43HcfD8XLXdRpybdBaAF3pU3iEOIfc7Z9TuEc/qGXUV1/L1mCBZalFS2zEe+V5HRDij21itud0vfn4+ucZXJGnQm8AxdkNkMxulx/Wx0O7hnUaJ5UuqvVDGNf8c24Z3zETOTkHIMNlXBCmfwM=", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [#"F&I GL Accounts in SAP" = _t, Group = _t, L1 = _t])
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

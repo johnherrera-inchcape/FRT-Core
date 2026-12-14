@@ -1,0 +1,29 @@
+table 'Currency Conversion'
+	lineageTag: c6dfd98d-c81a-497d-b2de-863831982d33
+
+	column Currency
+		dataType: string
+		lineageTag: 6644a0b9-845f-4832-8b8d-034501f98ba8
+		summarizeBy: none
+		sourceColumn: Currency
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Currency Conversion-c8a42657-bfdc-4437-b171-a6a270a93282' = m
+		mode: import
+		queryGroup: 'Supplemental Tables'
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45W8nFWitWJVnJ3ClCKjQUA", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Currency = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Currency", type text}})
+				in
+				    #"Changed Type"
+
+	changedProperty = IsHidden
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

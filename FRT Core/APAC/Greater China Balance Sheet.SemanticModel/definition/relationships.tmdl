@@ -1,0 +1,104 @@
+relationship b2711fcb-2942-48c8-81b1-6c3d7445ecb8
+	joinOnDateBehavior: datePartOnly
+	fromColumn: cmp_rates_cube.MODIFIED_TIMESTAMP
+	toColumn: LocalDateTable_3b3f7060-5f18-4ad1-b9c7-4414f46b29c0.Date
+
+relationship 96d7d4c8-4bd2-40df-b4c7-60cc13451771
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Movements.ModifiedTimestamp
+	toColumn: LocalDateTable_3090c5be-5be2-426c-a931-9993cfba25b9.Date
+
+relationship 88b66912-466c-b4ec-df72-a9d93989a872
+	crossFilteringBehavior: bothDirections
+	toCardinality: many
+	fromColumn: cmp_amd_mapping_status_esp.Country
+	toColumn: Movements.Country
+
+relationship 5adf5f0c-a304-4648-9b5b-019d4978fbbf
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_refresh.'Date Of Refresh'
+	toColumn: LocalDateTable_0822afc6-e477-4ba6-9769-6bef2cb38576.Date
+
+relationship f5b0fd15-c086-3cad-fea1-98149f01cb8c
+	fromColumn: 'BS Group'.Group
+	toColumn: GL_Group_Header.'Group Key'
+
+relationship 00c94239-8f9c-4edd-b8e5-be0152270744
+	joinOnDateBehavior: datePartOnly
+	fromColumn: stg_PL_BS_Min_Dates.stg_PL_BS_Min_Dates
+	toColumn: LocalDateTable_0456f619-d2c3-48f0-a052-e6fccd3d3d50.Date
+
+relationship df5cb2ed-f8dc-4713-a47f-df756c18d6ac
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Calendar.Date
+	toColumn: LocalDateTable_7ef97e0b-35dd-48f3-99d5-b5b200353b05.Date
+
+relationship 077c1706-7bde-d7bb-f022-f198de9e4eef
+	fromColumn: Movements.DateMov
+	toColumn: Calendar.Date
+
+relationship 6b7fe13c-0aea-2b0b-d490-392409bd70ba
+	fromColumn: Parameter_Bal_Var.ViewKey
+	toColumn: Selector_Bal_Var.index
+
+relationship e4d96cad-c7b5-bf00-7cc4-3c689c6bb812
+	fromColumn: Movements.ThirdCode
+	toColumn: Combined.CombinedCode
+
+relationship f652b320-0d49-d96f-8765-0dfd8bcb7787
+	fromColumn: Movements.CountryCodetoGLAccount
+	toColumn: 'BS WC Group'.C_GLAccount
+
+relationship 12f3e9cf-b255-a0bb-230c-36d667488751
+	fromColumn: Movements.SourceTag
+	toColumn: Source.Source
+
+relationship 340df5e6-03a9-b1a5-a923-aeb93b2d9556
+	fromColumn: Movements.GLAccount
+	toColumn: 'Account Plan'.YC_GLACCT
+
+relationship 22d04bca-eb83-b82f-be56-9f42eb05b641
+	toCardinality: many
+	fromColumn: Movements.CompCode_GLAccount
+	toColumn: 'BS Group'.CC_GLAccount
+
+relationship bc6a8e3c-5c4f-067a-9d54-dc091ba8cd21
+	fromColumn: Movements.CompanyCode
+	toColumn: Country_Curr_Ref.CompanyCode
+
+relationship 451182ec-b2e0-0931-ec00-ac102ca4343b
+	fromColumn: 'Business Unit Code Description'.CompanyCode
+	toColumn: Company.COMP_CODE
+
+relationship ce6c3fb6-d015-d715-869f-142739e7292c
+	fromColumn: Movements.Currency_YM
+	toColumn: cmp_rates_cube.Currency_Y
+
+relationship e5add2f0-ad12-7361-28aa-d6dcdeab99f8
+	toCardinality: many
+	fromColumn: Movements.CountrytoBusinessUnittoProfitCenter
+	toColumn: 'Business Unit Code Description'.CC_BU
+
+relationship 8573ec6f-3ddc-fe2f-d75b-296de6bfacd7
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: Parameter_Period.'Parameter_Period Order'
+	toColumn: 'Period Selector'.Index
+
+relationship 02e3c1aa-d004-4ddb-4f5f-c571ca3d78d4
+	fromColumn: Movements.ActualForecast2
+	toColumn: Target.ActualForecast2
+
+relationship 0af3bd6e-e620-21d8-0dda-00a52627382f
+	fromColumn: Movements.SourceTag
+	toColumn: 'Source 2'.SourceTag
+
+relationship 51f6cf71-a5b8-428e-bbfa-05cc3721046d
+	joinOnDateBehavior: datePartOnly
+	fromColumn: UnmappedGLs.'Earliest Created Date'
+	toColumn: LocalDateTable_32da8377-9f73-40f6-919f-0cd012127432.Date
+
+relationship a9068d8e-05e5-26e2-7a23-aa4ff369e8f4
+	fromColumn: UnmappedGLs.CompanyCode
+	toColumn: Company.COMP_CODE
+

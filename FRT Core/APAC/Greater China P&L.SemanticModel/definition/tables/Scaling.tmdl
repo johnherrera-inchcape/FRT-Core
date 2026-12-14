@@ -1,0 +1,48 @@
+table Scaling
+	lineageTag: 3d970839-6d3a-4dde-b0e2-fe469af28956
+
+	column Scale
+		dataType: string
+		lineageTag: fb2f1bcf-9ae8-47f5-a6fc-b341ae1e2a90
+		summarizeBy: none
+		sourceColumn: Scale
+		sortByColumn: Value
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column Value
+		dataType: int64
+		formatString: 0
+		lineageTag: 1a842d4a-b079-43d1-be10-9fee7f222b70
+		summarizeBy: sum
+		sourceColumn: Value
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Scale Format'
+		dataType: string
+		lineageTag: 5afa0852-a2b2-4a39-8047-91bd57376bf2
+		summarizeBy: none
+		sourceColumn: Scale Format
+		sortByColumn: Value
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Scaling = m
+		mode: import
+		queryGroup: 'Supplemental Tables'
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45W8svPS1XSUTIE41idaKWQjPzS4sS8lGKgiDdI1MDAACzhm5mTk5mfBxL3hYrDpJwQUk4IKbBsLAA=", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Scale = _t, #"Scale Format" = _t, Value = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Value", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

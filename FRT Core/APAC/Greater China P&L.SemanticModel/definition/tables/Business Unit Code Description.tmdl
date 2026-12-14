@@ -1,0 +1,139 @@
+table 'Business Unit Code Description'
+	lineageTag: b60d0f5f-15bf-4fc5-8b96-1a6a6830f387
+
+	column CompanyCode
+		dataType: string
+		lineageTag: 18851aca-62f6-487d-80a3-b61aaf90fff8
+		summarizeBy: none
+		sourceColumn: CompanyCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column BusinessUnitCode
+		dataType: string
+		lineageTag: 5d1a9e29-ebeb-466a-b807-0e7c2d57a7f5
+		summarizeBy: none
+		sourceColumn: BusinessUnitCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column BranchOffice
+		dataType: string
+		lineageTag: f0290717-166b-4d34-be6f-a060c865d058
+		summarizeBy: none
+		sourceColumn: BranchOffice
+
+		annotation SummarizationSetBy = Automatic
+
+	column ValueDriver
+		dataType: string
+		lineageTag: 6308cfac-0e07-4600-8b64-3be26a457b84
+		summarizeBy: none
+		sourceColumn: ValueDriver
+
+		annotation SummarizationSetBy = Automatic
+
+	column Brand
+		dataType: string
+		lineageTag: b933e829-125f-4c95-a4e6-98f05463ef14
+		summarizeBy: none
+		sourceColumn: Brand
+
+		annotation SummarizationSetBy = Automatic
+
+	column BusinessArea
+		dataType: string
+		lineageTag: 0fe5f134-8e74-4321-99c2-b79e51df21ec
+		summarizeBy: none
+		sourceColumn: BusinessArea
+
+		annotation SummarizationSetBy = Automatic
+
+	column BusinessLine
+		dataType: string
+		lineageTag: 87f1a289-965e-4427-9222-380cf9ca7447
+		summarizeBy: none
+		sourceColumn: BusinessLine
+
+		annotation SummarizationSetBy = Automatic
+
+	column market_tag
+		dataType: string
+		lineageTag: d3235f09-688c-40ef-9364-a6a413276f14
+		summarizeBy: none
+		sourceColumn: market_tag
+
+		annotation SummarizationSetBy = Automatic
+
+	column LEN = LEN('Business Unit Code Description'[BusinessUnitCode])
+		formatString: 0
+		lineageTag: 92ca2796-a5bc-46b3-91b1-e68b3e5f2d6e
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column SubGroup =
+			
+			VAR  _BUSINESSAREA = {"New Vehicles", "Used Vehicles", "F & I"}
+			RETURN
+			IF('Business Unit Code Description'[BusinessArea] IN _BUSINESSAREA, "F&I", 'Business Unit Code Description'[BusinessArea])
+		lineageTag: a28a0d56-1f18-4512-aac4-c764cde55de8
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column BusinessUnitDescription
+		dataType: string
+		lineageTag: fb317637-d2ba-4269-84a5-cd3329654816
+		summarizeBy: none
+		sourceColumn: BusinessUnitDescription
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country_BU = 'Business Unit Code Description'[CompanyCode] & 'Business Unit Code Description'[BusinessUnitCode]
+		lineageTag: 2caa726d-140a-4993-8d14-2f06dbb3c73e
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column BusinessArea2
+		dataType: string
+		lineageTag: 501d1ac9-321e-4712-be74-9951749f15d0
+		summarizeBy: none
+		sourceColumn: BusinessArea2
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Business Unit Code Description' = m
+		mode: import
+		queryGroup: Dataflows
+		source =
+				// let
+				//     Source = PowerPlatform.Dataflows(null),
+				//     Workspaces = Source{[Id="Workspaces"]}[Data],
+				//     #"d1162523-3306-4a17-9150-d37c3d3da67f" = Workspaces{[workspaceId="d1162523-3306-4a17-9150-d37c3d3da67f"]}[Data],
+				//     #"2c13d987-b834-4ff7-b2b1-b9362e86f01b" = #"d1162523-3306-4a17-9150-d37c3d3da67f"{[dataflowId="2c13d987-b834-4ff7-b2b1-b9362e86f01b"]}[Data],
+				//     cmp_APAC_business_unit_code_description_ = #"2c13d987-b834-4ff7-b2b1-b9362e86f01b"{[entity="cmp_APAC_business_unit_code_description",version=""]}[Data],
+				//     #"Filtered Rows" = Table.SelectRows(cmp_APAC_business_unit_code_description_, each (List.Contains(Company_Code_List, [CompanyCode]))),
+				//     #"Filtered Rows1" = Table.SelectRows(#"Filtered Rows", each ([Length] = 10)),
+				//     #"Removed Columns" = Table.RemoveColumns(#"Filtered Rows1",{"Length", "BusinessUnitDescription"}),
+				//     #"Removed Duplicates" = Table.Distinct(#"Removed Columns"),
+				//     #"Inserted Merged Column" = Table.AddColumn(#"Removed Duplicates", "Country_BusinessUnitCode", each Text.Combine({[CompanyCode], [BusinessUnitCode]}, "_"), type text),
+				//     #"Renamed Columns" = Table.RenameColumns(#"Inserted Merged Column",{{"BU CODE", "Profit Center"}})
+				// in
+				//     #"Renamed Columns"
+				
+				let
+				    Source = PowerPlatform.Dataflows(null),
+				    Workspaces = Source{[Id="Workspaces"]}[Data],
+				    #"15620b26-8f27-4f67-a7a7-022c78561548" = Workspaces{[workspaceId="15620b26-8f27-4f67-a7a7-022c78561548"]}[Data],
+				    #"b7dde1b8-2648-4355-9fad-695bea380fd7" = #"15620b26-8f27-4f67-a7a7-022c78561548"{[dataflowId="b7dde1b8-2648-4355-9fad-695bea380fd7"]}[Data],
+				    business_unit_code_description2_ = #"b7dde1b8-2648-4355-9fad-695bea380fd7"{[entity="business_unit_code_description2",version=""]}[Data],
+				    #"Filtered Rows" = Table.SelectRows(business_unit_code_description2_, each (List.Contains(Company_Code_List, [CompanyCode])))
+				in
+				    #"Filtered Rows"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

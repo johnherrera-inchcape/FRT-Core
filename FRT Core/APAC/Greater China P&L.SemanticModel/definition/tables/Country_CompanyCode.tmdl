@@ -1,0 +1,33 @@
+table Country_CompanyCode
+	lineageTag: ca3165e7-bc52-49d7-a713-63b06f7defdd
+
+	column Country
+		dataType: string
+		lineageTag: 3a962c05-41b1-4156-9f38-68faa650c0c5
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column CompanyCode
+		dataType: string
+		lineageTag: 3533c9e4-179a-4f0c-add8-6640640f7d22
+		summarizeBy: none
+		sourceColumn: CompanyCode
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Country_CompanyCode = m
+		mode: import
+		queryGroup: 'Need to Filter\Parameters'
+		source =
+				let
+				    Source = Country_Curr_Ref,
+				    #"Removed Other Columns" = Table.SelectColumns(Source,{"Country", "CompanyCode"})
+				in
+				    #"Removed Other Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,40 @@
+table Selector_Bal_Var
+	lineageTag: 4c552270-652d-4827-8d29-66d26d9886af
+
+	column Selection
+		dataType: string
+		lineageTag: 6c764ca3-01e4-406c-8590-cdeffee1c72d
+		summarizeBy: none
+		sourceColumn: Selection
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column index
+		dataType: int64
+		formatString: 0
+		lineageTag: 77c331dc-31a0-4704-a493-aeca8b356b9d
+		summarizeBy: none
+		sourceColumn: index
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Selector_Bal_Var = m
+		mode: import
+		queryGroup: 'Supplemental Tables'
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WckrMScxLTlXSUTJUitWB8xW0FcISizKhUkZKsbEA", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Selection = _t, index = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Selection", type text}, {"index", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

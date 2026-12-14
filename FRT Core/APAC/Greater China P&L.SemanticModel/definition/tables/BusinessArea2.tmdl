@@ -1,0 +1,17 @@
+table BusinessArea2
+	lineageTag: 16511e3c-29c7-4121-a268-a1b118c2b249
+
+	column BusinessArea2
+		lineageTag: 6763e0a9-a93d-4ff6-9429-2aea138195e2
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: Business Unit Code Description[BusinessArea2]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition BusinessArea2 = calculated
+		mode: import
+		source = SUMMARIZE('Business Unit Code Description', 'Business Unit Code Description'[BusinessArea2])
+
+	annotation PBI_Id = bf726e6cd38341cb92d666d0adf1cb64
+

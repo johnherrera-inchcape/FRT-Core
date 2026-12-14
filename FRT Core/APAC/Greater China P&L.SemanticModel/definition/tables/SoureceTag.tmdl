@@ -1,0 +1,17 @@
+table SoureceTag
+	lineageTag: 598eb165-404f-4eab-8860-e40773039f43
+
+	column SourceTag
+		lineageTag: 45493052-d66a-406a-99a1-6358c4e9ad4f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: Movements[SourceTag]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition SoureceTag = calculated
+		mode: import
+		source = SUMMARIZE(Movements, Movements[SourceTag])
+
+	annotation PBI_Id = 56e8bb6f24fe4854880fce6050233ce2
+

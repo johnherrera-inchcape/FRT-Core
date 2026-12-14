@@ -1,0 +1,165 @@
+table cmp_amd_mapping_status_esp
+	lineageTag: 72e8f854-1524-442f-9832-6356f55f98c1
+
+	column Country
+		dataType: string
+		lineageTag: 48b06b9c-3f38-421a-93d8-22661e958ae0
+		summarizeBy: none
+		sourceColumn: Country
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column CompanyCode
+		dataType: string
+		lineageTag: 72b8e2b7-1caf-4ee6-ae56-bf134fc6edcb
+		summarizeBy: none
+		sourceColumn: CompanyCode
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column GL_Account
+		dataType: string
+		lineageTag: 1562e10b-09ac-4f93-b764-1f3170fb3380
+		summarizeBy: none
+		sourceColumn: GL_Account
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column C_GL_Account
+		dataType: string
+		lineageTag: 1bf0d7f5-9d35-4c67-9b52-8a0575341ef8
+		summarizeBy: none
+		sourceColumn: C_GL_Account
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Txn_Count
+		dataType: int64
+		formatString: 0
+		lineageTag: 48dd3be2-fbae-4c35-ba57-2004867a9b99
+		summarizeBy: sum
+		sourceColumn: Txn_Count
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column SAP_GL_Account_Desc
+		dataType: string
+		lineageTag: 105aa09c-6788-4e08-a46b-48e9e4d2244d
+		summarizeBy: none
+		sourceColumn: SAP_GL_Account_Desc
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column SAP_GL_Account_Type
+		dataType: string
+		lineageTag: 534cc1ae-995a-4408-a38b-5609c5cd0b0a
+		summarizeBy: none
+		sourceColumn: SAP_GL_Account_Type
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column SAP_GL_Account_Creation
+		dataType: string
+		lineageTag: 96d734cb-3520-4fe1-b9b6-46bcb0989868
+		summarizeBy: none
+		sourceColumn: SAP_GL_Account_Creation
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column MappedFlag
+		dataType: string
+		lineageTag: c23565f9-cf18-4705-b7f7-6a35309e2f9e
+		summarizeBy: none
+		sourceColumn: MappedFlag
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ledger
+		dataType: string
+		lineageTag: fd11c8a1-90fa-42b7-8777-f02825473908
+		summarizeBy: none
+		sourceColumn: Ledger
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Main_GL_Account_Group
+		dataType: string
+		lineageTag: 9cdc3487-4847-4725-a3cb-552af62095ba
+		summarizeBy: none
+		sourceColumn: Main_GL_Account_Group
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column GL_Account_Group
+		dataType: string
+		lineageTag: ff459ef7-d1cd-4490-997f-a1fbbc4026fa
+		summarizeBy: none
+		sourceColumn: GL_Account_Group
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column GL_Account_Group1
+		dataType: string
+		lineageTag: 9c80463a-2ff9-4f2a-994d-b2d3d51bec54
+		summarizeBy: none
+		sourceColumn: GL_Account_Group1
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column GL_Account_Group2
+		dataType: string
+		lineageTag: 234f3791-5688-4b70-9083-ecd446de8a08
+		summarizeBy: none
+		sourceColumn: GL_Account_Group2
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition cmp_amd_mapping_status_esp = m
+		mode: import
+		queryGroup: Dataflows
+		source =
+				let
+				    Source = PowerPlatform.Dataflows(null),
+				    Workspaces = Source{[Id="Workspaces"]}[Data],
+				    #"d1162523-3306-4a17-9150-d37c3d3da67f" = Workspaces{[workspaceId="d1162523-3306-4a17-9150-d37c3d3da67f"]}[Data],
+				    #"fd2e04f6-fa34-471d-86e5-c857b40056db" = #"d1162523-3306-4a17-9150-d37c3d3da67f"{[dataflowId="fd2e04f6-fa34-471d-86e5-c857b40056db"]}[Data],
+				    cmp_amd_mapping_status_esp_ = #"fd2e04f6-fa34-471d-86e5-c857b40056db"{[entity="cmp_amd_mapping_status_esp",version=""]}[Data],
+				    #"Filtered Rows1" = Table.SelectRows(cmp_amd_mapping_status_esp_, each (List.Contains(Company_Code_List, [CompanyCode]))),
+				    #"Filtered Rows" = Table.SelectRows(#"Filtered Rows1", each ([MappedFlag] = "No") and ([SAP_GL_Account_Type] = "BS"))
+				in
+				    #"Filtered Rows"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,152 @@
+table cmp_rates_cube
+	lineageTag: 09506fd0-22c2-42b9-a922-a224ec8a61d3
+
+	column S_XCDYOSC
+		dataType: string
+		lineageTag: 6113bfa4-e765-4a50-8eb0-7c5e75ad6235
+		summarizeBy: none
+		sourceColumn: S_XCDYOSC
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column CurrencyKey
+		dataType: string
+		lineageTag: f566dc21-d447-4efa-a063-5d0a09cecdec
+		summarizeBy: none
+		sourceColumn: CurrencyKey
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Currency Key'
+		dataType: string
+		lineageTag: 242696f0-5564-47cb-9e9c-46bd26b30726
+		summarizeBy: none
+		sourceColumn: Currency Key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column S_XCDXMYR
+		dataType: string
+		lineageTag: a95f3029-124d-4f77-85a7-5535ff6e8d11
+		summarizeBy: none
+		sourceColumn: S_XCDXMYR
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column S_XCDF3JE
+		dataType: string
+		lineageTag: 69f13a30-16df-43f9-a2e9-a52a05f6726e
+		summarizeBy: none
+		sourceColumn: S_XCDF3JE
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Year.Month'
+		dataType: string
+		lineageTag: 01611fb0-9d4f-4a80-b491-693b7e45b07f
+		summarizeBy: none
+		sourceColumn: Year.Month
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column S_SDATA
+		dataType: double
+		lineageTag: d8792414-d365-4e2b-a056-1b3e1a8ad888
+		summarizeBy: sum
+		sourceColumn: S_SDATA
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column MODIFIED_TIMESTAMP
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 7840eea4-a3ff-438e-949e-b1d24d5832d6
+		summarizeBy: none
+		sourceColumn: MODIFIED_TIMESTAMP
+
+		variation Variation
+			isDefault
+			relationship: b2711fcb-2942-48c8-81b1-6c3d7445ecb8
+			defaultHierarchy: LocalDateTable_3b3f7060-5f18-4ad1-b9c7-4414f46b29c0.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Currency_YM
+		dataType: string
+		lineageTag: 23e99643-8791-4b71-9e88-b88d57d2eb51
+		summarizeBy: none
+		sourceColumn: Currency_YM
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: a789494c-e034-48d4-aea7-ce3e386bb0c4
+		summarizeBy: sum
+		sourceColumn: Year
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		dataType: int64
+		formatString: 0
+		lineageTag: f76d7650-6494-4eb9-98f7-de3bdebe5eea
+		summarizeBy: sum
+		sourceColumn: Month
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Currency_Y
+		dataType: string
+		lineageTag: f9d2e344-abdc-4276-9326-fcce0214b0c7
+		summarizeBy: none
+		sourceColumn: Currency_Y
+
+		annotation SummarizationSetBy = Automatic
+
+	partition cmp_rates_cube = m
+		mode: import
+		queryGroup: Dataflows
+		source =
+				let
+				    Source = PowerPlatform.Dataflows(null),
+				    Workspaces = Source{[Id="Workspaces"]}[Data],
+				    #"15620b26-8f27-4f67-a7a7-022c78561548" = Workspaces{[workspaceId="15620b26-8f27-4f67-a7a7-022c78561548"]}[Data],
+				    #"7992174e-a6f9-495a-b557-1174f1051e68" = #"15620b26-8f27-4f67-a7a7-022c78561548"{[dataflowId="7992174e-a6f9-495a-b557-1174f1051e68"]}[Data],
+				    cmp_rates_cube_annuals_ = #"7992174e-a6f9-495a-b557-1174f1051e68"{[entity="cmp_rates_cube_annuals",version=""]}[Data],
+				    #"Filtered Rows" = Table.SelectRows(cmp_rates_cube_annuals_, each ([S_XCDXMYR] = "END") and ([CurrencyKey] = "GBP" or List.Contains(LC_List, [CurrencyKey]))),
+				    #"Inserted Merged Column" = Table.AddColumn(#"Filtered Rows", "Currency_Y", each Text.Combine({[CurrencyKey], Text.From([Year], "en-PH")}, ""), type text)
+				in
+				    #"Inserted Merged Column"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
