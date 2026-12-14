@@ -1,0 +1,40 @@
+table Combined
+	lineageTag: 8b74aea7-695d-49b9-9061-16c05d61647a
+
+	column DocIdentification
+		dataType: string
+		lineageTag: 4112baf6-b6c7-47fb-b219-68a34f9ccd0a
+		summarizeBy: none
+		sourceColumn: DocIdentification
+
+		annotation SummarizationSetBy = Automatic
+
+	column CombinedCode
+		dataType: string
+		lineageTag: 7fd1161d-51a1-41fe-b97a-eb0f0f1baec8
+		summarizeBy: none
+		sourceColumn: CombinedCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column NameCombined
+		dataType: string
+		lineageTag: 4b62b659-0a33-48ef-bfb1-1a3700b0c704
+		summarizeBy: none
+		sourceColumn: NameCombined
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Combined-5ecf73b6-5eaf-42f1-9031-e55d9b1ce1df = m
+		mode: import
+		source =
+				let
+				    Cliente = Client,
+				    Proveedor = Supplier,
+				    Tercero = Table.Combine({Cliente,Proveedor}),
+				    #"Renamed Columns" = Table.RenameColumns(Tercero,{{"DocIdentificacion", "DocIdentification"}, {"CodTercero", "CombinedCode"}, {"NomTercero", "NameCombined"}})
+				in
+				    #"Renamed Columns"
+
+	annotation PBI_ResultType = Table
+

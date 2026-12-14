@@ -1,0 +1,84 @@
+table UnidadNegocio
+	lineageTag: 3280c790-a39b-4011-bf0f-99a2fbc91b13
+
+	column Country_BusinessUnitCode
+		dataType: string
+		lineageTag: f9df5371-9a9a-4885-af7f-ea3841bbe5ca
+		summarizeBy: none
+		sourceColumn: Country_BusinessUnitCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country_CompanyCode
+		dataType: string
+		lineageTag: 9726d906-fd44-42a8-8f13-b22bf42544e6
+		summarizeBy: none
+		sourceColumn: Country_CompanyCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country_BranchCode
+		dataType: string
+		lineageTag: ccba38ba-58ab-4e21-8a46-d0a43c392a45
+		summarizeBy: none
+		sourceColumn: Country_BranchCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country_BrandCode
+		dataType: string
+		lineageTag: 9456bc1c-22a5-46e6-813e-ebdae2785d41
+		summarizeBy: none
+		sourceColumn: Country_BrandCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country_BusinessAreaCode
+		dataType: string
+		lineageTag: e749c34d-15af-4ccb-ac62-122115216a18
+		summarizeBy: none
+		sourceColumn: Country_BusinessAreaCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country_BusinessLineCode
+		dataType: string
+		lineageTag: a4a7427e-2cda-42f8-aa0e-7d7c46b162bb
+		summarizeBy: none
+		sourceColumn: Country_BusinessLineCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country
+		dataType: string
+		lineageTag: e5ae66ff-56c9-40c7-891a-dd6e06dc0bb2
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	partition UnidadNegocio-96cffc9f-d468-452e-884c-fc8ace6b0823 = m
+		mode: import
+		source =
+				let
+				    Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/endpoints/56331f81eb9c80ef", [Catalog=null, Database=null, EnableExperimentalFlagsV1_1_0=null]),
+				    hive_metastore_Database = Source{[Name="hive_metastore",Kind="Database"]}[Data],
+				    global_financial_qa_Schema = hive_metastore_Database{[Name=DataSource,Kind="Schema"]}[Data],
+				    global_businessunit_pl_vw_Table = global_financial_qa_Schema{[Name="global_businessunit_pl_vw",Kind="Table"]}[Data],
+				    #"Country Filter" = Table.SelectRows(global_businessunit_pl_vw_Table, each ([Country] = "Indonesia Distribution" or [Country] = "Indonesia MB" or [Country] = "Indonesia Retail")),
+				    #"Removed Duplicates" = Table.Distinct(#"Country Filter"),
+				    BusinessUnitCode = Table.AddColumn(#"Removed Duplicates", "Country_BusinessUnitCode", each [Country]&"_"&[BusinessUnitCode]),
+				    CompanyCode = Table.AddColumn(BusinessUnitCode, "Country_CompanyCode", each [Country]&"_"&[CompanyCode]),
+				    BranchCode = Table.AddColumn(CompanyCode, "Country_BranchCode", each [Country]&"_"&[BranchCode]),
+				    BrandCode = Table.AddColumn(BranchCode, "Country_BrandCode", each [Country]&"_"&[BrandCode]),
+				    BusinessAreaCode = Table.AddColumn(BrandCode, "Country_BusinessAreaCode", each [Country]&"_"&[BusinessAreaCode]),
+				    BusinessLineCode = Table.AddColumn(BusinessAreaCode, "Country_BusinessLineCode", each [Country]&"_"&[BusinessLineCode]),
+				    #"Removed Columns" = Table.RemoveColumns(BusinessLineCode,{"BusinessUnitCode", "CompanyCode", "BranchCode", "BrandCode", "BusinessAreaCode", "BusinessLineCode"}),
+				    #"Removed Duplicates1" = Table.Distinct(#"Removed Columns")
+				in
+				    #"Removed Duplicates1"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

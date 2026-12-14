@@ -1,0 +1,66 @@
+table BusinessArea
+	lineageTag: 2b011459-b328-41cc-95e3-fd78d9e2a36f
+
+	column Category
+		dataType: string
+		lineageTag: 525390d2-5f55-4f67-a943-bdcc34b2f87c
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column BusinessArea
+		dataType: string
+		lineageTag: f9041382-bbd8-4d06-a42b-09c04d5cb862
+		summarizeBy: none
+		sourceColumn: BusinessArea
+
+		annotation SummarizationSetBy = Automatic
+
+	column Code
+		dataType: string
+		lineageTag: d29a37a0-a731-43b3-9b26-4bce8e217bdf
+		summarizeBy: none
+		sourceColumn: Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country
+		dataType: string
+		lineageTag: 74d53301-3d9f-45d8-acb9-d3f88f50fa1c
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country_Code
+		dataType: string
+		lineageTag: 45aa6fdc-d9e7-41b4-9629-3567f88a31c1
+		summarizeBy: none
+		sourceColumn: Country_Code
+
+		annotation SummarizationSetBy = Automatic
+
+	partition BusinessArea-93d84ac7-1195-4ac8-88b6-85da11816b2c = m
+		mode: import
+		source =
+				let
+				    Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/endpoints/56331f81eb9c80ef", [Catalog=null, Database=null, EnableExperimentalFlagsV1_1_0=null]),
+				    hive_metastore_Database = Source{[Name="hive_metastore",Kind="Database"]}[Data],
+				    global_financial_Schema = hive_metastore_Database{[Name=DataSource,Kind="Schema"]}[Data],
+				    shrpt_global_flatfile_business_unit_code_description_Table = global_financial_Schema{[Name="shrpt_global_flatfile_business_unit_code_description",Kind="Table"]}[Data],
+				    #"Country filter" = Table.SelectRows(shrpt_global_flatfile_business_unit_code_description_Table, each ([Country] = "Indonesia Distribution" or [Country] = "Indonesia MB" or [Country] = "Indonesia Retail")),
+				    #"Filtered Rows" = Table.SelectRows(#"Country filter", each ([Category] = "Value driver")),
+				    #"Added Custom" = Table.AddColumn(#"Filtered Rows", "Code_length", each Text.Length([Code])),
+				    #"Filtered Rows1" = Table.SelectRows(#"Added Custom", each ([Code_length] = 2)),
+				    #"Renamed Columns" = Table.RenameColumns(#"Filtered Rows1",{{"Description", "BusinessArea"}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Renamed Columns",{ "Regional", "ingested_year", "ingested_month", "ingested_date", "ingested_timestamp", "Code_length"}),
+				    #"Added Custom1" = Table.AddColumn(#"Removed Columns", "Country_Code", each [Country]&"_"&[Code]),
+				    #"Removed Duplicates" = Table.Distinct(#"Added Custom1")
+				in
+				    #"Removed Duplicates"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+
