@@ -1,0 +1,52 @@
+table Period
+	lineageTag: 36e85d78-01e3-4d14-8bc0-27f3684b9725
+
+	column Period
+		dataType: int64
+		formatString: 0
+		lineageTag: 706c9000-e621-468e-9066-545f8cf18022
+		summarizeBy: none
+		sourceColumn: Period
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quarter
+		dataType: string
+		lineageTag: 67730d0f-a406-4b0e-a1ab-10c34e6cd2fc
+		summarizeBy: none
+		sourceColumn: Quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column Semester
+		dataType: string
+		lineageTag: 958dd644-de2e-4162-9d3e-cbb16dd13673
+		summarizeBy: none
+		sourceColumn: Semester
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		dataType: string
+		lineageTag: e5f1abcf-5278-4bd2-9e04-53f54f0a1956
+		summarizeBy: none
+		sourceColumn: Month
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Period-11a33e40-1241-45ed-8701-aa28c3ff3187 = m
+		mode: import
+		source =
+				let
+				    Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog=null, Database=null, EnableAutomaticProxyDiscovery=null]),
+				    production_Database = Source{[Name="production",Kind="Database"]}[Data],
+				    global_financial_Schema = production_Database{[Name="global_financial",Kind="Schema"]}[Data],
+				    global_period_md_Table = global_financial_Schema{[Name="global_period_md",Kind="Table"]}[Data],
+				    #"Removed Columns" = Table.RemoveColumns(global_period_md_Table,{"Mes"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

@@ -1,0 +1,24 @@
+table dim_Currency
+	lineageTag: c6dfd98d-c81a-497d-b2de-863831982d33
+
+	column Currency
+		dataType: string
+		lineageTag: 56dee303-a3bc-4615-a81e-1d1902d225af
+		summarizeBy: none
+		sourceColumn: Currency
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_Currency-c8a42657-bfdc-4437-b171-a6a270a93282 = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45W8nYNVorViVZydwoA06HBLkqxsQA=", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Currency = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Currency", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

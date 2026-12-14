@@ -1,0 +1,118 @@
+table cmp_rates_cube
+	lineageTag: 97c994c7-58c3-43ad-866b-ee6261ff2e2b
+
+	column S_XCDYOSC
+		dataType: string
+		lineageTag: 9866ee6e-4aeb-44b0-8bce-d6cd55dcd99a
+		summarizeBy: none
+		sourceColumn: S_XCDYOSC
+
+		annotation SummarizationSetBy = Automatic
+
+	column CurrencyKey
+		dataType: string
+		lineageTag: 73c2e544-26a2-47ac-aa29-104d9c038c43
+		summarizeBy: none
+		sourceColumn: CurrencyKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Currency Key'
+		dataType: string
+		lineageTag: 3b47d187-0171-47ac-8a0b-e419265cf00d
+		summarizeBy: none
+		sourceColumn: Currency Key
+
+		annotation SummarizationSetBy = Automatic
+
+	column S_XCDXMYR
+		dataType: string
+		lineageTag: f446482f-0e67-443d-a9d3-b2801a01c2f9
+		summarizeBy: none
+		sourceColumn: S_XCDXMYR
+
+		annotation SummarizationSetBy = Automatic
+
+	column S_XCDF3JE
+		dataType: string
+		lineageTag: e968c506-bc97-4ee7-8bc1-20ed20e7e508
+		summarizeBy: none
+		sourceColumn: S_XCDF3JE
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Year.Month'
+		dataType: string
+		lineageTag: f4bf5915-cad5-4dd1-81e6-a66646454904
+		summarizeBy: none
+		sourceColumn: Year.Month
+
+		annotation SummarizationSetBy = Automatic
+
+	column S_SDATA
+		dataType: double
+		lineageTag: 3071a7a4-b533-4f41-a7f9-a023024137c2
+		summarizeBy: sum
+		sourceColumn: S_SDATA
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column MODIFIED_TIMESTAMP
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: cdfa997c-7299-4664-a9ca-9194dd76dd3a
+		summarizeBy: none
+		sourceColumn: MODIFIED_TIMESTAMP
+
+		variation Variation
+			isDefault
+			relationship: a38fd595-8ffb-4bdd-bac1-7af7b54081bc
+			defaultHierarchy: LocalDateTable_7d28fcb8-185d-480d-8944-55178474a20e.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column Currency_YM
+		dataType: string
+		lineageTag: 8bc17cce-0b91-4823-86b4-44bb2247f686
+		summarizeBy: none
+		sourceColumn: Currency_YM
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: cf4af3a5-a80c-4237-b861-abbceeaf58d5
+		summarizeBy: sum
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		dataType: int64
+		formatString: 0
+		lineageTag: 801f8682-e612-483f-90aa-93dc9eed2d28
+		summarizeBy: sum
+		sourceColumn: Month
+
+		annotation SummarizationSetBy = Automatic
+
+	partition cmp_rates_cube = m
+		mode: import
+		source =
+				let
+				    Source = PowerPlatform.Dataflows(null),
+				    Workspaces = Source{[Id="Workspaces"]}[Data],
+				    #"15620b26-8f27-4f67-a7a7-022c78561548" = Workspaces{[workspaceId="15620b26-8f27-4f67-a7a7-022c78561548"]}[Data],
+				    #"7992174e-a6f9-495a-b557-1174f1051e68" = #"15620b26-8f27-4f67-a7a7-022c78561548"{[dataflowId="7992174e-a6f9-495a-b557-1174f1051e68"]}[Data],
+				    cmp_rates_cube_ = #"7992174e-a6f9-495a-b557-1174f1051e68"{[entity="cmp_rates_cube",version=""]}[Data],
+				    #"Filtered Rows" = Table.SelectRows(cmp_rates_cube_, each ([S_XCDYOSC] = "ACTUAL") and ([Currency Key] = "GBP" or [Currency Key] = "KES" or [Currency Key] = "USD") and ([S_XCDXMYR] = "END"))
+				in
+				    #"Filtered Rows"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

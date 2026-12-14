@@ -1,0 +1,63 @@
+table BranchOffice
+	lineageTag: 5748133f-60f6-48dd-afa8-5100648351a1
+
+	column Category
+		dataType: string
+		lineageTag: 1087919a-4ad3-44f9-b126-ecfaebf775f5
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column BranchOffice
+		dataType: string
+		lineageTag: f57e3a16-8217-4289-9e08-7f3f5a394602
+		summarizeBy: none
+		sourceColumn: BranchOffice
+
+		annotation SummarizationSetBy = Automatic
+
+	column Code
+		dataType: string
+		lineageTag: 2a00bf6a-777c-4499-b734-ab438cd29b42
+		summarizeBy: none
+		sourceColumn: Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country
+		dataType: string
+		lineageTag: a0d90e14-7d29-4f86-a8ff-4e6a83802358
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country_Code
+		dataType: string
+		lineageTag: 4c9e1ba3-610d-4fd8-b7ae-d5be73b77506
+		summarizeBy: none
+		sourceColumn: Country_Code
+
+		annotation SummarizationSetBy = Automatic
+
+	partition BranchOffice-6a7ba82e-7b4d-4c71-a6fd-7a9ca270dccb = m
+		mode: import
+		source =
+				let
+				    Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog=null, Database=null, EnableAutomaticProxyDiscovery=null]),
+				    production_Database = Source{[Name="production",Kind="Database"]}[Data],
+				    global_financial_Schema = production_Database{[Name="global_financial",Kind="Schema"]}[Data],
+				    shrpt_global_flatfile_business_unit_code_description_Table = global_financial_Schema{[Name="shrpt_global_flatfile_business_unit_code_description",Kind="Table"]}[Data],
+				    #"Country filter" = Table.SelectRows(shrpt_global_flatfile_business_unit_code_description_Table, each ([Country] = "Kenya Retail")),
+				    #"Filtered Rows" = Table.SelectRows(#"Country filter", each ([Category] = "Branch office")),
+				    #"Renamed Columns" = Table.RenameColumns(#"Filtered Rows",{{"Description", "BranchOffice"}}),
+				    #"Added Custom" = Table.AddColumn(#"Renamed Columns", "Country_Code", each [Country]&"_"&[Code]),
+				    #"Removed Columns" = Table.RemoveColumns(#"Added Custom",{ "Regional", "ingested_year", "ingested_month", "ingested_date", "ingested_timestamp"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+
