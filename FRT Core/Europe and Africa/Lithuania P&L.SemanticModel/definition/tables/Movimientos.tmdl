@@ -1,0 +1,547 @@
+table Movimientos
+	lineageTag: 423d5c7b-cf41-48e4-9ca3-c13b60415c0b
+
+	refreshPolicy
+		policyType: basic
+		rollingWindowGranularity: year
+		rollingWindowPeriods: 7
+		incrementalGranularity: month
+		incrementalPeriods: 3
+		pollingExpression = let MaxModifiedTimestamp = List.Max(Movimientos[ModifiedTimestamp]), accountForNull = if MaxModifiedTimestamp = null then #datetime(1901, 01, 01, 00, 00, 00) else MaxModifiedTimestamp in accountForNull
+		sourceExpression =
+			let
+			    Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog=null, Database=null, EnableExperimentalFlagsV1_1_0=null]),
+			    production_Database = Source{[Name="production",Kind="Database"]}[Data],
+			    global_financial_Schema = production_Database{[Name="global_financial",Kind="Schema"]}[Data],
+			    emea_movements_pl_Table = global_financial_Schema{[Name="emea_movements_pl",Kind="Table"]}[Data],
+			    #"Changed Type" = Table.TransformColumnTypes(emea_movements_pl_Table,{{"CREATEDON", Int64.Type}}),
+			    #"Filtered Rows" = Table.SelectRows(#"Changed Type", each ([CREATEDON] >= DateKey(RangeStart) and [CREATEDON] < DateKey(RangeEnd))),
+			    #"Country filter" = Table.SelectRows(#"Filtered Rows", each [Country] = "Lithuania")
+			in
+			    #"Country filter"
+
+	measure 'Last Record Timestamp 1' =
+			
+			MAXX(
+			    FILTER(
+			        Movimientos,
+			        Movimientos[ModifiedTimestamp].[Date] <= TODAY()
+			    ),
+			    Movimientos[ModifiedTimestamp]
+			)
+		formatString: General Date
+		lineageTag: 41b50ed5-cde1-451b-9dbc-4dc4b56c9a75
+
+	column YCSRCCC
+		dataType: string
+		lineageTag: 42c46e89-4513-48a7-a971-72d7e608696b
+		summarizeBy: none
+		sourceColumn: YCSRCCC
+
+		annotation SummarizationSetBy = Automatic
+
+	column FISCYEAR
+		dataType: string
+		lineageTag: 93642043-673b-437a-9891-dda1e00078c4
+		summarizeBy: none
+		sourceColumn: FISCYEAR
+
+		annotation SummarizationSetBy = Automatic
+
+	column AC_DOC_NR
+		dataType: string
+		lineageTag: 90b937f2-476a-49bf-9a13-dc1c65978da3
+		summarizeBy: none
+		sourceColumn: AC_DOC_NR
+
+		annotation SummarizationSetBy = Automatic
+
+	column AC_DOC_LN
+		dataType: string
+		lineageTag: 1ea8aaa7-414f-4318-9dfa-e6e2682e9107
+		summarizeBy: none
+		sourceColumn: AC_DOC_LN
+
+		annotation SummarizationSetBy = Automatic
+
+	column PLANT
+		dataType: string
+		lineageTag: 7a132e85-5a7b-4f7e-bf2e-2ce26459eb52
+		summarizeBy: none
+		sourceColumn: PLANT
+
+		annotation SummarizationSetBy = Automatic
+
+	column AC_DOC_NO
+		dataType: string
+		lineageTag: 3ca216c8-cf96-4265-89d2-e7d3c6b04646
+		summarizeBy: none
+		sourceColumn: AC_DOC_NO
+
+		annotation SummarizationSetBy = Automatic
+
+	column YCACDOCTY
+		dataType: string
+		lineageTag: a73810c2-d875-42da-b317-2b91ea7d0e91
+		summarizeBy: none
+		sourceColumn: YCACDOCTY
+
+		annotation SummarizationSetBy = Automatic
+
+	column PSTNG_DATE
+		dataType: string
+		lineageTag: 0b24f967-707c-412b-823d-a2761fe99bc2
+		summarizeBy: none
+		sourceColumn: PSTNG_DATE
+
+		annotation SummarizationSetBy = Automatic
+
+	column ACCT_TYPE
+		dataType: string
+		lineageTag: 088f606f-8579-4779-93df-e4f05c158699
+		summarizeBy: none
+		sourceColumn: ACCT_TYPE
+
+		annotation SummarizationSetBy = Automatic
+
+	column COSTCENTER
+		dataType: string
+		lineageTag: 0a557d23-5525-4ff9-b481-0319010d626e
+		summarizeBy: none
+		sourceColumn: COSTCENTER
+
+		annotation SummarizationSetBy = Automatic
+
+	column PROFIT_CTR
+		dataType: string
+		lineageTag: a249f761-c207-4d0f-9f9f-15789f604181
+		summarizeBy: none
+		sourceColumn: PROFIT_CTR
+
+		annotation SummarizationSetBy = Automatic
+
+	column POSTXT
+		dataType: string
+		lineageTag: 51328508-a468-4f68-b0ad-b8fdf9eac9c7
+		summarizeBy: none
+		sourceColumn: POSTXT
+
+		annotation SummarizationSetBy = Automatic
+
+	column BILL_NUM
+		dataType: string
+		lineageTag: 88f46901-55c5-4fa1-ae56-c28f460621ed
+		summarizeBy: none
+		sourceColumn: BILL_NUM
+
+		annotation SummarizationSetBy = Automatic
+
+	column DOC_CURRCY
+		dataType: string
+		lineageTag: 7353a059-2785-41e3-808b-c203a39bd8ef
+		summarizeBy: none
+		sourceColumn: DOC_CURRCY
+
+		annotation SummarizationSetBy = Automatic
+
+	column REF_DOC_NO
+		dataType: string
+		lineageTag: 553667e1-4d45-4ca0-b1b9-885f24b77c13
+		summarizeBy: none
+		sourceColumn: REF_DOC_NO
+
+		annotation SummarizationSetBy = Automatic
+
+	column GL_ACCOUNT
+		dataType: string
+		lineageTag: bc096a2f-e572-444f-9857-821a8ce2df28
+		summarizeBy: none
+		sourceColumn: GL_ACCOUNT
+
+		annotation SummarizationSetBy = Automatic
+
+	column YC_CREDIT
+		dataType: string
+		lineageTag: 9e4d2cfc-68c9-4d12-9e03-8caea890f1fd
+		summarizeBy: none
+		sourceColumn: YC_CREDIT
+
+		annotation SummarizationSetBy = Automatic
+
+	column YC_DEBIT
+		dataType: string
+		lineageTag: eb0cbb78-167f-455c-ac8f-c1df7eebcfb7
+		summarizeBy: none
+		sourceColumn: YC_DEBIT
+
+		annotation SummarizationSetBy = Automatic
+
+	column FISCPER3
+		dataType: string
+		lineageTag: 7fad3d3e-bac1-45a1-9332-6118c44b659e
+		summarizeBy: none
+		sourceColumn: FISCPER3
+
+		annotation SummarizationSetBy = Automatic
+
+	column CREATEDON
+		dataType: int64
+		formatString: 0
+		sourceProviderType: bigint
+		lineageTag: 82b71afa-c8ea-4c5f-9832-b00320c899d4
+		summarizeBy: sum
+		sourceColumn: CREATEDON
+
+		annotation SummarizationSetBy = Automatic
+
+	column FISCPER
+		dataType: string
+		lineageTag: bf9c9ebe-614f-4265-a136-27a9b6fe96f1
+		summarizeBy: none
+		sourceColumn: FISCPER
+
+		annotation SummarizationSetBy = Automatic
+
+	column OI_EBELN
+		dataType: string
+		lineageTag: ac7a7e21-bea4-4bf9-9f7f-75bbf47778af
+		summarizeBy: none
+		sourceColumn: OI_EBELN
+
+		annotation SummarizationSetBy = Automatic
+
+	column YCUONR
+		dataType: string
+		lineageTag: ff9c984e-8efd-43f2-b312-cf17eb3bd2e8
+		summarizeBy: none
+		sourceColumn: YCUONR
+
+		annotation SummarizationSetBy = Automatic
+
+	column YCUSERNAM
+		dataType: string
+		lineageTag: 70e830f2-d809-40df-b8e6-850ca154b11c
+		summarizeBy: none
+		sourceColumn: YCUSERNAM
+
+		annotation SummarizationSetBy = Automatic
+
+	column YCHEADTX
+		dataType: string
+		lineageTag: 9e5958bd-c7c0-4516-af35-d0c2cae8f4f2
+		summarizeBy: none
+		sourceColumn: YCHEADTX
+
+		annotation SummarizationSetBy = Automatic
+
+	column Value =
+			Movimientos[VALUE_LC]
+			//if(And(Right(Movimientos[AOPYear],3)<>"AOP",Movimientos[YCSRCCC]<>"8390"),Movimientos[VALUE_LC]*100, Movimientos[VALUE_LC])
+		lineageTag: 6fc4f521-00c6-403f-b3ed-1aba1dcc44a7
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column DateMov = ```
+			date(left(Movimientos[PSTNG_DATE],4),MID(Movimientos[PSTNG_DATE],5,2),RIGHT(Movimientos[PSTNG_DATE],2)) 
+			```
+		formatString: Short Date
+		lineageTag: 7d1ca1a1-cdd9-40f4-941a-5d1e8f2977a7
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Country
+		dataType: string
+		lineageTag: 2a0b1e8f-ffd9-4bbe-9894-dff24ef65368
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column VALUE_LC
+		dataType: double
+		lineageTag: 435d01cb-ed44-49e7-8837-cf2ef156137e
+		summarizeBy: sum
+		sourceColumn: VALUE_LC
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column LocaltoGBP = DIVIDE(Movimientos[Value],RELATED(cmp_rates_cube[S_SDATA]))
+		formatString: 0.00
+		lineageTag: 46d8ecd5-52eb-4ce0-80ed-244e4dd2dc41
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column YearVSAOP =
+			
+			var Year = CONVERT(LEFT(Movimientos[AOPYear],4),INTEGER)
+			var YearFis = if(Year= YEAR(TODAY()),Year)
+			return
+			YearFis
+		formatString: 0
+		lineageTag: b25943fd-a82a-48ba-b8f4-f15d418b9460
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column KeyLink_Weekly
+		dataType: string
+		lineageTag: 60517379-23c1-4f5a-bf0b-80aca26a9508
+		summarizeBy: none
+		sourceColumn: KeyLink_Weekly
+
+		annotation SummarizationSetBy = Automatic
+
+	column C_GL_Account
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 76b75169-d7b9-4714-8382-0d334a469511
+		summarizeBy: none
+		sourceColumn: C_GL_Account
+
+		annotation SummarizationSetBy = Automatic
+
+	column BusinessUnitCode
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 14c7e3e0-7b34-4a77-862d-682b82296163
+		summarizeBy: none
+		sourceColumn: BusinessUnitCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column AOPYear
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 09d3e0f9-d7b5-491c-969c-8a1f18301c4d
+		summarizeBy: none
+		sourceColumn: AOPYear
+
+		annotation SummarizationSetBy = Automatic
+
+	column ThirdCode
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 1dea678a-4dd9-4914-979e-604f6922725a
+		summarizeBy: none
+		sourceColumn: ThirdCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column Type_of_Account
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: b0a7cc34-bfb4-4f7e-be31-0c73a655ac6e
+		summarizeBy: none
+		sourceColumn: Type_of_Account
+
+		annotation SummarizationSetBy = Automatic
+
+	column WeeklyAccountGrouping
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: b94918d0-f0da-408d-9066-e156733e2bfb
+		summarizeBy: none
+		sourceColumn: WeeklyAccountGrouping
+
+		annotation SummarizationSetBy = Automatic
+
+	column Pound
+		dataType: double
+		sourceProviderType: double
+		lineageTag: 1ae8ab6b-2a5d-4316-8874-c3cdeb575297
+		summarizeBy: sum
+		sourceColumn: Pound
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column AOP_Year_count = LEN(Movimientos[AOPYear])
+		formatString: 0
+		lineageTag: 41d1cbf1-b97c-48b9-be74-4f1d5b43361e
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column Target_Name = ```
+			
+			var _year = LEN(Movimientos[AOPYear])
+			var _length = LEN(Movimientos[AOPYear])
+			var _search = SEARCH("_",Movimientos[AOPYear],1)
+			return
+			IF(_year = 4, blank(), RIGHT(Movimientos[AOPYear],(_length - _search)))
+			
+			
+			```
+		lineageTag: 50cd40fa-cef7-4377-9bd9-bf9fe4d8cd3b
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Material
+		dataType: string
+		lineageTag: 62e8a183-eebb-49cb-a57a-c184d95ede6e
+		summarizeBy: none
+		sourceColumn: Material
+
+		annotation SummarizationSetBy = Automatic
+
+	column VALUE_LC2
+		dataType: double
+		lineageTag: 74d3a1dd-347c-4434-9ec7-538214d92a5f
+		summarizeBy: sum
+		sourceColumn: VALUE_LC2
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column AEDAT
+		dataType: string
+		lineageTag: f2034b87-d0a9-4f9a-aa00-a2ec46844357
+		summarizeBy: none
+		sourceColumn: AEDAT
+
+		annotation SummarizationSetBy = Automatic
+
+	column CurrencyLM
+		dataType: string
+		lineageTag: 005d32c3-fc3d-4e09-8aaf-357bb2517456
+		summarizeBy: none
+		sourceColumn: CurrencyLM
+
+		annotation SummarizationSetBy = Automatic
+
+	column GroupedBrand
+		dataType: string
+		lineageTag: 2f6f3f3f-9458-484d-b574-28bda1c02af8
+		summarizeBy: none
+		sourceColumn: GroupedBrand
+
+		annotation SummarizationSetBy = Automatic
+
+	column SRCTAG
+		dataType: string
+		lineageTag: c59aff2d-daaa-4efd-ab62-dc911276c696
+		summarizeBy: none
+		sourceColumn: SRCTAG
+
+		annotation SummarizationSetBy = Automatic
+
+	column Euro
+		dataType: double
+		lineageTag: 676ba68c-97b5-481a-b59b-15d51cb8f536
+		summarizeBy: sum
+		sourceColumn: Euro
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column USDollar
+		dataType: double
+		lineageTag: 667fb9ae-3658-4e1d-8337-a8de398642cb
+		summarizeBy: sum
+		sourceColumn: USDollar
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column CountryKey
+		dataType: string
+		lineageTag: 6a360ca4-b789-4c09-91b4-34f1ad6dc448
+		summarizeBy: none
+		sourceColumn: CountryKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column ControllingArea
+		dataType: string
+		lineageTag: 125a354b-bfc1-4767-8add-76157bf3aa54
+		summarizeBy: none
+		sourceColumn: ControllingArea
+
+		annotation SummarizationSetBy = Automatic
+
+	column BPC_Account
+		dataType: string
+		lineageTag: ad1ab681-01b3-46d0-a136-3af54b533b96
+		summarizeBy: none
+		sourceColumn: BPC_Account
+
+		annotation SummarizationSetBy = Automatic
+
+	column BPC_Account_Desc
+		dataType: string
+		lineageTag: 4821dc42-098a-4b7d-b3c2-1d1fbe76dc4b
+		summarizeBy: none
+		sourceColumn: BPC_Account_Desc
+
+		annotation SummarizationSetBy = Automatic
+
+	column ITEM_NUM
+		dataType: string
+		lineageTag: 349531bd-9425-4e53-9d28-2a3015039d0c
+		summarizeBy: none
+		sourceColumn: ITEM_NUM
+
+		annotation SummarizationSetBy = Automatic
+
+	column LOC_CURRENCY
+		dataType: string
+		lineageTag: ced2e226-6a80-471e-bb17-3fc52e66b303
+		summarizeBy: none
+		sourceColumn: LOC_CURRENCY
+
+		annotation SummarizationSetBy = Automatic
+
+	column ModifiedTimestamp
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: a5e6558e-b5bb-4b3b-a2c6-cf1d9081a301
+		summarizeBy: none
+		sourceColumn: ModifiedTimestamp
+
+		variation Variation
+			isDefault
+			relationship: 1f6da895-d02b-47f8-bccf-4299a5c6f289
+			defaultHierarchy: LocalDateTable_ab180818-1446-41b8-99d6-2b8a1f58cc0c.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column Currency_YM = "EUR"&LEFT(Movimientos[PSTNG_DATE], 4)&"."&MID(Movimientos[PSTNG_DATE], 5,2)
+		lineageTag: 5e45da5f-2775-4ee8-a8f7-e709d7e1e8e6
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Movimientos = m
+		mode: import
+		source =
+				let
+				    Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog=null, Database=null, EnableExperimentalFlagsV1_1_0=null]),
+				    production_Database = Source{[Name="production",Kind="Database"]}[Data],
+				    global_financial_Schema = production_Database{[Name="global_financial",Kind="Schema"]}[Data],
+				    emea_movements_pl_Table = global_financial_Schema{[Name="emea_movements_pl",Kind="Table"]}[Data],
+				    #"Changed Type" = Table.TransformColumnTypes(emea_movements_pl_Table,{{"CREATEDON", Int64.Type}}),
+				    #"Filtered Rows" = Table.SelectRows(#"Changed Type", each ([CREATEDON] >= DateKey(RangeStart) and [CREATEDON] < DateKey(RangeEnd))),
+				    #"Country filter" = Table.SelectRows(#"Filtered Rows", each [Country] = "Lithuania")
+				in
+				    #"Country filter"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_IsMQueryFoldable = True
+

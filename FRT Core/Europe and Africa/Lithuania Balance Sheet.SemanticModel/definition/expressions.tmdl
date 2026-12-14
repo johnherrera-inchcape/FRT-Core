@@ -1,0 +1,105 @@
+expression 'PUC Inchcape SAP' =
+		let
+		    Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog=null, Database=null, EnableExperimentalFlagsV1_1_0=null]),
+		    production_Database = Source{[Name="production",Kind="Database"]}[Data],
+		    global_financial_Schema = production_Database{[Name="global_financial",Kind="Schema"]}[Data],
+		    shrpt_global_flatfile_account_master_data_Table = global_financial_Schema{[Name="shrpt_global_flatfile_account_master_data",Kind="Table"]}[Data],
+		    #"Country filter" = Table.SelectRows(shrpt_global_flatfile_account_master_data_Table, each ([Country] = "Lithuania")),
+		    Key_BS= Table.AddColumn(#"Country filter","KeyBS", each [GL_Account_Group1] &"_"&[GL_Account_Group2]),
+		    #"Removed Columns" = Table.RemoveColumns(Key_BS,{"Country"}),
+		    #"Removed Duplicates" = Table.Distinct(#"Removed Columns"),
+		    #"Replaced Value" = Table.ReplaceValue(#"Removed Duplicates","REVENUE","Revenue",Replacer.ReplaceText,{"GL_Account_Group1"}),
+		    #"Filtered Rows" = Table.SelectRows(#"Replaced Value", each ([Type_of_Account] = "BS"))
+		in
+		    #"Filtered Rows"
+	lineageTag: 6472e713-45df-4dd7-8469-cae623fcde01
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression 'Account Name' =
+		let
+		    Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog=null, Database=null, EnableExperimentalFlagsV1_1_0=null]),
+		    reporting_Database = Source{[Name="reporting",Kind="Database"]}[Data],
+		    global_fi_reporting_Schema = reporting_Database{[Name="global_fi_reporting",Kind="Schema"]}[Data],
+		    bic_gl_account_text_vw_View = global_fi_reporting_Schema{[Name="bic_gl_account_text_vw",Kind="View"]}[Data],
+		    #"Filtered Rows" = Table.SelectRows(bic_gl_account_text_vw_View, each ([YCCHRT_AC] = "INCH") and ([LANGU] = "E"))
+		in
+		    #"Filtered Rows"
+	lineageTag: c31a5d9e-8749-4a42-8bc0-ef3bc25fbb16
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression ComElimination =
+		let
+		    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WsjC2NFDSUfLJLMkoTczLTFTwTcwrTcxRcEzJKi0uyU3NK1GKjQUA", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [COMP_CODE = _t, TXTMD = _t]),
+		    #"Changed Type" = Table.TransformColumnTypes(Source,{{"COMP_CODE", type text}, {"TXTMD", type text}})
+		in
+		    #"Changed Type"
+	lineageTag: 9ed2c7ef-b458-4d55-915a-f5002d409f2e
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression Currency =
+		let
+		    Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog=null, Database=null, EnableExperimentalFlagsV1_1_0=null]),
+		    production_Database = Source{[Name="production",Kind="Database"]}[Data],
+		    global_financial_Schema = production_Database{[Name="global_financial",Kind="Schema"]}[Data],
+		    shrpt_global_flatfile_currency_conversion_Table = global_financial_Schema{[Name="shrpt_global_flatfile_currency_conversion",Kind="Table"]}[Data],
+		    #"Changed Type" = Table.TransformColumnTypes(shrpt_global_flatfile_currency_conversion_Table,{{"Year", type text}}),
+		    #"Country filter" = Table.SelectRows(#"Changed Type", each ([Country] = "Lithuania")),
+		    #"Removed Columns" = Table.RemoveColumns(#"Country filter",{"Country"}),
+		    #"Removed Duplicates" = Table.Distinct(#"Removed Columns")
+		in
+		    #"Removed Duplicates"
+	lineageTag: e57c1e3a-b299-4fa0-a096-5f2779a28056
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression Periodos =
+		let
+		    Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog=null, Database=null, EnableExperimentalFlagsV1_1_0=null]),
+		    production_Database = Source{[Name="production",Kind="Database"]}[Data],
+		    global_financial_Schema = production_Database{[Name="global_financial",Kind="Schema"]}[Data],
+		    global_period_md_Table = global_financial_Schema{[Name="global_period_md",Kind="Table"]}[Data],
+		    #"Removed Columns" = Table.RemoveColumns(global_period_md_Table,{"Mes"})
+		in
+		    #"Removed Columns"
+	lineageTag: 7d8ea8cc-7557-42c2-b810-caa7bb3eea7e
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression RangeStart = #datetime(2024, 11, 13, 0, 0, 0) meta [IsParameterQuery=true, Type="DateTime", IsParameterQueryRequired=true]
+	lineageTag: 948b3589-b6c7-413f-af04-95e461c778cd
+
+	annotation PBI_ResultType = DateTime
+
+	annotation PBI_NavigationStepName = Navigation
+
+expression RangeEnd = #datetime(2025, 11, 27, 0, 0, 0) meta [IsParameterQuery=true, Type="DateTime", IsParameterQueryRequired=true]
+	lineageTag: ce46b943-e2b7-4381-a275-d9113e6cd721
+
+	annotation PBI_ResultType = DateTime
+
+	annotation PBI_NavigationStepName = Navigation
+
+expression DateKey =
+		let
+		    Source = (x as datetime) => Date.Year(x)*10000 + Date.Month(x)*100 + Date.Day(x)
+		in
+		    Source
+	lineageTag: 91b937c2-aa9c-4dce-9b6f-bd92f1f25951
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Function
+

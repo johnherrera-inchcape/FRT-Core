@@ -1,0 +1,41 @@
+table Company
+	lineageTag: f99d6fe2-642b-4449-9a48-47306055337d
+
+	column COMP_CODE
+		dataType: string
+		lineageTag: bde54d1b-b0ea-43e6-b6cb-49feb3190ac9
+		summarizeBy: none
+		sourceColumn: COMP_CODE
+
+		annotation SummarizationSetBy = Automatic
+
+	column Company
+		dataType: string
+		lineageTag: b432b0eb-754e-4c68-a203-6a0716f7e25e
+		summarizeBy: none
+		sourceColumn: Company
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Company-7f774cd5-a396-4919-a253-54614542ff28 = m
+		mode: import
+		source =
+				let
+				    Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog=null, Database=null, EnableExperimentalFlagsV1_1_0=null]),
+				    reporting_Database = Source{[Name="reporting",Kind="Database"]}[Data],
+				    global_fi_reporting_Schema = reporting_Database{[Name="global_fi_reporting",Kind="Schema"]}[Data],
+				    bic_company_text_vw_View = global_fi_reporting_Schema{[Name="bic_company_text_vw",Kind="View"]}[Data],
+				    #"Merged Queries" = Table.NestedJoin(bic_company_text_vw_View, {"COMP_CODE"}, Movimientos, {"YCSRCCC"}, "Movimientos", JoinKind.LeftOuter),
+				    #"Expanded Movimientos" = Table.ExpandTableColumn(#"Merged Queries", "Movimientos", {"YCSRCCC"}, {"Movimientos.YCSRCCC"}),
+				    #"Filtered Rows1" = Table.SelectRows(#"Expanded Movimientos", each ([Movimientos.YCSRCCC] <> null)),
+				    #"Removed Columns" = Table.RemoveColumns(#"Filtered Rows1",{"OHREQUID", "DATAPAKID", "RECORD", "ingested_year", "ingested_month", "ingested_date", "ingested_timestamp", "Movimientos.YCSRCCC"}),
+				    #"Removed Duplicates" = Table.Distinct(#"Removed Columns"),
+				    #"Appended Query" = Table.Combine({#"Removed Duplicates", ComElimination}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Appended Query",{{"TXTMD", "Company"}})
+				in
+				    #"Renamed Columns"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

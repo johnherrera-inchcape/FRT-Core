@@ -1,0 +1,55 @@
+table Combined
+	lineageTag: 8b74aea7-695d-49b9-9061-16c05d61647a
+
+	column DocIdentificacion
+		dataType: string
+		lineageTag: 4112baf6-b6c7-47fb-b219-68a34f9ccd0a
+		summarizeBy: none
+		sourceColumn: DocIdentificacion
+
+		annotation SummarizationSetBy = Automatic
+
+	column CountryKey
+		dataType: string
+		lineageTag: 5d2abcec-ed56-429c-9316-f8253fe09d71
+		summarizeBy: none
+		sourceColumn: CountryKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column NameCombined
+		dataType: string
+		lineageTag: 1103b669-cedd-4ff8-9db9-9137a949f797
+		summarizeBy: none
+		sourceColumn: NameCombined
+
+		annotation SummarizationSetBy = Automatic
+
+	column CombinedCode
+		dataType: string
+		lineageTag: 10ea4d51-5546-4f6f-b6be-464143983223
+		summarizeBy: none
+		sourceColumn: CombinedCode
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Combined-5ecf73b6-5eaf-42f1-9031-e55d9b1ce1df = m
+		mode: import
+		source =
+				let
+				    Source = PowerPlatform.Dataflows(null),
+				    Workspaces = Source{[Id="Workspaces"]}[Data],
+				    #"15620b26-8f27-4f67-a7a7-022c78561548" = Workspaces{[workspaceId="15620b26-8f27-4f67-a7a7-022c78561548"]}[Data],
+				    #"1769c340-7dd2-4ef4-9790-a02688698ccc" = #"15620b26-8f27-4f67-a7a7-022c78561548"{[dataflowId="1769c340-7dd2-4ef4-9790-a02688698ccc"]}[Data],
+				    cmp_combined_kna1_lfa1_ = #"1769c340-7dd2-4ef4-9790-a02688698ccc"{[entity="cmp_combined_kna1_lfa1",version=""]}[Data],
+				    #"Filtered Rows" = Table.SelectRows(cmp_combined_kna1_lfa1_, each ([CountryKey] = "LT")),
+				    #"Replaced Value" = Table.ReplaceValue(#"Filtered Rows","P0000000000","",Replacer.ReplaceText,{"CombinedCode"}),
+				    #"Replaced Value1" = Table.ReplaceValue(#"Replaced Value","C0000000000","",Replacer.ReplaceText,{"CombinedCode"}),
+				    #"Filtered Rows1" = Table.SelectRows(#"Replaced Value1", each [CombinedCode] <> null and [CombinedCode] <> "")
+				in
+				    #"Filtered Rows1"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

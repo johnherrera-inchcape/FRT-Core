@@ -1,0 +1,90 @@
+relationship 1a00d815-6d72-4711-a323-313f001d1ce2
+	fromColumn: Movimientos.GL_ACCOUNT
+	toColumn: 'Account Plan'.YC_GLACCT
+
+relationship 67cdf42a-2327-400d-8985-ba30de6769c2
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Calendar.Date
+	toColumn: LocalDateTable_8f0175bd-bc90-484f-afbb-5d954a7f42b6.Date
+
+relationship 32540c75-6048-43ae-8e8b-ec69ecf830ae
+	fromColumn: Movimientos.DateMov
+	toColumn: Calendar.Date
+
+relationship 3b60d446-d888-4ea6-8a17-9c0de709220a
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Scheme.ingested_timestamp
+	toColumn: LocalDateTable_6864e64c-b7d8-49a7-8bd5-373d2a716035.Date
+
+relationship 5483ed3a-5924-4f37-afa0-417417426051
+	crossFilteringBehavior: bothDirections
+	toCardinality: many
+	fromColumn: Pivot.GL_Account
+	toColumn: Movimientos.C_GL_Account
+
+relationship 7d45bd83-054b-4ca7-b89d-eedb4e913bd2
+	fromColumn: BusinessUnit_lookup.BranchCode
+	toColumn: BranchOffice.Code
+
+relationship 9e92a7d4-4297-4afe-b7d7-eded805c2c00
+	fromColumn: BusinessUnit_lookup.BusinessLineCode
+	toColumn: BusinessLine.Code
+
+relationship 50dc2a5c-95b2-475d-b541-ad49132229c5
+	fromColumn: BusinessUnit_lookup.BrandCode
+	toColumn: Brand.BrandCode
+
+relationship 6e934f6b-0209-40e2-af79-8c2d9d309cc4
+	fromColumn: BusinessUnit_lookup.CompanyCode
+	toColumn: Business.Code
+
+relationship fe9ab61f-b8ca-4cc0-ba01-2a2bb6dd45fa
+	fromColumn: Movimientos.BusinessUnitCode
+	toColumn: BusinessUnit_lookup.BusinessUnitCode
+
+relationship 361a6bfd-de4a-4791-ba28-4100318319f4
+	fromColumn: BusinessUnit_lookup.CompanyCode
+	toColumn: BusinessArea.Code
+
+relationship 2bb9d040-508c-4004-b96f-699f0016a7ae
+	fromColumn: Movimientos.SRCTAG
+	toColumn: Source.Source
+
+relationship 09f99cdc-bbbd-418c-8b7c-8f3b5d8b2274
+	joinOnDateBehavior: datePartOnly
+	fromColumn: cmp_rates_cube.MODIFIED_TIMESTAMP
+	toColumn: LocalDateTable_e59957a3-c7a3-4b82-b82e-48c6780770e8.Date
+
+relationship a2f24694-21ae-48e4-9d1b-00cf7c857928
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Movimientos.ModifiedTimestamp
+	toColumn: LocalDateTable_1b400d25-0687-4cc6-ba8d-e9961852ddb8.Date
+
+relationship c347129e-2e53-4b04-8b88-536a462afb72
+	joinOnDateBehavior: datePartOnly
+	fromColumn: BusinessUnit_lookup.ModifiedTimestamp
+	toColumn: LocalDateTable_9b3b3db5-c011-43c0-a217-fde7547f296a.Date
+
+relationship 8f4ea5ea-7277-5cce-48fa-e80ad28c826f
+	fromColumn: Movimientos.Currency_YM
+	toColumn: cmp_rates_cube.Currency_YM
+
+relationship e2e026b1-a262-cd5f-c2d7-0fe1f5eb501d
+	crossFilteringBehavior: bothDirections
+	toCardinality: many
+	fromColumn: cmp_amd_mapping_status_edp.Country
+	toColumn: Movimientos.Country
+
+relationship 24c9b6e7-d0d9-f108-2dc8-e1bbc8404044
+	fromColumn: Movimientos.YCSRCCC
+	toColumn: Company.COMP_CODE
+
+relationship 695ece4c-e711-8830-e846-65d4afe31923
+	fromColumn: Movimientos.ThirdCode
+	toColumn: Combined.CombinedCode
+
+relationship 197e4013-479a-418f-bc86-00ef37dbb1f9
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_refresh.'Date Of Refresh'
+	toColumn: LocalDateTable_c6f9feb4-3d4a-4664-acc4-3940b9c759f5.Date
+

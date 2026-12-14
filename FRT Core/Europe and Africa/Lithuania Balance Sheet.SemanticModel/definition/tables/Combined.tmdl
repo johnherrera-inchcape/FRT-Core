@@ -1,0 +1,55 @@
+table Combined
+	lineageTag: 8b74aea7-695d-49b9-9061-16c05d61647a
+
+	column DocIdentificacion
+		dataType: string
+		lineageTag: 4112baf6-b6c7-47fb-b219-68a34f9ccd0a
+		summarizeBy: none
+		sourceColumn: DocIdentificacion
+
+		annotation SummarizationSetBy = Automatic
+
+	column CountryKey
+		dataType: string
+		lineageTag: 005e77b1-e3ba-4b72-8144-5a542e778e37
+		summarizeBy: none
+		sourceColumn: CountryKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column NameCombined
+		dataType: string
+		lineageTag: d4a46b5d-bc7d-4e78-b237-7661489bf7ec
+		summarizeBy: none
+		sourceColumn: NameCombined
+
+		annotation SummarizationSetBy = Automatic
+
+	column CombinedCode
+		dataType: string
+		lineageTag: e71d292d-52e3-4a20-b430-0666b7dec608
+		summarizeBy: none
+		sourceColumn: CombinedCode
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Combined-5ecf73b6-5eaf-42f1-9031-e55d9b1ce1df = m
+		mode: import
+		source =
+				let
+				    Source = PowerPlatform.Dataflows(null),
+				    Workspaces = Source{[Id="Workspaces"]}[Data],
+				    #"15620b26-8f27-4f67-a7a7-022c78561548" = Workspaces{[workspaceId="15620b26-8f27-4f67-a7a7-022c78561548"]}[Data],
+				    #"1769c340-7dd2-4ef4-9790-a02688698ccc" = #"15620b26-8f27-4f67-a7a7-022c78561548"{[dataflowId="1769c340-7dd2-4ef4-9790-a02688698ccc"]}[Data],
+				    cmp_combined_kna1_lfa1_ = #"1769c340-7dd2-4ef4-9790-a02688698ccc"{[entity="cmp_combined_kna1_lfa1",version=""]}[Data],
+				    #"Filtered Rows" = Table.SelectRows(cmp_combined_kna1_lfa1_, each ([CountryKey] = "LT")),
+				    #"Replaced Value" = Table.ReplaceValue(#"Filtered Rows","P0000000000","",Replacer.ReplaceText,{"CombinedCode"}),
+				    #"Replaced Value1" = Table.ReplaceValue(#"Replaced Value","C0000000000","",Replacer.ReplaceText,{"CombinedCode"}),
+				    #"Filtered Rows1" = Table.SelectRows(#"Replaced Value1", each [CombinedCode] <> null and [CombinedCode] <> "")
+				in
+				    #"Filtered Rows1"
+
+	annotation PBI_ResultType = Exception
+
+	annotation PBI_NavigationStepName = Navigation
+

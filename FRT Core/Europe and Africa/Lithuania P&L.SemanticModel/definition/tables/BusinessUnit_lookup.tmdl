@@ -1,0 +1,92 @@
+table BusinessUnit_lookup
+	lineageTag: 3280c790-a39b-4011-bf0f-99a2fbc91b13
+
+	column Country
+		dataType: string
+		lineageTag: 23d3a7ed-05f4-4854-ba71-e52e7587ea36
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column BusinessUnitCode
+		dataType: string
+		lineageTag: 57806f2a-85c6-4825-859b-aaf9f871a25e
+		summarizeBy: none
+		sourceColumn: BusinessUnitCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column CompanyCode
+		dataType: string
+		lineageTag: c760e66f-1988-41d2-bf1d-49a855872545
+		summarizeBy: none
+		sourceColumn: CompanyCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column BranchCode
+		dataType: string
+		lineageTag: 6682d99a-25bb-4a35-88f5-b8b7b9b81044
+		summarizeBy: none
+		sourceColumn: BranchCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column BrandCode
+		dataType: string
+		lineageTag: 8ed176dc-e29c-4d96-aeef-7f7a7102aa92
+		summarizeBy: none
+		sourceColumn: BrandCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column BusinessAreaCode
+		dataType: string
+		lineageTag: 8c8e65bb-9d2c-4539-bac3-550a7865c0e4
+		summarizeBy: none
+		sourceColumn: BusinessAreaCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column BusinessLineCode
+		dataType: string
+		lineageTag: ec1526df-f09d-4483-b5ca-856f9bcc4fe3
+		summarizeBy: none
+		sourceColumn: BusinessLineCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column ModifiedTimestamp
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: e6fed355-22dd-461a-b0a2-e37cb4a7e724
+		summarizeBy: none
+		sourceColumn: ModifiedTimestamp
+
+		variation Variation
+			isDefault
+			relationship: afef6de6-db21-4bad-b963-df124c11be1d
+			defaultHierarchy: LocalDateTable_f924f477-98e5-4919-affd-2a7a529836ce.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition BusinessUnit_lookup-96cffc9f-d468-452e-884c-fc8ace6b0823 = m
+		mode: import
+		source =
+				let
+				    Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog=null, Database=null, EnableExperimentalFlagsV1_1_0=null]),
+				    production_Database = Source{[Name="production",Kind="Database"]}[Data],
+				    global_financial_Schema = production_Database{[Name="global_financial",Kind="Schema"]}[Data],
+				    emea_business_unit_pl_Table = global_financial_Schema{[Name="emea_business_unit_pl",Kind="Table"]}[Data],
+				    #"Country Filter" = Table.SelectRows(emea_business_unit_pl_Table, each ([Country] = "Lithuania")),
+				    #"Removed Duplicates" = Table.Distinct(#"Country Filter"),
+				    #"Removed Duplicates1" = Table.Distinct(#"Removed Duplicates"),
+				    #"Filtered Rows" = Table.SelectRows(#"Removed Duplicates1", each ([BusinessUnitCode] <> null))
+				in
+				    #"Filtered Rows"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

@@ -1,0 +1,108 @@
+relationship 89bf48f7-9e0b-40cd-81bb-dbda152b2c40
+	crossFilteringBehavior: bothDirections
+	toCardinality: many
+	fromColumn: Movimientos.GL_ACCOUNT
+	toColumn: 'Account Plan'.YC_GLACCT
+
+relationship c7081b60-5e41-4b19-a8d8-250c45b79cca
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Calendar.Date
+	toColumn: LocalDateTable_19eb7ce0-040d-4607-9561-3053b69d9dc5.Date
+
+relationship d77248ae-046d-4289-b5e5-14cf24097bcd
+	fromColumn: Movimientos.DateMov
+	toColumn: Calendar.Date
+
+relationship d690a345-887e-4c5c-887a-43fdba517ce5
+	fromColumn: Movimientos.FISCPER3
+	toColumn: Period.Period
+
+relationship 114e56a3-9bb8-4891-8192-db43820aec7c
+	crossFilteringBehavior: bothDirections
+	toCardinality: many
+	fromColumn: Pivot.'PUC Inchcape SAP.GL_Account'
+	toColumn: Movimientos.C_GL_Account
+
+relationship 662fff0f-afd5-43c0-a57c-a409e818785d
+	crossFilteringBehavior: bothDirections
+	toCardinality: many
+	fromColumn: Movimientos.C_GL_Account
+	toColumn: Transaction.GL_Account
+
+relationship c1441369-5e75-48bd-8add-f5e924778a02
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Transaction.ingested_timestamp
+	toColumn: LocalDateTable_20c27703-23bd-42cb-b33c-a9541e1a43ee.Date
+
+relationship 56ba56d5-c218-4896-a78b-0c30b167c4d0
+	fromColumn: Movimientos.BusinessUnitCode
+	toColumn: BusinessUnit_lookup.BusinessUnitCode
+
+relationship 0681034e-7691-4a06-bf53-a9f80d09fe3e
+	fromColumn: BusinessUnit_lookup.BrandCode
+	toColumn: Brand.BrandCode
+
+relationship fdb6b23f-aaa5-4ef9-962e-08f4d84d1a6b
+	fromColumn: BusinessUnit_lookup.BusinessAreaCode
+	toColumn: BusinessArea.Code
+
+relationship d4be8b66-df0a-41d4-8a51-871e1efc6aff
+	fromColumn: BusinessUnit_lookup.BranchCode
+	toColumn: BranchOffice.BranchCode
+
+relationship 368e0030-6e09-497c-ae27-2c3710cc9205
+	fromColumn: BusinessUnit_lookup.CompanyCode
+	toColumn: Business.Code
+
+relationship 7e1ed479-dfec-4a09-a7d6-b08aa7fcef34
+	fromColumn: BusinessUnit_lookup.BusinessLineCode
+	toColumn: BusinessLine.Code
+
+relationship 33ed7bf5-4be9-491d-b28a-5d7f696f9b6c
+	fromColumn: Movimientos.SRCTAG
+	toColumn: Source.Source
+
+relationship 4aca6ed7-5282-a30a-9ea6-aea34c3f8995
+	crossFilteringBehavior: bothDirections
+	toCardinality: many
+	fromColumn: Weekly.KeyLink_Weekly
+	toColumn: Movimientos.KeyLink_Weekly
+
+relationship 44f85bbe-2522-4460-93fc-66e33221ed23
+	joinOnDateBehavior: datePartOnly
+	fromColumn: cmp_rates_cube.MODIFIED_TIMESTAMP
+	toColumn: LocalDateTable_104da091-aa15-4fce-ad50-d92e2e74ba78.Date
+
+relationship 1f6da895-d02b-47f8-bccf-4299a5c6f289
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Movimientos.ModifiedTimestamp
+	toColumn: LocalDateTable_ab180818-1446-41b8-99d6-2b8a1f58cc0c.Date
+
+relationship afef6de6-db21-4bad-b963-df124c11be1d
+	joinOnDateBehavior: datePartOnly
+	fromColumn: BusinessUnit_lookup.ModifiedTimestamp
+	toColumn: LocalDateTable_f924f477-98e5-4919-affd-2a7a529836ce.Date
+
+relationship 9c1594f9-d4fc-6ae2-1b7c-1e0511c8d33e
+	fromColumn: Movimientos.Currency_YM
+	toColumn: cmp_rates_cube.Currency_YM
+
+relationship 040af8e7-d061-f842-1187-7299aae4ed13
+	crossFilteringBehavior: bothDirections
+	toCardinality: many
+	fromColumn: Movimientos.Country
+	toColumn: cmp_amd_mapping_status_edp.Country
+
+relationship f3609322-7b3b-5b46-7a65-430f3091ed6b
+	fromColumn: Movimientos.YCSRCCC
+	toColumn: Company.COMP_CODE
+
+relationship fd9051d6-a28e-a5fe-8b3c-c9fdc0a69010
+	fromColumn: Movimientos.ThirdCode
+	toColumn: Combined.CombinedCode
+
+relationship a9eaaf07-ec9e-481d-a086-6687addfc5b3
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_refresh.'Date Of Refresh'
+	toColumn: LocalDateTable_89eb11ae-154b-4cc7-898f-49cc5c195860.Date
+
