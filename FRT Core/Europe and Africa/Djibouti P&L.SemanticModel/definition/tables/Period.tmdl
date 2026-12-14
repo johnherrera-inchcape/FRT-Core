@@ -1,0 +1,68 @@
+table Period
+	lineageTag: 36e85d78-01e3-4d14-8bc0-27f3684b9725
+
+	column Period
+		dataType: int64
+		formatString: 0
+		lineageTag: 706c9000-e621-468e-9066-545f8cf18022
+		summarizeBy: none
+		sourceColumn: Period
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quarter
+		dataType: string
+		lineageTag: 67730d0f-a406-4b0e-a1ab-10c34e6cd2fc
+		summarizeBy: none
+		sourceColumn: Quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column Semester
+		dataType: string
+		lineageTag: 958dd644-de2e-4162-9d3e-cbb16dd13673
+		summarizeBy: none
+		sourceColumn: Semester
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		dataType: string
+		lineageTag: ed7f9c1e-e254-4c0c-b340-10f798a3c9be
+		summarizeBy: none
+		sourceColumn: Month
+
+		annotation SummarizationSetBy = Automatic
+
+	column Period2
+		dataType: string
+		lineageTag: 9cdd69c4-2310-4d5c-a078-a6d02519c56a
+		summarizeBy: none
+		sourceColumn: Period2
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Period-11a33e40-1241-45ed-8701-aa28c3ff3187 = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("XdA/C8IwEAXw73JzhyRN/42COAgq0jF0qCW4SC1iBb+9956gcMvx7n6EC5eSeClkP85az4g9inNehiJJ0LzLF2OBVmo+jA9jJS1q3iy08LdIq/jubayi1fjLOhuraQ3tBsPqPtAaWot969VYS+swyIuxjuadNqfpCYw/1CkR24/3l8HvZTyabZ4M6mmGDw==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Period = _t, Month = _t, Quarter = _t, Semester = _t, Period2 = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Period", Int64.Type}, {"Month", type text}, {"Quarter", type text}, {"Semester", type text}})
+				in
+				    #"Changed Type"
+				
+				
+				// let
+				
+				//     Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/endpoints/56331f81eb9c80ef", [Catalog=null, Database=null, EnableExperimentalFlagsV1_1_0=null]),
+				//     hive_metastore_Database = Source{[Name="hive_metastore",Kind="Database"]}[Data],
+				//     global_financial_temp_Schema = hive_metastore_Database{[Name=DataSource,Kind="Schema"]}[Data],
+				//     global_period_md_Table = global_financial_temp_Schema{[Name="global_period_md",Kind="Table"]}[Data],
+				//     #"Removed Columns" = Table.RemoveColumns(global_period_md_Table,{"Mes"})
+				// in
+				//     #"Removed Columns"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

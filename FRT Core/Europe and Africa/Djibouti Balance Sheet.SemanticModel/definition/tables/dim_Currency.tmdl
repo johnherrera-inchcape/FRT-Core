@@ -1,0 +1,17 @@
+table dim_Currency
+	lineageTag: 52b67fc7-0bbc-4495-83c2-4f10d2454d5a
+
+	column 'Currency Key'
+		lineageTag: 082c6f41-e11e-4a3e-b119-f2eda0a558b0
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: cmp_rates_cube[Currency Key]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_Currency = calculated
+		mode: import
+		source = SUMMARIZE(cmp_rates_cube, cmp_rates_cube[Currency Key])
+
+	annotation PBI_Id = 37f5429dab564942819fe90894710cff
+
