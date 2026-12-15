@@ -35,11 +35,6 @@ relationship 9bef49e9-dd63-455f-9c86-f61ad22c99db
 	fromColumn: BusinessUnit_lookup.Country_BusinessAreaCode
 	toColumn: BusinessArea.Country_Code
 
-relationship b4cec192-e941-4214-896a-4559a6448875
-	joinOnDateBehavior: datePartOnly
-	fromColumn: rates_cube.MODIFIED_TIMESTAMP
-	toColumn: LocalDateTable_78fb6929-5ffd-4f41-8605-9e94c5299166.Date
-
 relationship c92e9eac-fc9f-4436-89de-894adef72315
 	joinOnDateBehavior: datePartOnly
 	fromColumn: Movimientos.ModifiedTimestamp
@@ -91,4 +86,13 @@ relationship 3444487b-43c4-453b-b74a-8bd0e8f4dfb7
 	joinOnDateBehavior: datePartOnly
 	fromColumn: Calendar.Date
 	toColumn: LocalDateTable_16f7c1e6-9d84-4efa-8337-8e861f71d91f.Date
+
+relationship b57ac20a-791a-43f9-ac60-db5d881e8e2d
+	joinOnDateBehavior: datePartOnly
+	fromColumn: rates_cube.END_OF_MONTH_DATE
+	toColumn: LocalDateTable_7fb34f8a-4327-4cd6-8866-0ebf06ac65ea.Date
+
+relationship AutoDetected_d3406cb6-6d9d-4781-9579-2bf8aaa7b685
+	fromColumn: rates_cube.'Currency Key'
+	toColumn: 'Currency Conversion'.Currency
 

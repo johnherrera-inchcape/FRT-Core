@@ -35,20 +35,6 @@ table rates_cube
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
-	column MODIFIED_TIMESTAMP
-		dataType: dateTime
-		formatString: General Date
-		lineageTag: f95e78c2-c877-48b7-84bc-5b3023e85e2c
-		summarizeBy: none
-		sourceColumn: MODIFIED_TIMESTAMP
-
-		variation Variation
-			isDefault
-			relationship: b4cec192-e941-4214-896a-4559a6448875
-			defaultHierarchy: LocalDateTable_78fb6929-5ffd-4f41-8605-9e94c5299166.'Date Hierarchy'
-
-		annotation SummarizationSetBy = Automatic
-
 	column 'Year.Month'
 		dataType: string
 		lineageTag: 10fc4f28-98da-4716-b94b-a4ceeb11fd87
@@ -65,35 +51,93 @@ table rates_cube
 
 		annotation SummarizationSetBy = Automatic
 
-	column 'Currency Key'
+	column CurrencyKey
 		dataType: string
 		lineageTag: 32ebcdf7-a0e7-405a-9b35-4bb5c93fc69d
 		summarizeBy: none
+		sourceColumn: CurrencyKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column END_OF_MONTH_DATE
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 4a3cae17-8300-40fc-a480-f96887750347
+		summarizeBy: none
+		sourceColumn: END_OF_MONTH_DATE
+
+		variation Variation
+			isDefault
+			relationship: b57ac20a-791a-43f9-ac60-db5d881e8e2d
+			defaultHierarchy: LocalDateTable_7fb34f8a-4327-4cd6-8866-0ebf06ac65ea.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column source_of_data
+		dataType: string
+		lineageTag: 3cc83553-f447-4c1a-a5bc-5219fc7a71cb
+		summarizeBy: none
+		sourceColumn: source_of_data
+
+		annotation SummarizationSetBy = Automatic
+
+	column region
+		dataType: string
+		lineageTag: fb4bd9a9-27bd-4160-91fb-8fbf7055221b
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Currency Key'
+		dataType: string
+		lineageTag: 4f134d1f-b59d-40e0-ad41-d6aef60a4400
+		summarizeBy: none
 		sourceColumn: Currency Key
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 6d91dcd2-d075-4936-a0cd-5c8982a0a113
+		summarizeBy: sum
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		dataType: int64
+		formatString: 0
+		lineageTag: 9f92d3c2-0ecb-4211-9416-5da322823080
+		summarizeBy: sum
+		sourceColumn: Month
 
 		annotation SummarizationSetBy = Automatic
 
 	partition rates_cube = m
 		mode: import
 		source =
+				//CDC
 				// let
-				//     Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog=null, Database=null, EnableAutomaticProxyDiscovery=null]),
-				//     hive_metastore_Database = Source{[Name="hive_metastore",Kind="Database"]}[Data],
-				//     sap_cdc_bpc_temp_Schema = hive_metastore_Database{[Name="sap_cdc_bpc_temp",Kind="Schema"]}[Data],
-				//     rates_cube_Table = sap_cdc_bpc_temp_Schema{[Name="rates_cube",Kind="Table"]}[Data],
-				//     #"Filtered Rows" = Table.SelectRows(rates_cube_Table, each ([S_XCDXMYR] = "END") and ([S_XCDYOSC] = "ACTUAL")),
-				//     #"Renamed Columns" = Table.RenameColumns(#"Filtered Rows",{{"S_XCD1GOQ", "Currency Key"}, {"S_XCD3HEW", "Year.Month"}})
+				//     Source = PowerPlatform.Dataflows(null),
+				//     Workspaces = Source{[Id="Workspaces"]}[Data],
+				//     #"15620b26-8f27-4f67-a7a7-022c78561548" = Workspaces{[workspaceId="15620b26-8f27-4f67-a7a7-022c78561548"]}[Data],
+				//     #"33abe181-279d-4ad5-a46d-7e66e97f0351" = #"15620b26-8f27-4f67-a7a7-022c78561548"{[dataflowId="33abe181-279d-4ad5-a46d-7e66e97f0351"]}[Data],
+				//     rates_cube_ = #"33abe181-279d-4ad5-a46d-7e66e97f0351"{[entity="rates_cube",version=""]}[Data],
+				//     #"Renamed Columns" = Table.RenameColumns(rates_cube_,{{"CurrencyKey", "Currency Key"}}),
+				//     #"Filtered Rows" = Table.SelectRows(#"Renamed Columns", each ([S_XCDXMYR] = "END") and ([Currency Key] = "GBP" or [Currency Key] = "EUR") and ([S_XCDYOSC] = "ACTUAL"))
 				// in
-				//     #"Renamed Columns"
+				//     #"Filtered Rows"
 				
+				
+				//BDC SOURCE
 				let
-				    Source = PowerPlatform.Dataflows(null),
-				    Workspaces = Source{[Id="Workspaces"]}[Data],
-				    #"15620b26-8f27-4f67-a7a7-022c78561548" = Workspaces{[workspaceId="15620b26-8f27-4f67-a7a7-022c78561548"]}[Data],
-				    #"33abe181-279d-4ad5-a46d-7e66e97f0351" = #"15620b26-8f27-4f67-a7a7-022c78561548"{[dataflowId="33abe181-279d-4ad5-a46d-7e66e97f0351"]}[Data],
-				    rates_cube_ = #"33abe181-279d-4ad5-a46d-7e66e97f0351"{[entity="rates_cube",version=""]}[Data],
-				    #"Renamed Columns" = Table.RenameColumns(rates_cube_,{{"CurrencyKey", "Currency Key"}}),
-				    #"Filtered Rows" = Table.SelectRows(#"Renamed Columns", each ([S_XCDXMYR] = "END") and ([Currency Key] = "GBP" or [Currency Key] = "EUR") and ([S_XCDYOSC] = "ACTUAL"))
+				    Source = Sql.Database("wypi2a52yslehekqdlmrzfdjyy-eyfwefjhr5tu7j5haiwhqvqvja.datawarehouse.fabric.microsoft.com", "FRT_Databricks"),
+				    bdc_tables_silver_Rates_Cube_vw = Source{[Schema="bdc_tables",Item="silver_Rates_Cube_vw"]}[Data],
+				    #"Filtered Rows" = Table.SelectRows(bdc_tables_silver_Rates_Cube_vw, each ([S_XCDXMYR] = "END") and ([CurrencyKey] = "EUR" or [CurrencyKey] = "GBP") and ([S_XCDYOSC] = "ACTUAL"))
 				in
 				    #"Filtered Rows"
 
