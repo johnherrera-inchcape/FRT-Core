@@ -59,15 +59,6 @@ table rates_cube
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
-	column MODIFIED_TIMESTAMP
-		dataType: dateTime
-		formatString: General Date
-		lineageTag: 62f71f6c-be21-4c58-be4e-0a6fc7a24685
-		summarizeBy: none
-		sourceColumn: MODIFIED_TIMESTAMP
-
-		annotation SummarizationSetBy = Automatic
-
 	column Currency_YM
 		dataType: string
 		lineageTag: c40d599a-475e-415d-8d35-40fc3cc98871
@@ -94,28 +85,53 @@ table rates_cube
 
 		annotation SummarizationSetBy = Automatic
 
+	column END_OF_MONTH_DATE
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: e8411b8a-1505-462b-9a72-56c94a595df2
+		summarizeBy: none
+		sourceColumn: END_OF_MONTH_DATE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column source_of_data
+		dataType: string
+		lineageTag: 13c68535-97ea-48b0-85e7-1cbc5cd9e81d
+		summarizeBy: none
+		sourceColumn: source_of_data
+
+		annotation SummarizationSetBy = Automatic
+
+	column region
+		dataType: string
+		lineageTag: c29fce1a-60aa-4e1a-a4d4-c14427fcfe8d
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
 	partition rates_cube = m
 		mode: import
 		source =
+				// CDC
 				// let
-				//     Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog=null, Database=null, EnableAutomaticProxyDiscovery=null]),
-				//     hive_metastore_Database = Source{[Name="hive_metastore",Kind="Database"]}[Data],
-				//     sap_cdc_bpc_temp_Schema = hive_metastore_Database{[Name="sap_cdc_bpc_temp",Kind="Schema"]}[Data],
-				//     rates_cube_Table = sap_cdc_bpc_temp_Schema{[Name="rates_cube",Kind="Table"]}[Data],
-				//     #"Filtered Rows" = Table.SelectRows(rates_cube_Table, each ([S_XCDXMYR] = "END") and ([S_XCDYOSC] = "ACTUAL")),
-				//     #"Renamed Columns" = Table.RenameColumns(#"Filtered Rows",{{"S_XCD1GOQ", "Currency Key"}, {"S_XCD3HEW", "Year.Month"}}),
-				//     #"Filtered Rows1" = Table.SelectRows(#"Renamed Columns", each ([Currency Key] = "EUR" or [Currency Key] = "GBP" or [Currency Key] = "TZS" or [Currency Key] = "USD"))
+				//     Source = PowerPlatform.Dataflows(null),
+				//     Workspaces = Source{[Id="Workspaces"]}[Data],
+				//     #"15620b26-8f27-4f67-a7a7-022c78561548" = Workspaces{[workspaceId="15620b26-8f27-4f67-a7a7-022c78561548"]}[Data],
+				//     #"7992174e-a6f9-495a-b557-1174f1051e68" = #"15620b26-8f27-4f67-a7a7-022c78561548"{[dataflowId="7992174e-a6f9-495a-b557-1174f1051e68"]}[Data],
+				//     cmp_rates_cube_ = #"7992174e-a6f9-495a-b557-1174f1051e68"{[entity="cmp_rates_cube",version=""]}[Data],
+				//     #"Filtered Rows" = Table.SelectRows(cmp_rates_cube_, each ([CurrencyKey] = "GBP" or [CurrencyKey] = "TZS" or [CurrencyKey] = "EUR" or [CurrencyKey] = "USD") and ([S_XCDXMYR] = "AVG") and ([S_XCDYOSC] = "ACTUAL"))
 				// in
-				//     #"Filtered Rows1"
+				//     #"Filtered Rows"
 				
 				
+				//BDC SOURCE
 				let
-				    Source = PowerPlatform.Dataflows(null),
-				    Workspaces = Source{[Id="Workspaces"]}[Data],
-				    #"15620b26-8f27-4f67-a7a7-022c78561548" = Workspaces{[workspaceId="15620b26-8f27-4f67-a7a7-022c78561548"]}[Data],
-				    #"7992174e-a6f9-495a-b557-1174f1051e68" = #"15620b26-8f27-4f67-a7a7-022c78561548"{[dataflowId="7992174e-a6f9-495a-b557-1174f1051e68"]}[Data],
-				    cmp_rates_cube_ = #"7992174e-a6f9-495a-b557-1174f1051e68"{[entity="cmp_rates_cube",version=""]}[Data],
-				    #"Filtered Rows" = Table.SelectRows(cmp_rates_cube_, each ([CurrencyKey] = "GBP" or [CurrencyKey] = "TZS" or [CurrencyKey] = "EUR" or [CurrencyKey] = "USD") and ([S_XCDXMYR] = "AVG") and ([S_XCDYOSC] = "ACTUAL"))
+				    Source = Sql.Database("wypi2a52yslehekqdlmrzfdjyy-eyfwefjhr5tu7j5haiwhqvqvja.datawarehouse.fabric.microsoft.com", "FRT_Databricks"),
+				    bdc_tables_silver_Rates_Cube_vw = Source{[Schema="bdc_tables",Item="silver_Rates_Cube_vw"]}[Data],
+				    #"Filtered Rows" = Table.SelectRows(bdc_tables_silver_Rates_Cube_vw, each ([S_XCDXMYR] = "AVG") and ([CurrencyKey] = "EUR" or [CurrencyKey] = "USD" or [CurrencyKey] = "TZS" or [CurrencyKey] = "GBP") and ([S_XCDYOSC] = "ACTUAL"))
 				in
 				    #"Filtered Rows"
 
