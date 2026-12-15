@@ -59,20 +59,6 @@ table cmp_rates_cube
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
-	column MODIFIED_TIMESTAMP
-		dataType: dateTime
-		formatString: General Date
-		lineageTag: 54613077-9a25-4bf2-ae99-ebdee8e24647
-		summarizeBy: none
-		sourceColumn: MODIFIED_TIMESTAMP
-
-		variation Variation
-			isDefault
-			relationship: 6579c8c4-3d5c-4c31-a38a-bbafcc0511de
-			defaultHierarchy: LocalDateTable_593f37b9-b21d-4441-8b48-0dcdd57690cc.'Date Hierarchy'
-
-		annotation SummarizationSetBy = Automatic
-
 	column Currency_YM
 		dataType: string
 		lineageTag: 933c2e04-ef02-4fdd-934f-fe7e806a8ef4
@@ -99,20 +85,66 @@ table cmp_rates_cube
 
 		annotation SummarizationSetBy = Automatic
 
+	column END_OF_MONTH_DATE
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 28192790-6f85-4de0-b1c8-110f3cece25a
+		summarizeBy: none
+		sourceColumn: END_OF_MONTH_DATE
+
+		variation Variation
+			isDefault
+			relationship: 31c04fb4-8214-4ccb-8998-2c41533760b1
+			defaultHierarchy: LocalDateTable_279b4403-0605-4e43-882b-09244c04e8f0.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column source_of_data
+		dataType: string
+		lineageTag: fe38ff2b-b357-4322-8080-22b8b6c9b8cd
+		summarizeBy: none
+		sourceColumn: source_of_data
+
+		annotation SummarizationSetBy = Automatic
+
+	column region
+		dataType: string
+		lineageTag: 2a4ae886-e91e-4c2e-97d3-df0aebf58522
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
 	partition cmp_rates_cube = m
 		mode: import
-		source =
+		source = ```
+				// CDC SOURCE
+				
+				// let
+				//     Source = PowerPlatform.Dataflows(null),
+				//     Workspaces = Source{[Id="Workspaces"]}[Data],
+				//     #"15620b26-8f27-4f67-a7a7-022c78561548" = Workspaces{[workspaceId="15620b26-8f27-4f67-a7a7-022c78561548"]}[Data],
+				//     #"7992174e-a6f9-495a-b557-1174f1051e68" = #"15620b26-8f27-4f67-a7a7-022c78561548"{[dataflowId="7992174e-a6f9-495a-b557-1174f1051e68"]}[Data],
+				//     cmp_rates_cube_ = #"7992174e-a6f9-495a-b557-1174f1051e68"{[entity="cmp_rates_cube",version=""]}[Data],
+				//     #"Filtered Rows" = Table.SelectRows(cmp_rates_cube_, each ([S_XCDYOSC] = "ACTUAL") and ([S_XCDXMYR] = "AVG") and ([CurrencyKey] = "GBP" or [CurrencyKey] = "KES" or [CurrencyKey] = "USD"))
+				// in
+				//     #"Filtered Rows"
+				
+				//BDC 
+				
+				
+				//BDC SOURCE
 				let
-				    Source = PowerPlatform.Dataflows(null),
-				    Workspaces = Source{[Id="Workspaces"]}[Data],
-				    #"15620b26-8f27-4f67-a7a7-022c78561548" = Workspaces{[workspaceId="15620b26-8f27-4f67-a7a7-022c78561548"]}[Data],
-				    #"7992174e-a6f9-495a-b557-1174f1051e68" = #"15620b26-8f27-4f67-a7a7-022c78561548"{[dataflowId="7992174e-a6f9-495a-b557-1174f1051e68"]}[Data],
-				    cmp_rates_cube_ = #"7992174e-a6f9-495a-b557-1174f1051e68"{[entity="cmp_rates_cube",version=""]}[Data],
-				    #"Filtered Rows" = Table.SelectRows(cmp_rates_cube_, each ([S_XCDYOSC] = "ACTUAL") and ([S_XCDXMYR] = "AVG") and ([CurrencyKey] = "GBP" or [CurrencyKey] = "KES" or [CurrencyKey] = "USD"))
+				    Source = Sql.Database("wypi2a52yslehekqdlmrzfdjyy-eyfwefjhr5tu7j5haiwhqvqvja.datawarehouse.fabric.microsoft.com", "FRT_Databricks"),
+				    bdc_tables_silver_Rates_Cube_vw = Source{[Schema="bdc_tables",Item="silver_Rates_Cube_vw"]}[Data],
+				    #"Filtered Rows" = Table.SelectRows(bdc_tables_silver_Rates_Cube_vw, each ([S_XCDXMYR] = "AVG") and ([CurrencyKey] = "KES" or [CurrencyKey] = "USD") and ([S_XCDYOSC] = "ACTUAL"))
 				in
 				    #"Filtered Rows"
+				```
 
 	annotation PBI_NavigationStepName = Navigation
 
-	annotation PBI_ResultType = Exception
+	annotation PBI_ResultType = Table
 
