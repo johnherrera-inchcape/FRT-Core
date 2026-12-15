@@ -9,11 +9,27 @@ table Movements
 		incrementalPeriods: 3
 		pollingExpression = let MaxModifiedTimestamp = List.Max(Movements[ModifiedTimestamp]), accountForNull = if MaxModifiedTimestamp = null then #datetime(1901, 01, 01, 00, 00, 00) else MaxModifiedTimestamp in accountForNull
 		sourceExpression =
+			//CDC
+			// let
+			//     Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog=null, Database=null, EnableExperimentalFlagsV1_1_0=null]),
+			//     reporting_Database = Source{[Name="reporting",Kind="Database"]}[Data],
+			//     emea_fi_reporting_Schema = reporting_Database{[Name="emea_fi_reporting",Kind="Schema"]}[Data],
+			//     emea_movements_bs_vw_View = emea_fi_reporting_Schema{[Name="emea_movements_bs_vw",Kind="View"]}[Data],
+			//     #"Changed Type" = Table.TransformColumnTypes(emea_movements_bs_vw_View,{{"CREATEDON", Int64.Type}}),
+			//     #"Filtered Rows" = Table.SelectRows(#"Changed Type", each [CREATEDON] >= DateKey(RangeStart) and [CREATEDON] < DateKey(RangeEnd)),
+			//     #"Country Filter" = Table.SelectRows(#"Filtered Rows", each ([Country] = "Tanzania Retail")),
+			//     //#"Changed Type1" = Table.TransformColumnTypes(#"Country Filter",{{"VALUE_LC", type number}, {"MTValue", type number}, {"ExchangeRate", type number}}),
+			//     #"Added Custom" = Table.AddColumn(#"Country Filter", "Country_BusinessUnitCode", each [Country]&"_"&[BusinessUnitCode]),
+			//     #"Added Custom1" = Table.AddColumn(#"Added Custom", "Country_GL", each [Country] & "_" & [C_GL_Account])
+			// in
+			//     #"Added Custom1"
+			
+			//BDC
 			let
 			    Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog=null, Database=null, EnableExperimentalFlagsV1_1_0=null]),
-			    reporting_Database = Source{[Name="reporting",Kind="Database"]}[Data],
-			    emea_fi_reporting_Schema = reporting_Database{[Name="emea_fi_reporting",Kind="Schema"]}[Data],
-			    emea_movements_bs_vw_View = emea_fi_reporting_Schema{[Name="emea_movements_bs_vw",Kind="View"]}[Data],
+			    reporting_Database = Source{[Name="development",Kind="Database"]}[Data],
+			    emea_fi_reporting_Schema = reporting_Database{[Name="global_financial_temp",Kind="Schema"]}[Data],
+			    emea_movements_bs_vw_View = emea_fi_reporting_Schema{[Name="emea_movements_bs",Kind="View"]}[Data],
 			    #"Changed Type" = Table.TransformColumnTypes(emea_movements_bs_vw_View,{{"CREATEDON", Int64.Type}}),
 			    #"Filtered Rows" = Table.SelectRows(#"Changed Type", each [CREATEDON] >= DateKey(RangeStart) and [CREATEDON] < DateKey(RangeEnd)),
 			    #"Country Filter" = Table.SelectRows(#"Filtered Rows", each ([Country] = "Tanzania Retail")),
@@ -507,11 +523,27 @@ table Movements
 	partition Movements = m
 		mode: import
 		source =
+				//CDC
+				// let
+				//     Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog=null, Database=null, EnableExperimentalFlagsV1_1_0=null]),
+				//     reporting_Database = Source{[Name="reporting",Kind="Database"]}[Data],
+				//     emea_fi_reporting_Schema = reporting_Database{[Name="emea_fi_reporting",Kind="Schema"]}[Data],
+				//     emea_movements_bs_vw_View = emea_fi_reporting_Schema{[Name="emea_movements_bs_vw",Kind="View"]}[Data],
+				//     #"Changed Type" = Table.TransformColumnTypes(emea_movements_bs_vw_View,{{"CREATEDON", Int64.Type}}),
+				//     #"Filtered Rows" = Table.SelectRows(#"Changed Type", each [CREATEDON] >= DateKey(RangeStart) and [CREATEDON] < DateKey(RangeEnd)),
+				//     #"Country Filter" = Table.SelectRows(#"Filtered Rows", each ([Country] = "Tanzania Retail")),
+				//     //#"Changed Type1" = Table.TransformColumnTypes(#"Country Filter",{{"VALUE_LC", type number}, {"MTValue", type number}, {"ExchangeRate", type number}}),
+				//     #"Added Custom" = Table.AddColumn(#"Country Filter", "Country_BusinessUnitCode", each [Country]&"_"&[BusinessUnitCode]),
+				//     #"Added Custom1" = Table.AddColumn(#"Added Custom", "Country_GL", each [Country] & "_" & [C_GL_Account])
+				// in
+				//     #"Added Custom1"
+				
+				//BDC
 				let
 				    Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog=null, Database=null, EnableExperimentalFlagsV1_1_0=null]),
-				    reporting_Database = Source{[Name="reporting",Kind="Database"]}[Data],
-				    emea_fi_reporting_Schema = reporting_Database{[Name="emea_fi_reporting",Kind="Schema"]}[Data],
-				    emea_movements_bs_vw_View = emea_fi_reporting_Schema{[Name="emea_movements_bs_vw",Kind="View"]}[Data],
+				    reporting_Database = Source{[Name="development",Kind="Database"]}[Data],
+				    emea_fi_reporting_Schema = reporting_Database{[Name="global_financial_temp",Kind="Schema"]}[Data],
+				    emea_movements_bs_vw_View = emea_fi_reporting_Schema{[Name="emea_movements_bs",Kind="View"]}[Data],
 				    #"Changed Type" = Table.TransformColumnTypes(emea_movements_bs_vw_View,{{"CREATEDON", Int64.Type}}),
 				    #"Filtered Rows" = Table.SelectRows(#"Changed Type", each [CREATEDON] >= DateKey(RangeStart) and [CREATEDON] < DateKey(RangeEnd)),
 				    #"Country Filter" = Table.SelectRows(#"Filtered Rows", each ([Country] = "Tanzania Retail")),
