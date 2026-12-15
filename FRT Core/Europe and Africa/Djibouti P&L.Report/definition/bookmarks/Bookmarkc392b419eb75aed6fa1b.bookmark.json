@@ -1,0 +1,1692 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.2.0/schema.json",
+  "displayName": "Vendor",
+  "name": "Bookmarkc392b419eb75aed6fa1b",
+  "options": {
+    "targetVisualNames": [],
+    "suppressData": true
+  },
+  "explorationState": {
+    "version": "1.3",
+    "activeSection": "ReportSection",
+    "filters": {
+      "byName": {
+        "Filteraa64080c20b954b473c8": {
+          "name": "Filteraa64080c20b954b473c8",
+          "type": "Categorical",
+          "filter": {
+            "Version": 2,
+            "From": [
+              {
+                "Name": "c",
+                "Entity": "Calendar",
+                "Type": 0
+              }
+            ],
+            "Where": [
+              {
+                "Condition": {
+                  "Not": {
+                    "Expression": {
+                      "In": {
+                        "Expressions": [
+                          {
+                            "Column": {
+                              "Expression": {
+                                "SourceRef": {
+                                  "Source": "c"
+                                }
+                              },
+                              "Property": "Year"
+                            }
+                          }
+                        ],
+                        "Values": [
+                          [
+                            {
+                              "Literal": {
+                                "Value": "null"
+                              }
+                            }
+                          ]
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "expression": {
+            "Column": {
+              "Expression": {
+                "SourceRef": {
+                  "Entity": "Calendar"
+                }
+              },
+              "Property": "Year"
+            }
+          },
+          "howCreated": 1
+        }
+      }
+    },
+    "sections": {
+      "ReportSection": {
+        "filters": {
+          "byName": {
+            "Filter3e4a431371b9d73ae499": {
+              "name": "Filter3e4a431371b9d73ae499",
+              "type": "Advanced",
+              "filter": {
+                "Version": 2,
+                "From": [
+                  {
+                    "Name": "m",
+                    "Entity": "Movements",
+                    "Type": 0
+                  }
+                ],
+                "Where": [
+                  {
+                    "Condition": {
+                      "Not": {
+                        "Expression": {
+                          "Contains": {
+                            "Left": {
+                              "Column": {
+                                "Expression": {
+                                  "SourceRef": {
+                                    "Source": "m"
+                                  }
+                                },
+                                "Property": "AOPYear"
+                              }
+                            },
+                            "Right": {
+                              "Literal": {
+                                "Value": "'AOP'"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "expression": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Movements"
+                    }
+                  },
+                  "Property": "AOPYear"
+                }
+              },
+              "howCreated": 1
+            }
+          }
+        },
+        "visualContainers": {
+          "c39683afe9020b22e016": {
+            "filters": {
+              "byExpr": [
+                {
+                  "name": "9646e972956f015f5aa4",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Pivot"
+                        }
+                      },
+                      "Property": "NomRenglon"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "9abf022619ae5bfbb9bf",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Pivot"
+                        }
+                      },
+                      "Property": "NomSubrenglon"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "56ad3af0ac9fae4be9c5",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Pivot"
+                        }
+                      },
+                      "Property": "AccountName"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "ac0808cb2f8b6423313b",
+                  "type": "Advanced",
+                  "expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Calculations"
+                        }
+                      },
+                      "Property": "Valor"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "f1d1d15d68a3afc825af",
+                  "type": "Advanced",
+                  "expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Calculations"
+                        }
+                      },
+                      "Property": "Percentage"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "3b723dd6eb87630325d3",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Calendar"
+                        }
+                      },
+                      "Property": "Year"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "3dcd60b8e584afbce0e0",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Calendar"
+                        }
+                      },
+                      "Property": "Month"
+                    }
+                  },
+                  "howCreated": 0
+                }
+              ]
+            },
+            "singleVisual": {
+              "visualType": "pivotTable",
+              "objects": {},
+              "orderBy": [
+                {
+                  "Direction": 1,
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Pivot"
+                        }
+                      },
+                      "Property": "NomRenglon"
+                    }
+                  }
+                }
+              ],
+              "activeProjections": {
+                "Columns": [
+                  {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Calendar"
+                        }
+                      },
+                      "Property": "Year"
+                    }
+                  }
+                ],
+                "Rows": [
+                  {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Pivot"
+                        }
+                      },
+                      "Property": "NomRenglon"
+                    }
+                  }
+                ]
+              },
+              "expansionStates": [
+                {
+                  "roles": [
+                    "Rows"
+                  ],
+                  "levels": [
+                    {
+                      "queryRefs": [
+                        "Sheet1.NomRenglon"
+                      ],
+                      "isCollapsed": true,
+                      "identityKeys": [
+                        {
+                          "Column": {
+                            "Expression": {
+                              "SourceRef": {
+                                "Entity": "Pivotante"
+                              }
+                            },
+                            "Property": "NomRenglon"
+                          }
+                        }
+                      ],
+                      "isPinned": true
+                    },
+                    {
+                      "queryRefs": [
+                        "Agrupacion Cuentas.NomSubrenglon"
+                      ],
+                      "isCollapsed": true,
+                      "identityKeys": [
+                        {
+                          "Column": {
+                            "Expression": {
+                              "SourceRef": {
+                                "Entity": "Pivotante"
+                              }
+                            },
+                            "Property": "NomSubrenglon"
+                          }
+                        }
+                      ],
+                      "isPinned": true
+                    },
+                    {
+                      "queryRefs": [
+                        "Agrupacion Cuentas.NombreCuenta"
+                      ],
+                      "isCollapsed": true,
+                      "isPinned": true
+                    }
+                  ],
+                  "root": {
+                    "identityValues": null
+                  }
+                }
+              ],
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "3acef8e8313130407c28": {
+            "filters": {
+              "byExpr": [
+                {
+                  "name": "e8a7f87f84cfa3ef51f3",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Pivot"
+                        }
+                      },
+                      "Property": "NomRenglon"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "f630c214ec511f96880e",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Pivot"
+                        }
+                      },
+                      "Property": "AccountName"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "b07392c6b11b5ed64873",
+                  "type": "Advanced",
+                  "expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Calculations"
+                        }
+                      },
+                      "Property": "Valor"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "df3e36fa68e2cf422298",
+                  "type": "Advanced",
+                  "expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Calculations"
+                        }
+                      },
+                      "Property": "Percentage"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "10576ac40610a7fed265",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "BusinessArea"
+                        }
+                      },
+                      "Property": "BusinessArea"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "bd48e9c04988c2c0fba8",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Calendar"
+                        }
+                      },
+                      "Property": "Year"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "2e4a95a9599ffc08d63c",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Calendar"
+                        }
+                      },
+                      "Property": "Month"
+                    }
+                  },
+                  "howCreated": 0
+                }
+              ]
+            },
+            "singleVisual": {
+              "visualType": "pivotTable",
+              "objects": {},
+              "orderBy": [
+                {
+                  "Direction": 1,
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Pivot"
+                        }
+                      },
+                      "Property": "NomRenglon"
+                    }
+                  }
+                }
+              ],
+              "activeProjections": {
+                "Columns": [
+                  {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Calendar"
+                        }
+                      },
+                      "Property": "Year"
+                    }
+                  }
+                ],
+                "Rows": [
+                  {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Pivot"
+                        }
+                      },
+                      "Property": "NomRenglon"
+                    }
+                  }
+                ]
+              },
+              "expansionStates": [
+                {
+                  "roles": [
+                    "Rows"
+                  ],
+                  "levels": [
+                    {
+                      "queryRefs": [
+                        "Sheet1.NomRenglon"
+                      ],
+                      "isCollapsed": true,
+                      "identityKeys": [
+                        {
+                          "Column": {
+                            "Expression": {
+                              "SourceRef": {
+                                "Entity": "Pivotante"
+                              }
+                            },
+                            "Property": "NomRenglon"
+                          }
+                        }
+                      ],
+                      "isPinned": true
+                    },
+                    {
+                      "queryRefs": [
+                        "Negocio Area.NegocioArea"
+                      ],
+                      "isCollapsed": true,
+                      "isPinned": true
+                    },
+                    {
+                      "queryRefs": [
+                        "Agrupacion Cuentas.NombreCuenta"
+                      ],
+                      "isCollapsed": true
+                    }
+                  ],
+                  "root": {
+                    "identityValues": null
+                  }
+                }
+              ],
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "9130f06f1e0930cc7fce": {
+            "singleVisual": {
+              "visualType": "textbox",
+              "objects": {}
+            }
+          },
+          "4e8df1b866208fc5342a": {
+            "filters": {
+              "byExpr": [
+                {
+                  "name": "249fcb9b84ab6ed74407",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Movements"
+                        }
+                      },
+                      "Property": "DateMov"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "9df24cf3bd891eb298e1",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Movements"
+                        }
+                      },
+                      "Property": "GL_ACCOUNT"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "abd7ef960a5f7a6dec08",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Account Plan"
+                        }
+                      },
+                      "Property": "Bill_Name"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "6f15325b05327e2285c6",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Movements"
+                        }
+                      },
+                      "Property": "YCHEADTX"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "02f293536789c6d99629",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Movements"
+                        }
+                      },
+                      "Property": "POSTXT"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "83e99a1f940d3464c24d",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Movements"
+                        }
+                      },
+                      "Property": "BusinessUnitCode"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "bf7dbbfe97a08cbfe39d",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Movements"
+                        }
+                      },
+                      "Property": "AC_DOC_NO"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "cf2131a8360f155b0c72",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Movements"
+                        }
+                      },
+                      "Property": "REF_DOC_NO"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "b07b4c1cd5a239db62eb",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Movements"
+                        }
+                      },
+                      "Property": "BILL_NUM"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "6afe21ae4ed49b014aa3",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Movements"
+                        }
+                      },
+                      "Property": "YCACDOCTY"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "60410b3b0354e1a26a91",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Movements"
+                        }
+                      },
+                      "Property": "DOC_CURRCY"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "6af02caaef8dc11660d8",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Movements"
+                        }
+                      },
+                      "Property": "YCUSERNAM"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "b674330e4a3eb40e129a",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Movements"
+                        }
+                      },
+                      "Property": "CREATEDON"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "e60f72d370edabbee9ac",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "BusinessArea"
+                        }
+                      },
+                      "Property": "BusinessArea"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "94b3c8d4d63b22a7f387",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "BranchOffice"
+                        }
+                      },
+                      "Property": "BranchOffice"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "e9d29d3e73b3e18ca235",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Brand"
+                        }
+                      },
+                      "Property": "Brand"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "650e8a213759ded9b35c",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Movements"
+                        }
+                      },
+                      "Property": "YCREFKEY3"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "7a5cc59ac395b107cdbd",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Movements"
+                        }
+                      },
+                      "Property": "YCREFKEY1"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "aa49ff9cda41b79c4896",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Movements"
+                        }
+                      },
+                      "Property": "YCUONR"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "9a501123ccb6c3c193e5",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Movements"
+                        }
+                      },
+                      "Property": "OI_EBELN"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "5ac10567096b8f58d54e",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Calendar"
+                        }
+                      },
+                      "Property": "Year"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "a12d584a1cbf6fb38ebe",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Calendar"
+                        }
+                      },
+                      "Property": "Month"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "688d9b1d709be9c7b462",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Combined"
+                        }
+                      },
+                      "Property": "CombinedCode"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "ace5c741ce54ed70ebe2",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Combined"
+                        }
+                      },
+                      "Property": "DocIdentificacion"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "45742e5b7063ef9c89c3",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Combined"
+                        }
+                      },
+                      "Property": "NameCombined"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "c0244bae20426383bf04",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Movements"
+                        }
+                      },
+                      "Property": "IDTRANSACT"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "bc40af95299e00da2a55",
+                  "type": "Advanced",
+                  "expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Calculations"
+                        }
+                      },
+                      "Property": "ValorReal"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "582c712b6448a678bea2",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Company"
+                        }
+                      },
+                      "Property": "Company"
+                    }
+                  },
+                  "howCreated": 0
+                }
+              ]
+            },
+            "singleVisual": {
+              "visualType": "tableEx",
+              "objects": {},
+              "orderBy": [
+                {
+                  "Direction": 1,
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Movements"
+                        }
+                      },
+                      "Property": "REF_DOC_NO"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "29c1cb6ba628a8283280": {
+            "filters": {
+              "byExpr": [
+                {
+                  "name": "bf51f29bf36904b1e1ab",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Pivot"
+                        }
+                      },
+                      "Property": "NomRenglon"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "dcd073e28cd63b7558ea",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Pivot"
+                        }
+                      },
+                      "Property": "AccountName"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "c142c4b3666806204499",
+                  "type": "Advanced",
+                  "expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Calculations"
+                        }
+                      },
+                      "Property": "Valor"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "c2d751ecb09eb090ff43",
+                  "type": "Advanced",
+                  "expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Calculations"
+                        }
+                      },
+                      "Property": "Percentage"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "bb5040efe03653ec1471",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Brand"
+                        }
+                      },
+                      "Property": "Brand"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "8e7d67615845203ccad4",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Calendar"
+                        }
+                      },
+                      "Property": "Year"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "836cd0c26f4951b70fe8",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Calendar"
+                        }
+                      },
+                      "Property": "Month"
+                    }
+                  },
+                  "howCreated": 0
+                }
+              ]
+            },
+            "singleVisual": {
+              "visualType": "pivotTable",
+              "objects": {},
+              "orderBy": [
+                {
+                  "Direction": 1,
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Pivot"
+                        }
+                      },
+                      "Property": "NomRenglon"
+                    }
+                  }
+                }
+              ],
+              "activeProjections": {
+                "Columns": [
+                  {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Calendar"
+                        }
+                      },
+                      "Property": "Year"
+                    }
+                  }
+                ],
+                "Rows": [
+                  {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Pivot"
+                        }
+                      },
+                      "Property": "NomRenglon"
+                    }
+                  }
+                ]
+              },
+              "expansionStates": [
+                {
+                  "roles": [
+                    "Rows"
+                  ],
+                  "levels": [
+                    {
+                      "queryRefs": [
+                        "Sheet1.NomRenglon"
+                      ],
+                      "isCollapsed": true,
+                      "identityKeys": [
+                        {
+                          "Column": {
+                            "Expression": {
+                              "SourceRef": {
+                                "Entity": "Pivotante"
+                              }
+                            },
+                            "Property": "NomRenglon"
+                          }
+                        }
+                      ],
+                      "isPinned": true
+                    },
+                    {
+                      "queryRefs": [
+                        "Marca.Marca"
+                      ],
+                      "isCollapsed": true,
+                      "isPinned": true
+                    },
+                    {
+                      "queryRefs": [
+                        "Agrupacion Cuentas.NombreCuenta"
+                      ],
+                      "isCollapsed": true
+                    }
+                  ],
+                  "root": {
+                    "identityValues": null
+                  }
+                }
+              ],
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "b117eac9570122b00cb7": {
+            "filters": {
+              "byExpr": [
+                {
+                  "name": "Filter349737ec2ed36cd600b8",
+                  "type": "Categorical",
+                  "filter": {
+                    "Version": 2,
+                    "From": [
+                      {
+                        "Name": "p",
+                        "Entity": "Pivot",
+                        "Type": 0
+                      }
+                    ],
+                    "Where": [
+                      {
+                        "Condition": {
+                          "Not": {
+                            "Expression": {
+                              "In": {
+                                "Expressions": [
+                                  {
+                                    "Column": {
+                                      "Expression": {
+                                        "SourceRef": {
+                                          "Source": "p"
+                                        }
+                                      },
+                                      "Property": "NomRenglon"
+                                    }
+                                  }
+                                ],
+                                "Values": [
+                                  [
+                                    {
+                                      "Literal": {
+                                        "Value": "'Revenue'"
+                                      }
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "Literal": {
+                                        "Value": "'Gross Margin'"
+                                      }
+                                    }
+                                  ],
+                                  [
+                                    {
+                                      "Literal": {
+                                        "Value": "'COGS'"
+                                      }
+                                    }
+                                  ]
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Pivot"
+                        }
+                      },
+                      "Property": "NomRenglon"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "8b68d714f03a22fecf25",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Pivot"
+                        }
+                      },
+                      "Property": "AccountName"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "702ed30a1e3c4cb10508",
+                  "type": "Advanced",
+                  "expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Calculations"
+                        }
+                      },
+                      "Property": "Valor"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "ecdc4ae29d18f8909a5c",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Movements"
+                        }
+                      },
+                      "Property": "BusinessUnitCode"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "5e88d24011193083c5be",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Calendar"
+                        }
+                      },
+                      "Property": "Year"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "fb0cc362ef75722d838b",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Calendar"
+                        }
+                      },
+                      "Property": "Month"
+                    }
+                  },
+                  "howCreated": 0
+                }
+              ]
+            },
+            "singleVisual": {
+              "visualType": "pivotTable",
+              "objects": {},
+              "orderBy": [
+                {
+                  "Direction": 1,
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Pivot"
+                        }
+                      },
+                      "Property": "NomRenglon"
+                    }
+                  }
+                }
+              ],
+              "activeProjections": {
+                "Columns": [
+                  {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Calendar"
+                        }
+                      },
+                      "Property": "Year"
+                    }
+                  }
+                ],
+                "Rows": [
+                  {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Pivot"
+                        }
+                      },
+                      "Property": "NomRenglon"
+                    }
+                  }
+                ]
+              },
+              "expansionStates": [
+                {
+                  "roles": [
+                    "Rows"
+                  ],
+                  "levels": [
+                    {
+                      "queryRefs": [
+                        "Sheet1.NomRenglon"
+                      ],
+                      "isCollapsed": true,
+                      "identityKeys": [
+                        {
+                          "Column": {
+                            "Expression": {
+                              "SourceRef": {
+                                "Entity": "Pivotante"
+                              }
+                            },
+                            "Property": "NomRenglon"
+                          }
+                        }
+                      ],
+                      "isPinned": true
+                    },
+                    {
+                      "queryRefs": [
+                        "Movimientos.UnidadNegocio"
+                      ],
+                      "isCollapsed": true,
+                      "isPinned": true
+                    },
+                    {
+                      "queryRefs": [
+                        "Agrupacion Cuentas.NombreCuenta"
+                      ],
+                      "isCollapsed": true
+                    }
+                  ],
+                  "root": {
+                    "identityValues": null
+                  }
+                }
+              ],
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "383badb143e78cc6972c": {
+            "filters": {
+              "byExpr": [
+                {
+                  "name": "0b38f0c641c96c9c97df",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Pivot"
+                        }
+                      },
+                      "Property": "NomRenglon"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "eaec304e5821cf6f4773",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Pivot"
+                        }
+                      },
+                      "Property": "AccountName"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "0f8392119c9b65f222e8",
+                  "type": "Advanced",
+                  "expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Calculations"
+                        }
+                      },
+                      "Property": "Valor"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "9e167dfa6987351ee00b",
+                  "type": "Advanced",
+                  "expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Calculations"
+                        }
+                      },
+                      "Property": "Percentage"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "168d277e7962329fde99",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Calendar"
+                        }
+                      },
+                      "Property": "Year"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "6f5df86ccd55ee23a70c",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Calendar"
+                        }
+                      },
+                      "Property": "Month"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "0ef620373a76b0fc0088",
+                  "type": "Categorical",
+                  "expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Combined"
+                        }
+                      },
+                      "Property": "NameCombined"
+                    }
+                  },
+                  "howCreated": 0
+                }
+              ]
+            },
+            "singleVisual": {
+              "visualType": "pivotTable",
+              "objects": {},
+              "orderBy": [
+                {
+                  "Direction": 1,
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Pivot"
+                        }
+                      },
+                      "Property": "NomRenglon"
+                    }
+                  }
+                }
+              ],
+              "activeProjections": {
+                "Columns": [
+                  {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Calendar"
+                        }
+                      },
+                      "Property": "Year"
+                    }
+                  }
+                ],
+                "Rows": [
+                  {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Pivot"
+                        }
+                      },
+                      "Property": "NomRenglon"
+                    }
+                  }
+                ]
+              },
+              "expansionStates": [
+                {
+                  "roles": [
+                    "Rows"
+                  ],
+                  "levels": [
+                    {
+                      "queryRefs": [
+                        "Sheet1.NomRenglon"
+                      ],
+                      "isCollapsed": true,
+                      "identityKeys": [
+                        {
+                          "Column": {
+                            "Expression": {
+                              "SourceRef": {
+                                "Entity": "Pivotante"
+                              }
+                            },
+                            "Property": "NomRenglon"
+                          }
+                        }
+                      ],
+                      "isPinned": true
+                    },
+                    {
+                      "queryRefs": [
+                        "Tercero.NomTercero"
+                      ],
+                      "isCollapsed": true,
+                      "isPinned": true
+                    },
+                    {
+                      "queryRefs": [
+                        "Agrupacion Cuentas.NombreCuenta"
+                      ],
+                      "isCollapsed": true
+                    }
+                  ],
+                  "root": {
+                    "identityValues": null
+                  }
+                }
+              ]
+            }
+          },
+          "b9f629faaa0011013b9a": {
+            "singleVisual": {
+              "visualType": "textbox",
+              "objects": {}
+            }
+          },
+          "91b9fe858bbd86950143": {
+            "singleVisual": {
+              "visualType": "bookmarkNavigator",
+              "objects": {}
+            }
+          }
+        },
+        "visualContainerGroups": {
+          "1c07772d4e890dc43ebc": {
+            "isHidden": true
+          },
+          "5db3f8006123c61a9258": {
+            "isHidden": true
+          }
+        }
+      }
+    },
+    "objects": {
+      "merge": {
+        "outspacePane": [
+          {
+            "properties": {
+              "expanded": {
+                "expr": {
+                  "Literal": {
+                    "Value": "false"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}
