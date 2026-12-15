@@ -86,9 +86,9 @@ table Movements
 			        YCUSERNAM as Username,
 			        YC_CREDIT as VendorCode
 			    from
-			        production.global_financial.apac_movements_pl
+			        development.global_financial_temp.apac_movements_pl
 			    ",
-			    Source = Value.NativeQuery(Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/endpoints/56331f81eb9c80ef", [Catalog="reporting_dev", Database=null, EnableAutomaticProxyDiscovery=null]){[Name="reporting_dev",Kind="Database"]}[Data], Query, null, [EnableFolding=true]),
+			    Source = Value.NativeQuery(Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/endpoints/56331f81eb9c80ef", [Catalog="development", Database=null, EnableAutomaticProxyDiscovery=null]){[Name="development",Kind="Database"]}[Data], Query, null, [EnableFolding=true]),
 			    #"Country filter" = Table.SelectRows(Source, each (List.Contains(Company_Code_List, [CompanyCode]))),
 			    #"Filtered Rows" = Table.SelectRows(#"Country filter", each ([IncrementalDate] >= DateKey(RangeStart) and [IncrementalDate] < DateKey(RangeEnd)) ),
 			    #"Added Custom" = Table.AddColumn(#"Filtered Rows", "Country_BusinessUnitCode", each [Country]&"_"&[BusinessUnitCode]),
@@ -153,7 +153,7 @@ table Movements
 
 	column LocaltoGBP = DIVIDE(Movements[Value],RELATED(cmp_rates_cube[S_SDATA]))
 		lineageTag: 46d8ecd5-52eb-4ce0-80ed-244e4dd2dc41
-		summarizeBy: sum
+		summarizeBy: none
 
 		annotation SummarizationSetBy = Automatic
 
@@ -258,7 +258,7 @@ table Movements
 
 		annotation SummarizationSetBy = Automatic
 
-	column Currency_YM = "SGD"&LEFT(Movements[PostingDate], 4)
+	column Currency_YM = "SGD"&LEFT(Movements[PostingDate], 4)&"."&MID(Movements[PostingDate], 5,2)
 		lineageTag: e44b3fe6-f7c4-45f0-8e26-2ca0ad13ea8a
 		summarizeBy: none
 
@@ -767,9 +767,9 @@ table Movements
 				        YCUSERNAM as Username,
 				        YC_CREDIT as VendorCode
 				    from
-				        production.global_financial.apac_movements_pl
+				        development.global_financial_temp.apac_movements_pl
 				    ",
-				    Source = Value.NativeQuery(Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/endpoints/56331f81eb9c80ef", [Catalog="reporting_dev", Database=null, EnableAutomaticProxyDiscovery=null]){[Name="reporting_dev",Kind="Database"]}[Data], Query, null, [EnableFolding=true]),
+				    Source = Value.NativeQuery(Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/endpoints/56331f81eb9c80ef", [Catalog="development", Database=null, EnableAutomaticProxyDiscovery=null]){[Name="development",Kind="Database"]}[Data], Query, null, [EnableFolding=true]),
 				    #"Country filter" = Table.SelectRows(Source, each (List.Contains(Company_Code_List, [CompanyCode]))),
 				    #"Filtered Rows" = Table.SelectRows(#"Country filter", each ([IncrementalDate] >= DateKey(RangeStart) and [IncrementalDate] < DateKey(RangeEnd)) ),
 				    #"Added Custom" = Table.AddColumn(#"Filtered Rows", "Country_BusinessUnitCode", each [Country]&"_"&[BusinessUnitCode]),
