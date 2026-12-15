@@ -9,8 +9,21 @@ table Movimientos
 		incrementalPeriods: 3
 		pollingExpression = let MaxModifiedTimestamp = List.Max(Movimientos[ModifiedTimestamp]), accountForNull = if MaxModifiedTimestamp = null then #datetime(1901, 01, 01, 00, 00, 00) else MaxModifiedTimestamp in accountForNull
 		sourceExpression =
+			// CDC
+			// let
+			//     Source = Value.NativeQuery(Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog="reporting", Database=null, EnableAutomaticProxyDiscovery=null]){[Name="reporting",Kind="Database"]}[Data], "SELECT * FROM  emea_fi_reporting.emea_movements_pl_vw", null, [EnableFolding=true]),
+			//     #"Changed Type" = Table.TransformColumnTypes(Source,{{"CREATEDON", Int64.Type}}),
+			//     #"Filtered Rows" = Table.SelectRows(#"Changed Type", each ([CREATEDON] >= DateKey(RangeStart) and [CREATEDON] < DateKey(RangeEnd))),
+			//     #"Country Filter" = Table.SelectRows(#"Filtered Rows", each ([Country] = "Finland Distribution" or [Country] = "Finland Retail")),
+			//     #"Country_Business Unit Code" = Table.AddColumn(#"Country Filter", "Country_BusinessUnitCode", each [Country]&"_"&[BusinessUnitCode]),
+			//     #"Added Custom" = Table.AddColumn(#"Country_Business Unit Code", "Country_KeyLink_Weekly", each [Country]&"_"&[KeyLink_Weekly]),
+			//     #"Added Custom1" = Table.AddColumn(#"Added Custom", "Country_GL_Account", each [Country]&"_"&[C_GL_Account])
+			// in
+			//     #"Added Custom1"
+			
+			//BDC
 			let
-			    Source = Value.NativeQuery(Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog="reporting", Database=null, EnableAutomaticProxyDiscovery=null]){[Name="reporting",Kind="Database"]}[Data], "SELECT * FROM  emea_fi_reporting.emea_movements_pl_vw", null, [EnableFolding=true]),
+			    Source = Value.NativeQuery(Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog="development", Database=null, EnableAutomaticProxyDiscovery=null]){[Name="development",Kind="Database"]}[Data], "SELECT * FROM  global_financial_temp.emea_movements_pl", null, [EnableFolding=true]),
 			    #"Changed Type" = Table.TransformColumnTypes(Source,{{"CREATEDON", Int64.Type}}),
 			    #"Filtered Rows" = Table.SelectRows(#"Changed Type", each ([CREATEDON] >= DateKey(RangeStart) and [CREATEDON] < DateKey(RangeEnd))),
 			    #"Country Filter" = Table.SelectRows(#"Filtered Rows", each ([Country] = "Finland Distribution" or [Country] = "Finland Retail")),
@@ -551,8 +564,21 @@ table Movimientos
 	partition Movimientos = m
 		mode: import
 		source =
+				// CDC
+				// let
+				//     Source = Value.NativeQuery(Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog="reporting", Database=null, EnableAutomaticProxyDiscovery=null]){[Name="reporting",Kind="Database"]}[Data], "SELECT * FROM  emea_fi_reporting.emea_movements_pl_vw", null, [EnableFolding=true]),
+				//     #"Changed Type" = Table.TransformColumnTypes(Source,{{"CREATEDON", Int64.Type}}),
+				//     #"Filtered Rows" = Table.SelectRows(#"Changed Type", each ([CREATEDON] >= DateKey(RangeStart) and [CREATEDON] < DateKey(RangeEnd))),
+				//     #"Country Filter" = Table.SelectRows(#"Filtered Rows", each ([Country] = "Finland Distribution" or [Country] = "Finland Retail")),
+				//     #"Country_Business Unit Code" = Table.AddColumn(#"Country Filter", "Country_BusinessUnitCode", each [Country]&"_"&[BusinessUnitCode]),
+				//     #"Added Custom" = Table.AddColumn(#"Country_Business Unit Code", "Country_KeyLink_Weekly", each [Country]&"_"&[KeyLink_Weekly]),
+				//     #"Added Custom1" = Table.AddColumn(#"Added Custom", "Country_GL_Account", each [Country]&"_"&[C_GL_Account])
+				// in
+				//     #"Added Custom1"
+				
+				//BDC
 				let
-				    Source = Value.NativeQuery(Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog="reporting", Database=null, EnableAutomaticProxyDiscovery=null]){[Name="reporting",Kind="Database"]}[Data], "SELECT * FROM  emea_fi_reporting.emea_movements_pl_vw", null, [EnableFolding=true]),
+				    Source = Value.NativeQuery(Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog="development", Database=null, EnableAutomaticProxyDiscovery=null]){[Name="development",Kind="Database"]}[Data], "SELECT * FROM  global_financial_temp.emea_movements_pl", null, [EnableFolding=true]),
 				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"CREATEDON", Int64.Type}}),
 				    #"Filtered Rows" = Table.SelectRows(#"Changed Type", each ([CREATEDON] >= DateKey(RangeStart) and [CREATEDON] < DateKey(RangeEnd))),
 				    #"Country Filter" = Table.SelectRows(#"Filtered Rows", each ([Country] = "Finland Distribution" or [Country] = "Finland Retail")),
@@ -562,7 +588,7 @@ table Movimientos
 				in
 				    #"Added Custom1"
 
-	annotation PBI_ResultType = Exception
+	annotation PBI_ResultType = Table
 
 	annotation PBI_NavigationStepName = Navigation
 
