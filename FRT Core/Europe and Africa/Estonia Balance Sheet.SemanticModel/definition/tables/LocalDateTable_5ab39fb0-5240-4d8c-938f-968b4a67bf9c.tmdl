@@ -1,12 +1,12 @@
-table LocalDateTable_4e6dfc10-438e-4139-bd67-6c641c85824d
+table LocalDateTable_5ab39fb0-5240-4d8c-938f-968b4a67bf9c
 	isHidden
 	showAsVariationsOnly
-	lineageTag: f46914dc-5fb5-42de-8115-833f0cbceb92
+	lineageTag: af94daae-7c4e-4e3d-91ab-d7c05ecebd05
 
 	column Date
 		dataType: dateTime
 		isHidden
-		lineageTag: 491fa567-9557-45e4-92db-8243cba354c3
+		lineageTag: d9e1833f-7884-43d5-9ed9-eacfedf63367
 		dataCategory: PaddedDateTableDates
 		summarizeBy: none
 		isNameInferred
@@ -17,7 +17,7 @@ table LocalDateTable_4e6dfc10-438e-4139-bd67-6c641c85824d
 	column Year = YEAR([Date])
 		dataType: int64
 		isHidden
-		lineageTag: 21114795-d03c-4ba9-8788-0211cd371652
+		lineageTag: 13a30a43-5b19-490e-b878-d3333e1e962c
 		dataCategory: Years
 		summarizeBy: none
 
@@ -28,7 +28,7 @@ table LocalDateTable_4e6dfc10-438e-4139-bd67-6c641c85824d
 	column MonthNo = MONTH([Date])
 		dataType: int64
 		isHidden
-		lineageTag: 9e09f7ca-7e0c-4338-a967-56e1b79b4878
+		lineageTag: 0d402e9c-3f4b-4231-8bb4-98c5e5a4e7a9
 		dataCategory: MonthOfYear
 		summarizeBy: none
 
@@ -39,7 +39,7 @@ table LocalDateTable_4e6dfc10-438e-4139-bd67-6c641c85824d
 	column Month = FORMAT([Date], "MMMM")
 		dataType: string
 		isHidden
-		lineageTag: 137b712f-f9a1-4d1e-bf63-7b6dda0cb273
+		lineageTag: d0f8d6e4-d36f-4c4c-b65c-68c2377eeebe
 		dataCategory: Months
 		summarizeBy: none
 		sortByColumn: MonthNo
@@ -51,7 +51,7 @@ table LocalDateTable_4e6dfc10-438e-4139-bd67-6c641c85824d
 	column QuarterNo = INT(([MonthNo] + 2) / 3)
 		dataType: int64
 		isHidden
-		lineageTag: 42022385-0edb-48ad-b1ef-6800bc6ea2ae
+		lineageTag: f1b61909-d2a2-4661-951d-9b1b8426196b
 		dataCategory: QuarterOfYear
 		summarizeBy: none
 
@@ -62,7 +62,7 @@ table LocalDateTable_4e6dfc10-438e-4139-bd67-6c641c85824d
 	column Quarter = "Qtr " & [QuarterNo]
 		dataType: string
 		isHidden
-		lineageTag: a9ac1ccc-18f2-43fe-b6ba-9603214e9279
+		lineageTag: bc1a28d2-3e86-42f4-9bf5-33e3042b7b0d
 		dataCategory: Quarters
 		summarizeBy: none
 		sortByColumn: QuarterNo
@@ -74,7 +74,7 @@ table LocalDateTable_4e6dfc10-438e-4139-bd67-6c641c85824d
 	column Day = DAY([Date])
 		dataType: int64
 		isHidden
-		lineageTag: df7dcb50-7e1a-45a8-a591-35f63890e328
+		lineageTag: d6e91a9e-7925-4fc2-bb6d-10ee947087d9
 		dataCategory: DayOfMonth
 		summarizeBy: none
 
@@ -83,29 +83,29 @@ table LocalDateTable_4e6dfc10-438e-4139-bd67-6c641c85824d
 		annotation TemplateId = Day
 
 	hierarchy 'Date Hierarchy'
-		lineageTag: f8d71268-9d7a-45e9-a113-4c090225ffc9
+		lineageTag: f0a507a1-3b57-4cd8-bbef-6444d42f839c
 
 		level Year
-			lineageTag: 5f5d349f-855b-441b-8fe8-8a79b25b2223
+			lineageTag: 627dbc1f-83e6-4c3d-bfb1-d75a352ad2c8
 			column: Year
 
 		level Quarter
-			lineageTag: 755a0fd2-7db5-4fe3-92cb-6bc38308e0b4
+			lineageTag: 77517fb4-1d85-4afa-b12f-8e64f19c0724
 			column: Quarter
 
 		level Month
-			lineageTag: 99edc878-4243-439c-be54-86ccfc906922
+			lineageTag: 96e3908b-82bb-49f1-b2e9-f42a703f85c1
 			column: Month
 
 		level Day
-			lineageTag: a92615f5-f202-4939-a893-054aef8935cc
+			lineageTag: e77b2e2e-7257-4df8-9a3f-fc6eb5b8d05f
 			column: Day
 
 		annotation TemplateId = DateHierarchy
 
-	partition LocalDateTable_4e6dfc10-438e-4139-bd67-6c641c85824d = calculated
+	partition LocalDateTable_5ab39fb0-5240-4d8c-938f-968b4a67bf9c = calculated
 		mode: import
-		source = Calendar(Date(Year(MIN('cmp_rates_cube'[MODIFIED_TIMESTAMP])), 1, 1), Date(Year(MAX('cmp_rates_cube'[MODIFIED_TIMESTAMP])), 12, 31))
+		source = Calendar(Date(Year(MIN('cmp_rates_cube'[END_OF_MONTH_DATE])), 1, 1), Date(Year(MAX('cmp_rates_cube'[END_OF_MONTH_DATE])), 12, 31))
 
 	annotation __PBI_LocalDateTable = true
 
