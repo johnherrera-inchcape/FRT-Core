@@ -11,7 +11,7 @@ expression ComElimination =
 
 	annotation PBI_ResultType = Table
 
-expression RangeStart = #datetime(2024, 1, 1, 0, 0, 0) meta [IsParameterQuery=true, Type="DateTime", IsParameterQueryRequired=true]
+expression RangeStart = #datetime(2000, 1, 1, 0, 0, 0) meta [IsParameterQuery=true, Type="DateTime", IsParameterQueryRequired=true]
 	lineageTag: 95cdfe91-44aa-4d41-b066-b242815df515
 	queryGroup: 'Need to Filter\Parameters'
 
@@ -19,7 +19,7 @@ expression RangeStart = #datetime(2024, 1, 1, 0, 0, 0) meta [IsParameterQuery=tr
 
 	annotation PBI_NavigationStepName = Navigation
 
-expression RangeEnd = #datetime(2025, 12, 31, 0, 0, 0) meta [IsParameterQuery=true, Type="DateTime", IsParameterQueryRequired=true]
+expression RangeEnd = #datetime(2026, 12, 31, 0, 0, 0) meta [IsParameterQuery=true, Type="DateTime", IsParameterQueryRequired=true]
 	lineageTag: 68276eee-7126-415e-8bf5-9faae21931ff
 	queryGroup: 'Need to Filter\Parameters'
 
@@ -84,18 +84,33 @@ expression Country_ = "Singapore" meta [IsParameterQuery=true, Type="Text", IsPa
 
 expression Country_Curr_Ref = ```
 		let
+		//CDC
+		//     Query = 
+		//     "
+		// select DISTINCT
+		
+		//     `CompanyCode`,
+		//     `Country`,
+		//     `LocalCurrency`,
+		//     `CountryKey`
+		
+		
+		// from
+		//     reporting.apac_fi_reporting.apac_movements_pl_vw
+		//     ",
+		
+		//BDC
 		    Query = 
 		    "
 		select DISTINCT
+		    YCSRCCC as CompanyCode,
+		    Country,
+		    LOC_CURRENCY as LocalCurrency,
+		    CountryKey
 		
-		    `CompanyCode`,
-		    `Country`,
-		    `LocalCurrency`,
-		    `CountryKey`
-		
-		
-		from
-		    reporting.apac_fi_reporting.apac_movements_pl_vw
+		 from
+		    development.global_financial_temp.apac_movements_pl
+		   
 		    ",
 		
 		    Source = Value.NativeQuery(Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog="reporting_dev", Database=null, EnableAutomaticProxyDiscovery=null]){[Name="reporting_dev",Kind="Database"]}[Data], Query, null, [EnableFolding=true]),
