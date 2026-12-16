@@ -18,21 +18,40 @@ table Company
 
 		annotation SummarizationSetBy = Automatic
 
+	column 'Company_company code' = [COMP_CODE] &"-"&Company[Company]
+		lineageTag: 24d27bf9-a288-4570-84aa-62787507b204
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
 	partition Company-7f774cd5-a396-4919-a253-54614542ff28 = m
 		mode: import
+		queryGroup: Dataflows
 		source =
+				// let
+				//     Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/endpoints/56331f81eb9c80ef", [Catalog=null, Database=null, EnableExperimentalFlagsV1_1_0=null]),
+				//     hive_metastore_Database = Source{[Name="reporting",Kind="Database"]}[Data],
+				//     global_financial_Schema = hive_metastore_Database{[Name="global_fi_reporting",Kind="Schema"]}[Data],
+				//     bic_company_text_vw_Table = global_financial_Schema{[Name="bic_company_text_vw",Kind="Table"]}[Data],
+				//     #"Merged Queries" = Table.NestedJoin(bic_company_text_vw_Table, {"COMP_CODE"}, Movements, {"CompanyCode"}, "Movimientos", JoinKind.LeftOuter),
+				//     #"Expanded Movimientos" = Table.ExpandTableColumn(#"Merged Queries", "Movimientos", {"CompanyCode"}, {"Movimientos.CompanyCode"}),
+				//     #"Filtered Rows1" = Table.SelectRows(#"Expanded Movimientos", each ([Movimientos.CompanyCode] <> null)),
+				//     #"Removed Duplicates" = Table.Distinct(#"Filtered Rows1"),
+				//     #"Removed Columns" = Table.RemoveColumns(#"Removed Duplicates",{"OHREQUID", "DATAPAKID", "RECORD", "ingested_year", "ingested_month", "ingested_date", "ingested_timestamp", "Movimientos.CompanyCode"}),
+				//     #"Appended Query" = Table.Combine({#"Removed Columns", ComElimination}),
+				//     #"Renamed Columns" = Table.RenameColumns(#"Appended Query",{{"TXTMD", "Company"}})
+				// in
+				//     #"Renamed Columns"
+				
 				let
-				    Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/endpoints/56331f81eb9c80ef", [Catalog=null, Database=null, EnableExperimentalFlagsV1_1_0=null]),
-				    hive_metastore_Database = Source{[Name="hive_metastore",Kind="Database"]}[Data],
-				    global_financial_Schema = hive_metastore_Database{[Name=DataSource,Kind="Schema"]}[Data],
-				    bic_company_text_vw_Table = global_financial_Schema{[Name="bic_company_text_vw",Kind="Table"]}[Data],
-				    #"Merged Queries" = Table.NestedJoin(bic_company_text_vw_Table, {"COMP_CODE"}, Movements, {"YCSRCCC"}, "Movimientos", JoinKind.LeftOuter),
-				    #"Expanded Movimientos" = Table.ExpandTableColumn(#"Merged Queries", "Movimientos", {"YCSRCCC"}, {"Movimientos.YCSRCCC"}),
-				    #"Filtered Rows1" = Table.SelectRows(#"Expanded Movimientos", each ([Movimientos.YCSRCCC] <> null)),
-				    #"Removed Duplicates" = Table.Distinct(#"Filtered Rows1"),
-				    #"Removed Columns" = Table.RemoveColumns(#"Removed Duplicates",{"OHREQUID", "DATAPAKID", "RECORD", "ingested_year", "ingested_month", "ingested_date", "ingested_timestamp", "Movimientos.YCSRCCC"}),
-				    #"Appended Query" = Table.Combine({#"Removed Columns", ComElimination}),
-				    #"Renamed Columns" = Table.RenameColumns(#"Appended Query",{{"TXTMD", "Company"}})
+				    Source = PowerPlatform.Dataflows([]),
+				    Workspaces = Source{[Id="Workspaces"]}[Data],
+				    #"15620b26-8f27-4f67-a7a7-022c78561548" = Workspaces{[workspaceId="15620b26-8f27-4f67-a7a7-022c78561548"]}[Data],
+				    #"09dc0f82-81db-4ffa-80bf-d811e72baf46" = #"15620b26-8f27-4f67-a7a7-022c78561548"{[dataflowId="09dc0f82-81db-4ffa-80bf-d811e72baf46"]}[Data],
+				    bic_company_text_vw_ = #"09dc0f82-81db-4ffa-80bf-d811e72baf46"{[entity="bic_company_text_vw",version=""]}[Data],
+				    #"Filtered Rows" = Table.SelectRows(bic_company_text_vw_, each (List.Contains(Company_Code_List, [COMP_CODE]))),
+				    #"Removed Duplicates" = Table.Distinct(#"Filtered Rows"),
+				    #"Renamed Columns" = Table.RenameColumns(#"Removed Duplicates",{{"TXTMD", "Company"}})
 				in
 				    #"Renamed Columns"
 

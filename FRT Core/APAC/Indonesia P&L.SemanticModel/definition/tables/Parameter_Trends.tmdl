@@ -1,0 +1,49 @@
+table Parameter_Trends
+	lineageTag: 6c78c8ff-c9bf-4c1a-85b5-9219c436f2f8
+
+	column Trends
+		lineageTag: a10d9002-bc9a-4b30-ac8c-d920b80801fd
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Trends Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Trends Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Trends Fields'
+		isHidden
+		lineageTag: 808f065c-e918-443b-b99e-57ac696e9396
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Trends Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Trends Order'
+		isHidden
+		formatString: 0
+		lineageTag: ec69837b-ef00-49d6-ab0b-da0f4b1a8f71
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Parameter_Trends = calculated
+		mode: import
+		source =
+				{
+				    ("Trend Value", NAMEOF('Calculations'[Valor_AMD2]), 0),
+				    ("Trend Percentage", NAMEOF('Calculations'[Percentage_AMD2]), 1),
+				    ("Trend Accumulated", NAMEOF('Calculations'[VALOR_YTD_AMD2]), 2)
+				}
+
+	annotation PBI_Id = a5b8b5913c384e159f477b487b085610
+

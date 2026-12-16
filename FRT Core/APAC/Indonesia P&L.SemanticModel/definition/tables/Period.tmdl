@@ -36,14 +36,26 @@ table Period
 
 	partition Period-11a33e40-1241-45ed-8701-aa28c3ff3187 = m
 		mode: import
+		queryGroup: Dataflows
 		source =
-				let
+				// let
 				
-				    Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/endpoints/56331f81eb9c80ef", [Catalog=null, Database=null, EnableExperimentalFlagsV1_1_0=null]),
-				    hive_metastore_Database = Source{[Name="hive_metastore",Kind="Database"]}[Data],
-				    global_financial_Schema = hive_metastore_Database{[Name=DataSource,Kind="Schema"]}[Data],
-				    periodos_Table = global_financial_Schema{[Name="global_period_md",Kind="Table"]}[Data],
-				    #"Removed Columns" = Table.RemoveColumns(periodos_Table,{"Mes"})
+				//     Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/endpoints/56331f81eb9c80ef", [Catalog=null, Database=null, EnableExperimentalFlagsV1_1_0=null]),
+				//     hive_metastore_Database = Source{[Name="hive_metastore",Kind="Database"]}[Data],
+				//     global_financial_Schema = hive_metastore_Database{[Name=DataSource,Kind="Schema"]}[Data],
+				//     periodos_Table = global_financial_Schema{[Name="global_period_md",Kind="Table"]}[Data],
+				//     #"Removed Columns" = Table.RemoveColumns(periodos_Table,{"Mes"})
+				// in
+				//     #"Removed Columns"
+				
+				
+				let
+				    Source = PowerPlatform.Dataflows(null),
+				    Workspaces = Source{[Id="Workspaces"]}[Data],
+				    #"d1162523-3306-4a17-9150-d37c3d3da67f" = Workspaces{[workspaceId="d1162523-3306-4a17-9150-d37c3d3da67f"]}[Data],
+				    #"02abde71-f21d-4f96-a71d-3b678fc14bd2" = #"d1162523-3306-4a17-9150-d37c3d3da67f"{[dataflowId="02abde71-f21d-4f96-a71d-3b678fc14bd2"]}[Data],
+				    stg_BS_Period_ = #"02abde71-f21d-4f96-a71d-3b678fc14bd2"{[entity="stg_BS_Period",version=""]}[Data],
+				    #"Removed Columns" = Table.RemoveColumns(stg_BS_Period_,{"Mes"})
 				in
 				    #"Removed Columns"
 

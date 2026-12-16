@@ -1,17 +1,29 @@
 table Target
 	lineageTag: e0f93091-6d0a-4c00-9cd8-ad84152ad642
 
-	column Target
-		lineageTag: 5fb093a2-cbee-490f-be3f-35c585281bb6
+	column Value/Forecast
+		lineageTag: 1e34d386-5dad-4e71-8aa2-b25bada65312
 		summarizeBy: none
 		isNameInferred
-		sourceColumn: [Target]
+		sourceColumn: Movements[Value/Forecast]
+		sortByColumn: ForecastVersion2_Index
+
+		annotation SummarizationSetBy = Automatic
+
+	column ForecastVersion2_Index
+		formatString: 0
+		lineageTag: 2d90965d-0c81-475c-9e18-824d46c28d5e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: Movements[ForecastVersion2_Index]
 
 		annotation SummarizationSetBy = Automatic
 
 	partition Target-eae73613-1bfb-4139-bf9a-77952d1724e1 = calculated
 		mode: import
-		source = DISTINCT(SELECTCOLUMNS(Movements,"Target",Movements[Target_Name]))
+		source =
+				
+				SUMMARIZE(Movements, Movements[Value/Forecast], Movements[ForecastVersion2_Index])
 
 	annotation PBI_Id = 29dbef451f8d437581b7b4c190139df7
 

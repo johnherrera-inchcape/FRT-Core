@@ -1,0 +1,1328 @@
+//  MEASURE 'Calculations'[Measure]
+DEFINE
+    MEASURE 'Calculations'[Valor] = VAR _Selected = SELECTEDVALUE(Pivot[NomRenglon])
+ RETURN
+if(ISFILTERED('Currency Conversion'[Currency]),
+        SWITCH(TRUE(),
+                VALUES('Currency Conversion'[Currency])="GBP",
+                    
+                    //GBP
+                IF(
+                    _Selected IN {
+                        "Revenue", 
+                        "Gross Margin", 
+                        "Finance_Income", 
+                        "Profit Before Tax", 
+                        "Operation Profit", 
+                        "Net Profit"
+                    },
+                    -SUM(Movements[LocaltoGBP]),
+                    SUM(Movements[LocaltoGBP])
+                ),
+                    
+                    //LC
+                IF(
+                    _Selected IN {
+                        "Revenue", 
+                        "Gross Margin", 
+                        "Finance_Income", 
+                        "Profit Before Tax", 
+                        "Operation Profit", 
+                        "Net Profit"
+                    },
+                    -SUM(Movements[Value]),
+                    SUM(Movements[Value])
+
+            )
+))
+    MEASURE 'Calculations'[Percentage] = VAR TotalRevenue =
+    CALCULATE (
+        SUM ( Movements[Value] ) / 1,
+        Pivot[NomRenglon] = "Revenue",
+        REMOVEFILTERS ( Pivot )
+    )
+RETURN
+    ABS (
+        DIVIDE (
+            [ValorPesos],
+            TotalRevenue
+        )
+    )
+    MEASURE 'Calculations'[Revenue Trend] = CALCULATE(if(SELECTEDVALUE('Currency Conversion'[Currency])="GBP",
+                            sum(Movements[LocaltoGBP])/-1,
+                            sum(Movements[Value])/-1), Pivot[NomRenglon]="Revenue")
+    MEASURE 'Calculations'[Revenue percentage] = Var AccumRevenueCurrent= 
+    if([Revenue Trend]<>BLANK(),
+        CALCULATE( [Revenue Trend],
+                    FILTER(
+                        ALLSELECTED(Movements),
+                            AND(Movements[FISCPER3]<= max(Movements[FISCPER3]),
+                                AND(Movements[FISCPER3] <> BLANK(), 
+                                 Movements[FISCYEAR] = max(Movements[FISCYEAR])
+                            )
+                        )
+                    )
+        )
+    )
+
+Var AccumRevenuePrevious= 
+    if([Revenue Trend]<>BLANK(),
+        CALCULATE( [Revenue Trend],
+                    FILTER(
+                        ALLSELECTED(Movements),
+                            AND(Movements[FISCPER3]< max(Movements[FISCPER3]),
+                                AND(Movements[FISCPER3] <> BLANK(), 
+                                 Movements[FISCYEAR] = max(Movements[FISCYEAR])
+                            )
+                        )
+                    )
+        )
+    )    
+return 
+AccumRevenueCurrent- AccumRevenuePrevious
+    MEASURE 'Calculations'[Revenue Accum Trend] = IF([Revenue Trend]<>BLANK(),
+CALCULATE([Revenue Trend],
+                FILTER(
+                        ALLSELECTED(Movements),
+                        AND(Movements[FISCPER3]<= max(Movements[FISCPER3]),
+                            AND(Movements[FISCPER3]<>BLANK(),
+                                Movements[AOPYear]=max(Movements[AOPYear])
+                                )
+                        )    
+                    )
+                
+)     
+)
+    MEASURE 'Calculations'[COGS Trend] = CALCULATE(if(SELECTEDVALUE('Currency Conversion'[Currency])="GBP",
+                        sum(Movements[LocaltoGBP])/1,
+                        sum(Movements[Value])/1), Pivot[NomRenglon]="COGS")
+    MEASURE 'Calculations'[COGS Percentage] = Var TotalRevenue = CALCULATE(sum(Movements[Value])/1, Pivot[NomRenglon]="Revenue" ,REMOVEFILTERS(Pivot)) 
+return Abs(Divide(CALCULATE(sum(Movements[Value])/1, Pivot[NomRenglon]="COGS") ,TotalRevenue))
+    MEASURE 'Calculations'[COGS Accum Trend] = IF([COGS Trend]<>BLANK(),
+CALCULATE([COGS Trend],
+                FILTER(
+                        ALLSELECTED(Movements),
+                        AND(Movements[FISCPER3]<= max(Movements[FISCPER3]),
+                            AND(Movements[FISCPER3]<>BLANK(),
+                                Movements[AOPYear]=max(Movements[AOPYear])
+                                )
+                        )    
+                    )
+                
+)     
+)
+    MEASURE 'Calculations'[Trend] = if( ISFILTERED(Pivot[NomRenglon]) && ISFILTERED('Trend Line'[Trend]),
+        SWITCH(TRUE(),
+                VALUES(Pivot[NomRenglon])="Revenue", 
+                        SWITCH( TRUE(),
+                                    VALUES('Trend Line'[Trend])="Valor",[Revenue Trend], 
+                                    VALUES('Trend Line'[Trend])="Accumulated",[Revenue Accum Trend], 
+                                    VALUES('Trend Line'[Trend])="Percentage",[Revenue percentage], 
+                                    [Revenue Trend]
+                        ),
+                VALUES(Pivot[NomRenglon])="COGS",
+                         SWITCH( TRUE(),
+                                    VALUES('Trend Line'[Trend])="Valor",[COGS Trend], 
+                                    VALUES('Trend Line'[Trend])="Accumulated",[COGS Accum TrenD], 
+                                    VALUES('Trend Line'[Trend])="Percentage",[COGS Percentage], 
+                                    [COGS Trend]
+                        ),
+                VALUES(Pivot[NomRenglon])="Gross Margin",
+                         SWITCH( TRUE(),
+                                    VALUES('Trend Line'[Trend])="Valor",[GM Trend], 
+                                    VALUES('Trend Line'[Trend])="Accumulated",[GM Accum TrenD], 
+                                    VALUES('Trend Line'[Trend])="Percentage",[GM Percentage], 
+                                    [GM Trend]
+                        ),
+                VALUES(Pivot[NomRenglon])="Net Operating Expenses",
+                         SWITCH( TRUE(),
+                                    VALUES('Trend Line'[Trend])="Valor",[OVH Trend], 
+                                    VALUES('Trend Line'[Trend])="Accumulated",[OVH Accum TrenD], 
+                                    VALUES('Trend Line'[Trend])="Percentage",[OVH Percentage], 
+                                    [OVH Trend]
+                        ),
+                VALUES(Pivot[NomRenglon])="Operation Profit",
+                         SWITCH( TRUE(),
+                                    VALUES('Trend Line'[Trend])="Valor",[OP Trend], 
+                                    VALUES('Trend Line'[Trend])="Accumulated",[OP Accum TrenD], 
+                                    VALUES('Trend Line'[Trend])="Percentage",[OP Percentage], 
+                                    [OP Trend]
+                        ),
+                VALUES(Pivot[NomRenglon])="Finance_Costs",
+                         SWITCH( TRUE(),
+                                    VALUES('Trend Line'[Trend])="Valor",[FIN_COS Trend], 
+                                    VALUES('Trend Line'[Trend])="Accumulated",[FIN_COS Accum TrenD], 
+                                    VALUES('Trend Line'[Trend])="Percentage",[FIN_COS Percentage], 
+                                    [FIN_COS Trend]
+                        ),
+                VALUES(Pivot[NomRenglon])="Finance_Income",
+                         SWITCH( TRUE(),
+                                    VALUES('Trend Line'[Trend])="Valor",[FIN_INC Trend], 
+                                    VALUES('Trend Line'[Trend])="Accumulated",[FIN_INC Accum TrenD], 
+                                    VALUES('Trend Line'[Trend])="Percentage",[FIN_INC Percentage], 
+                                    [FIN_INC Trend]
+                        ),
+                VALUES(Pivot[NomRenglon])="Profit Before Tax",
+                         SWITCH( TRUE(),
+                                    VALUES('Trend Line'[Trend])="Valor",[PBT Trend], 
+                                    VALUES('Trend Line'[Trend])="Accumulated",[PBT Accum TrenD], 
+                                    VALUES('Trend Line'[Trend])="Percentage",[PBT Percentage], 
+                                    [PBT Trend]
+                        ),
+                VALUES(Pivot[NomRenglon])="Tax",
+                         SWITCH( TRUE(),
+                                    VALUES('Trend Line'[Trend])="Valor",[Tax Trend], 
+                                    VALUES('Trend Line'[Trend])="Accumulated",[Tax Accum TrenD], 
+                                    VALUES('Trend Line'[Trend])="Percentage",[Tax Percentage], 
+                                    [Tax Trend]
+                        ),
+                VALUES(Pivot[NomRenglon])="Net Profit",
+                         SWITCH( TRUE(),
+                                    VALUES('Trend Line'[Trend])="Value",[NetProfit Trend], 
+                                    VALUES('Trend Line'[Trend])="Accumulated",[NetProfit Accum TrenD], 
+                                    VALUES('Trend Line'[Trend])="Percentage",[NetProfit Percentage], 
+                                    [NetProfit Trend]
+                        )
+
+        )
+                        
+)
+    MEASURE 'Calculations'[GM Trend] = CALCULATE(if(SELECTEDVALUE('Currency Conversion'[Currency])="GBP",
+                                    sum(Movements[LocaltoGBP])/-1,
+                                    sum(Movements[Value])/-1), Pivot[NomRenglon]="Gross Margin")
+    MEASURE 'Calculations'[GM Accum TrenD] = IF([GM Trend]<>BLANK(),
+CALCULATE([GM Trend],
+                FILTER(
+                        ALLSELECTED(Movements),
+                        AND(Movements[FISCPER3]<= max(Movements[FISCPER3]),
+                            AND(Movements[FISCPER3]<>BLANK(),
+                                Movements[AOPYear]=max(Movements[AOPYear])
+                                )
+                        )    
+                    )
+                
+)     
+)
+    MEASURE 'Calculations'[GM Percentage] = Var TotalRevenue = CALCULATE(sum(Movements[Value])/1, Pivot[NomRenglon]="Revenue" ,REMOVEFILTERS(Pivot))
+return Abs(Divide(CALCULATE(sum(Movements[Value])/-1, Pivot[NomRenglon]="Gross Margin"),TotalRevenue))
+    MEASURE 'Calculations'[OVH Trend] = CALCULATE(if(SELECTEDVALUE('Currency Conversion'[Currency])="GBP",
+                            sum(Movements[LocaltoGBP])/1,
+                            sum(Movements[Value])/1), Pivot[NomRenglon]="Net Operating Expenses")
+    MEASURE 'Calculations'[OVH Accum TrenD] = IF([OVH Trend]<>BLANK(),
+CALCULATE([OVH Trend],
+                FILTER(
+                        ALLSELECTED(Movements),
+                        AND(Movements[FISCPER3]<= max(Movements[FISCPER3]),
+                            AND(Movements[FISCPER3]<>BLANK(),
+                                Movements[AOPYear]=max(Movements[AOPYear])
+                                )
+                        )    
+                    )
+                
+)     
+)
+    MEASURE 'Calculations'[OVH Percentage] = Var TotalRevenue = CALCULATE(sum(Movements[Value])/1, Pivot[NomRenglon]="Revenue" ,REMOVEFILTERS(Pivot)) 
+return Abs(Divide(CALCULATE(sum(Movements[Value])/1, Pivot[NomRenglon]="Net Operating Expenses"),TotalRevenue))
+    MEASURE 'Calculations'[OP Trend] = CALCULATE(if(SELECTEDVALUE('Currency Conversion'[Currency])="GBP",
+                            sum(Movements[LocaltoGBP])/-1,
+                             sum(Movements[Value])/-1), Pivot[NomRenglon]="Operation Profit")
+    MEASURE 'Calculations'[OP Accum TrenD] = IF([OP Trend]<>BLANK(),
+CALCULATE([OP Trend],
+                FILTER(
+                        ALLSELECTED(Movements),
+                        AND(Movements[FISCPER3]<= max(Movements[FISCPER3]),
+                            AND(Movements[FISCPER3]<>BLANK(),
+                                Movements[AOPYear]=max(Movements[AOPYear])
+                                )
+                        )    
+                    )
+                
+)     
+)
+    MEASURE 'Calculations'[OP Percentage] = Var TotalRevenue = CALCULATE(sum(Movements[Value])/1, Pivot[NomRenglon]="Revenue" ,REMOVEFILTERS(Pivot)) 
+return Abs(Divide(CALCULATE(sum(Movements[Value])/1,Pivot[NomRenglon]="Operation Profit"),TotalRevenue))
+    MEASURE 'Calculations'[FIN_COS Trend] = CALCULATE(if(SELECTEDVALUE('Currency Conversion'[Currency])="GBP",
+                            sum(Movements[LocaltoGBP])/1,
+                            sum(Movements[Value])/1), Pivot[NomRenglon]="Finance_Costs")
+    MEASURE 'Calculations'[FIN_COS Accum TrenD] = IF([FIN_COS Trend]<>BLANK(),
+CALCULATE([FIN_COS Trend],
+                FILTER(
+                        ALLSELECTED(Movements),
+                        AND(Movements[FISCPER3]<= max(Movements[FISCPER3]),
+                            AND(Movements[FISCPER3]<>BLANK(),
+                                Movements[AOPYear]=max(Movements[AOPYear])
+                                )
+                        )    
+                    )
+                
+)     
+)
+    MEASURE 'Calculations'[FIN_COS Percentage] = Var TotalRevenue = CALCULATE(sum(Movements[Value])/1, Pivot[NomRenglon]="Revenue" ,REMOVEFILTERS(Pivot)) 
+return Abs(Divide(CALCULATE(sum(Movements[Value])/1,Pivot[NomRenglon]="Finance_Costs"),TotalRevenue))
+    MEASURE 'Calculations'[FIN_INC Trend] = CALCULATE(if(SELECTEDVALUE('Currency Conversion'[Currency])="GBP",
+                            sum(Movements[LocaltoGBP])/-1,
+                            sum(Movements[Value])/-1), Pivot[NomRenglon]="Finance_Income")
+    MEASURE 'Calculations'[FIN_INC Accum TrenD] = IF([FIN_INC Trend]<>BLANK(),
+CALCULATE([FIN_INC Trend],
+                FILTER(
+                        ALLSELECTED(Movements),
+                        AND(Movements[FISCPER3]<= max(Movements[FISCPER3]),
+                            AND(Movements[FISCPER3]<>BLANK(),
+                                Movements[AOPYear]=max(Movements[AOPYear])
+                                )
+                        )    
+                    )
+                
+)     
+)
+    MEASURE 'Calculations'[FIN_INC Percentage] = Var TotalRevenue = CALCULATE(sum(Movements[Value])/1, Pivot[NomRenglon]="Revenue" ,REMOVEFILTERS(Pivot)) 
+return Abs(Divide(CALCULATE(sum(Movements[Value])/-1,Pivot[NomRenglon]="Finance_Income"),TotalRevenue))
+    MEASURE 'Calculations'[PBT Trend] = CALCULATE(if(selectedvalue('Currency Conversion'[Currency])="GBP",
+                            sum(Movements[LocaltoGBP])/-1,
+                            sum(Movements[Value])/-1), Pivot[NomRenglon]="Profit Before Tax")
+    MEASURE 'Calculations'[PBT Accum TrenD] = IF([PBT Trend]<>BLANK(),
+CALCULATE([PBT Trend],
+                FILTER(
+                        ALLSELECTED(Movements),
+                        AND(Movements[FISCPER3]<= max(Movements[FISCPER3]),
+                            AND(Movements[FISCPER3]<>BLANK(),
+                                Movements[AOPYear]=max(Movements[AOPYear])
+                                )
+                        )    
+                    )
+                
+)     
+)
+    MEASURE 'Calculations'[PBT Percentage] = Var TotalRevenue = CALCULATE(sum(Movements[Value])/1, Pivot[NomRenglon]="Revenue" ,REMOVEFILTERS(Pivot)) 
+return Abs(Divide(CALCULATE(sum(Movements[Value])/-1, Pivot[NomRenglon]="Profit Before Tax"),TotalRevenue))
+    MEASURE 'Calculations'[Tax Trend] = CALCULATE(if(SELECTEDVALUE('Currency Conversion'[Currency])="GBP",
+                            sum(Movements[LocaltoGBP])/1,
+                            sum(Movements[Value])/1), Pivot[NomRenglon]="Tax")
+    MEASURE 'Calculations'[Tax Accum TrenD] = IF([Tax Trend]<>BLANK(),
+CALCULATE([Tax Trend],
+                FILTER(
+                        ALLSELECTED(Movements),
+                        AND(Movements[FISCPER3]<= max(Movements[FISCPER3]),
+                            AND(Movements[FISCPER3]<>BLANK(),
+                                Movements[AOPYear]=max(Movements[AOPYear])
+                                )
+                        )    
+                    )
+                
+)     
+)
+    MEASURE 'Calculations'[Tax Percentage] = Var TotalRevenue = CALCULATE(sum(Movements[Value])/1, Pivot[NomRenglon]="Revenue" ,REMOVEFILTERS(Pivot)) 
+return Abs(Divide( CALCULATE(sum(Movements[Value])/1, Pivot[NomRenglon]="Tax"),TotalRevenue))
+    MEASURE 'Calculations'[NetProfit Trend] = CALCULATE(if(SELECTEDVALUE('Currency Conversion'[Currency])="GBP",
+                            sum(Movements[LocaltoGBP])/-1,
+                            sum(Movements[Value])/-1), Pivot[NomRenglon]="Net Profit")
+    MEASURE 'Calculations'[NetProfit Accum TrenD] = IF([NetProfit Trend]<>BLANK(),
+CALCULATE([NetProfit Trend],
+                FILTER(
+                        ALLSELECTED(Movements),
+                        AND(Movements[FISCPER3]<= max(Movements[FISCPER3]),
+                            AND(Movements[FISCPER3]<>BLANK(),
+                                Movements[AOPYear]=max(Movements[AOPYear])
+                                )
+                        )    
+                    )
+                
+)     
+)
+    MEASURE 'Calculations'[NetProfit Percentage] = Var TotalRevenue = CALCULATE(sum(Movements[Value])/1, Pivot[NomRenglon]="Revenue" ,REMOVEFILTERS(Pivot))
+return Abs(Divide(CALCULATE(sum(Movements[Value])/-1,Pivot[NomRenglon]="Net Profit"),TotalRevenue))
+    MEASURE 'Calculations'[Gross Margin] = CALCULATE (
+    IF (
+        SELECTEDVALUE ( 'Currency Conversion'[Currency] ) = "GBP",
+        - SUM ( Movements[LocaltoGBP] ) / 1,
+        - SUM ( Movements[Value] ) / 1
+    ),
+    Pivot[NomRenglon] = "Gross Margin"
+)
+    MEASURE 'Calculations'[Valor-LY] = CALCULATE([Valor]/1,SAMEPERIODLASTYEAR('Calendar'[Date] ))
+    MEASURE 'Calculations'[Variacion YoY%] = // VAR __PREV_YEAR = CALCULATE([Valor], DATEADD('Calendar'[Date] , -1, YEAR))
+// RETURN
+// 		DIVIDE([Valor] - __PREV_YEAR, __PREV_YEAR)
+DIVIDE([Actual YTD]- [Actual YTD-1], [Actual YTD-1])
+    MEASURE 'Calculations'[Actual YTD] = // VAR _UTC8 = DATEVALUE(NOW() + TIME(8, 0, 0))
+// VAR _STARTMONTH = CALCULATE(MAX('Calendar'[StartofMonth]))
+
+// RETURN
+// IF(
+//     _STARTMONTH > DATE(YEAR(_UTC8), MONTH(_UTC8), 1),
+//     BLANK(),
+    CALCULATE(
+        [Valor_AMD2], 
+        DATESYTD(
+            'Calendar'[Date],
+            "12/31"
+        )
+    )
+// )
+    MEASURE 'Calculations'[Actual YTD-1] = CALCULATE (
+    [Actual YTD],
+    SAMEPERIODLASTYEAR ( 'Calendar'[Date] )
+)
+    MEASURE 'Calculations'[Variacion PBT] = // var Valor = 
+// CALCULATE(
+//     if(SELECTEDVALUE('Currency Conversion'[Currency])="GBP",
+//         SUM(Movements[LocaltoGBP]),
+//         SUM(Movements[Value])
+//     ), 
+//     or(Pivot[NomRenglon]="Gross Margin",
+//         or(Pivot[NomRenglon]="Net Operating Expenses",
+//                 or(Pivot[NomRenglon]="Finance_Costs",
+//                     Pivot[NomRenglon]="Finance_Income")))
+// )
+
+// return
+//     -Valor
+
+
+CALCULATE(
+    [Valor_AMD2],
+    GL_Group_Header[Group] IN  {"Gross Margin", "Net Operating Expenses", "Net Finance Costs"}
+)
+    MEASURE 'Calculations'[Actual Mes-1] = CALCULATE (
+    [Valor_AMD2],
+    DATEADD (
+        'Calendar'[Date] ,
+        -1,
+        MONTH
+    )
+)
+    MEASURE 'Calculations'[Actual M-1Y] = CALCULATE (
+    [Valor_AMD2],
+    DATEADD (
+        'Calendar'[Date] ,
+        -1,
+        YEAR
+    )
+)
+    MEASURE 'Calculations'[PBT] = - CALCULATE (
+    IF (
+        SELECTEDVALUE ( 'Currency Conversion'[Currency] ) = "GBP",
+        SUM ( Movements[LocaltoGBP] ) / 1,
+        SUM ( Movements[Value] )
+    ),
+    Pivot[NomRenglon] = "Profit Before Tax"
+)
+    MEASURE 'Calculations'[Trend Value] = if( ISFILTERED(Pivot[NomRenglon]),
+        SWITCH(TRUE(),
+                VALUES(Pivot[NomRenglon])="Revenue", [Revenue Trend],
+                VALUES(Pivot[NomRenglon])="COGS", [COGS Trend], 
+                VALUES(Pivot[NomRenglon])="Gross Margin",[GM Trend], 
+                VALUES(Pivot[NomRenglon])="Net Operating Expenses",[OVH Trend], 
+                VALUES(Pivot[NomRenglon])="Operation Profit",[OP Trend], 
+                VALUES(Pivot[NomRenglon])="Finance_Costs",[FIN_COS Trend], 
+                VALUES(Pivot[NomRenglon])="Finance_Income",[FIN_INC Trend], 
+                VALUES(Pivot[NomRenglon])="Profit Before Tax",[PBT Trend], 
+                VALUES(Pivot[NomRenglon])="Tax",[Tax Trend], 
+                VALUES(Pivot[NomRenglon])="Net Profit",[NetProfit Trend]
+
+        )
+                        
+)
+    MEASURE 'Calculations'[Trend Percentage] = if( ISFILTERED(Pivot[NomRenglon]),
+        SWITCH(TRUE(),
+                //VALUES(Pivotante[NomRenglon])="Revenue", [Revenue percentage],
+                VALUES(Pivot[NomRenglon])="COGS", [COGS Percentage], 
+                VALUES(Pivot[NomRenglon])="Gross Margin",[GM Percentage], 
+                VALUES(Pivot[NomRenglon])="Net Operating Expenses",[OVH Percentage], 
+                VALUES(Pivot[NomRenglon])="Operation Profit",[OP Percentage], 
+                VALUES(Pivot[NomRenglon])="Finance_Costs",[FIN_COS Percentage], 
+                VALUES(Pivot[NomRenglon])="Finance_Income",[FIN_INC Percentage], 
+                VALUES(Pivot[NomRenglon])="Profit Before Tax",[PBT Percentage], 
+                VALUES(Pivot[NomRenglon])="Tax",[Tax Percentage], 
+                VALUES(Pivot[NomRenglon])="Net Profit",[NetProfit Percentage]
+
+        )
+                        
+)
+    MEASURE 'Calculations'[Trend Accumulated] = if( ISFILTERED(Pivot[NomRenglon]),
+        SWITCH(TRUE(),
+                VALUES(Pivot[NomRenglon])="Revenue", [Revenue Accum Trend],
+                VALUES(Pivot[NomRenglon])="COGS", [COGS Accum Trend], 
+                VALUES(Pivot[NomRenglon])="Gross Margin",[GM Accum TrenD], 
+                VALUES(Pivot[NomRenglon])="Net Operating Expenses",[OVH Accum TrenD],
+                VALUES(Pivot[NomRenglon])="Operation Profit",[OP Accum TrenD], 
+                VALUES(Pivot[NomRenglon])="Finance_Costs",[FIN_COS Accum TrenD], 
+                VALUES(Pivot[NomRenglon])="Finance_Income",[FIN_INC Accum TrenD], 
+                VALUES(Pivot[NomRenglon])="Profit Before Tax",[PBT Accum TrenD], 
+                VALUES(Pivot[NomRenglon])="Tax",[Tax Accum TrenD], 
+                VALUES(Pivot[NomRenglon])="Net Profit",[NetProfit Accum TrenD]
+
+        )
+                        
+)
+    MEASURE 'Calculations'[Variacion YoY($)] = [Actual YTD]-[Actual YTD-1]
+    MEASURE 'Calculations'[Actual Mes] = [Valor_AMD2]
+    MEASURE 'Calculations'[Variacion MoM($)] = [Actual Mes]-[Actual Mes-1]
+    MEASURE 'Calculations'[Variacion MoM%] = // VAR __PREV_MONTH = CALCULATE([Valor], DATEADD('Calendar'[Date] , -1, MONTH))
+// RETURN
+// 		DIVIDE([Valor] - __PREV_MONTH, __PREV_MONTH)
+
+DIVIDE([Actual Mes] - [Actual Mes-1], [Actual Mes-1])
+    MEASURE 'Calculations'[ValorPesos] = IF (
+    OR (
+        SELECTEDVALUE ( Pivot[NomRenglon] ) = "Revenue",
+        OR (
+            SELECTEDVALUE ( Pivot[NomRenglon] ) = "Gross Margin",
+            OR (
+                SELECTEDVALUE ( Pivot[NomRenglon] ) = "Finance_Income",
+                OR (
+                    SELECTEDVALUE ( Pivot[NomRenglon] ) = "Profit Before Tax",
+                    OR(SELECTEDVALUE(Pivot[NomRenglon])="Operation Profit", 
+                    SELECTEDVALUE ( Pivot[NomRenglon] ) = "Net Profit"
+                )
+            )
+        )
+    )),
+    SUM ( Movements[Value] ) / -1,
+    SUM ( Movements[Value] ) / 1
+)
+
+//CALCULATE([Valor_AMD2], REMOVEFILTERS('Currency Conversion'), 'Currency Conversion'[Currency] <> "LC")
+    MEASURE 'Calculations'[Background Color] = SWITCH(SELECTEDVALUE(Pivot[NomRenglon]),
+    "Gross Margin","#E6E6E6",
+    "Operation Profit","#E6E6E6",
+    "Profit Before Tax","#E6E6E6",
+    "Net Profit","#E6E6E6")
+    MEASURE 'Calculations'[Abs(Variacion YoY($))] = Abs([Actual YTD]-[Actual YTD-1])
+    MEASURE 'Calculations'[Variacion MoM-1Y%] = // VAR __PREV_MONTH_YEAR = CALCULATE([Valor], DATEADD('Calendar'[Date] , -1, YEAR))
+// RETURN
+// 		DIVIDE([Valor] - __PREV_MONTH_YEAR, __PREV_MONTH_YEAR)
+
+DIVIDE([Actual Mes] - [Actual M-1Y], [Actual M-1Y])
+    MEASURE 'Calculations'[Variacion MoM-1Y($)] = [Actual Mes]-[Actual M-1Y]
+    MEASURE 'Calculations'[T_PLCuenta] = "PL by Bill " &
+            SWITCH(TRUE(),
+                VALUES('Currency Conversion'[Currency])="GBP","(GBP)",
+                "(LC)")
+    MEASURE 'Calculations'[T_PLActivityStream] = "PL by Activity Stream " &
+            SWITCH(TRUE(),
+                VALUES('Currency Conversion'[Currency])="GBP","(GBP)",
+                "(LC)")
+    MEASURE 'Calculations'[T_PLBrand] = "PL Brand " &
+            SWITCH(TRUE(),
+                VALUES('Currency Conversion'[Currency])="GBP","(GBP)",
+                "(LC)")
+    MEASURE 'Calculations'[T_Movements] = "Movements " &
+            SWITCH(TRUE(),
+                VALUES('Currency Conversion'[Currency])="GBP","(GBP)",
+                "(LC)")
+    MEASURE 'Calculations'[T_PLDYearMonth] = "PL Year-Month " &
+            SWITCH(TRUE(),
+                VALUES('Currency Conversion'[Currency])="GBP","(GBP)",
+                "(LC)")
+    MEASURE 'Calculations'[T_PBTVariationYearRow] = SELECTEDVALUE(GL_Group_Header[Group]) & " by Year and RowName " &
+            SWITCH(TRUE(),
+                VALUES('Currency Conversion'[Currency])="GBP","(GBP)",
+                "(LC)")
+    MEASURE 'Calculations'[T_PLDSemester] = "PL Semester " &
+            SWITCH(TRUE(),
+                VALUES('Currency Conversion'[Currency])="GBP","(GBP)",
+                "(LC)")
+    MEASURE 'Calculations'[T_PLDQuarter] = "PL Quarterly " &
+            SWITCH(TRUE(),
+                VALUES('Currency Conversion'[Currency])="GBP","(GBP)",
+                "(LC)")
+    MEASURE 'Calculations'[T_PLBusinessArea] = "PL Business Area " &
+            SWITCH(TRUE(),
+                VALUES('Currency Conversion'[Currency])="GBP","(GBP)",
+                "(LC)")
+    MEASURE 'Calculations'[T_PLDGBusinessArea] = SELECTEDVALUE(GL_Group_Header[Group]) & " per Business Area and Year " &
+            SWITCH(TRUE(),
+                VALUES('Currency Conversion'[Currency])="GBP","(GBP)",
+                "(LC)")
+    MEASURE 'Calculations'[T_PLDBranch] = "PL Branch " &
+            SWITCH(TRUE(),
+                VALUES('Currency Conversion'[Currency])="GBP","(GBP)",
+                "(LC)")
+    MEASURE 'Calculations'[T_PLDGBranch] = SELECTEDVALUE(GL_Group_Header[Group]) &" by Branch " &
+            SWITCH(TRUE(),
+                VALUES('Currency Conversion'[Currency])="GBP","(GBP)",
+                "(LC)")
+    MEASURE 'Calculations'[T_PLEmpresa] = "PL Empresa " &
+            SWITCH(TRUE(),
+                VALUES('Currency Conversion'[Currency])="GBP","(GBP)",
+                "(LC)")
+    MEASURE 'Calculations'[T_PLDGMarginYearCompany] = SELECTEDVALUE(GL_Group_Header[Group]) & " by Year and Company " &
+            SWITCH(TRUE(),
+                VALUES('Currency Conversion'[Currency])="GBP","(GBP)",
+                "(LC)")
+    MEASURE 'Calculations'[T_PLDGCompany2] = SELECTEDVALUE(GL_Group_Header[Group]) & " by Company " &
+            SWITCH(TRUE(),
+                VALUES('Currency Conversion'[Currency])="GBP","(GBP)",
+                "(LC)")
+    MEASURE 'Calculations'[T_PLDBrand] = "PL by Brand " &
+            SWITCH(TRUE(),
+                VALUES('Currency Conversion'[Currency])="GBP","(GBP)",
+                "(LC)")
+    MEASURE 'Calculations'[T_PLDGBrand] = SELECTEDVALUE(GL_Group_Header[Group]) & " per Brands Grouped and Business Area " &
+            SWITCH(TRUE(),
+                VALUES('Currency Conversion'[Currency])="GBP","(GBP)",
+                "(LC)")
+    MEASURE 'Calculations'[T_TrendValue] = "Trend " &
+            SELECTEDVALUE(Pivot[NomRenglon]) &
+            " - Value " &
+            SWITCH(TRUE(),
+                VALUES('Currency Conversion'[Currency])="GBP","(GBP)",
+                "(LC)")
+    MEASURE 'Calculations'[T_TrendPercentage] = "Trend " &
+            SELECTEDVALUE(Pivot[NomRenglon]) &
+            " - Percentage " &
+            SWITCH(TRUE(),
+                VALUES('Currency Conversion'[Currency])="GBP","(GBP)",
+                "(LC)")
+    MEASURE 'Calculations'[T_TrendAccumulated] = "Trend " &
+            SELECTEDVALUE(Pivot[NomRenglon]) &
+            " - Accumulated " &
+            SWITCH(TRUE(),
+                VALUES('Currency Conversion'[Currency])="GBP","(GBP)",
+                "(LC)")
+    MEASURE 'Calculations'[T_VariacionAño] = "Variation per Year " &
+            SWITCH(TRUE(),
+                VALUES('Currency Conversion'[Currency])="GBP","(GBP)",
+                "(LC)")
+    MEASURE 'Calculations'[T_VariacionAñoG1] = "Variation Actual Year vs Previous per RowName " &
+            SWITCH(TRUE(),
+                VALUES('Currency Conversion'[Currency])="GBP","(GBP)",
+                "(LC)")
+    MEASURE 'Calculations'[T_VariacionAñoG2] = "Variation YoY per RowName" &
+            SWITCH(TRUE(),
+                VALUES('Currency Conversion'[Currency])="GBP","(GBP)",
+                "(LC)")
+    MEASURE 'Calculations'[T_VariacionMoM] = "Variation MoM " &
+            SWITCH(TRUE(),
+                VALUES('Currency Conversion'[Currency])="GBP","(GBP)",
+                "(LC)")
+    MEASURE 'Calculations'[T_VariacionMoMG1] = "Variation Actual Month vs Previous per RowName" &
+            SWITCH(TRUE(),
+                VALUES('Currency Conversion'[Currency])="GBP","(GBP)",
+                "(LC)")
+    MEASURE 'Calculations'[T_VariacionMoMG2] = "Variation YoY per RowName " &
+            SWITCH(TRUE(),
+                VALUES('Currency Conversion'[Currency])="GBP","(GBP)",
+                "(LC)")
+    MEASURE 'Calculations'[T_VariacionMoM-1Y] = "Variación MoM-1Y per RowName " &
+            SWITCH(TRUE(),
+                VALUES('Currency Conversion'[Currency])="GBP","(GBP)",
+                "(LC)")
+    MEASURE 'Calculations'[T_VariacionMoMY-1G1] = "Variation Actual Month vs Previous Month per RowName" &
+            SWITCH(TRUE(),
+                VALUES('Currency Conversion'[Currency])="GBP","(GBP)",
+                "(LC)")
+    MEASURE 'Calculations'[T_VariacionMoMy-1G2] = "Variation MoM-1Y per RowName " &
+            SWITCH(TRUE(),
+                VALUES('Currency Conversion'[Currency])="GBP","(GBP)",
+                "(LC)")
+    MEASURE 'Calculations'[T_GroupedMovements] = "Grouped Movements " &
+            SWITCH(TRUE(),
+                VALUES('Currency Conversion'[Currency])="GBP","(GBP)",
+                "(LC)")
+    MEASURE 'Calculations'[Actual] = IF (
+    ISFILTERED ( VariationTranslation[Variation] ),
+    SWITCH (
+        TRUE (),
+        VALUES ( VariationTranslation[Variation] ) = "YTD vs YTD-1Y", [Actual YTD],
+        VALUES ( VariationTranslation[Variation] ) = "MoM", [Actual Mes],
+        VALUES ( VariationTranslation[Variation] ) = "YoY", [Actual Mes]
+    )
+)
+    MEASURE 'Calculations'[Actual-1] = IF (
+    ISFILTERED ( VariationTranslation[Variation] ),
+    SWITCH (
+        TRUE (),
+        VALUES ( VariationTranslation[Variation] ) = "YTD vs YTD-1Y", [Actual YTD-1],
+        VALUES ( VariationTranslation[Variation] ) = "MoM", [Actual Mes-1],
+        VALUES ( VariationTranslation[Variation] ) = "YoY", [Actual M-1Y]
+    )
+)
+    MEASURE 'Calculations'[Variation($)] = if( ISFILTERED(VariationTranslation[Variation]),
+        SWITCH(TRUE(),
+                VALUES(VariationTranslation[Variation])="YTD vs YTD-1Y", [Variacion YoY($)],
+                VALUES(VariationTranslation[Variation])="MoM", [Variacion MoM($)], 
+                VALUES(VariationTranslation[Variation])="YoY",[Variacion MoM-1Y($)]
+        )                 
+)
+    MEASURE 'Calculations'[Variation(%)] = if( ISFILTERED(VariationTranslation[Variation]),
+        SWITCH(TRUE(),
+                VALUES(VariationTranslation[Variation])="YTD vs YTD-1Y", [Variacion YoY%],
+                VALUES(VariationTranslation[Variation])="MoM", [Variacion MoM%], 
+                VALUES(VariationTranslation[Variation])="YoY",[Variacion MoM-1Y%]
+        )                 
+)
+    MEASURE 'Calculations'[Variacion GrossMargin] = // var Valor = CALCULATE(if( SELECTEDVALUE('Currency Conversion'[Currency])="GBP",
+// sum(Movements[LocaltoGBP]),
+// Sum(Movements[Value])), 
+//                     or(Pivot[NomRenglon]="Revenue",
+//                         Pivot[NomRenglon]="COGS"))
+// return
+//     -Valor
+
+
+CALCULATE(
+    [Valor_AMD2],
+    GL_Group_Header[Group] IN  {"Revenue", "COGS"}
+)
+    MEASURE 'Calculations'[T_WaterfallGM] = "Gross Margin per Year & RowName " &
+            SWITCH(TRUE(),
+                VALUES('Currency Conversion'[Currency])="GBP","(GBP)",
+                "(LC)")
+    MEASURE 'Calculations'[T_PLBrandVariation] = "PL by Brand - " &
+            SWITCH(TRUE(),
+                VALUES(VariationTranslation[Variaciones])="YTD vs YTD-1Y","Actual Year vs Previous Year",
+                VALUES(VariationTranslation[Variaciones])="Mes vs Mes-1Y","Actual Month vs Previous Month of Previous Year ",
+                VALUES(VariationTranslation[Variaciones])="Mes vs MesAnterior","Actual Month vs Previous Month ") &
+            SWITCH(TRUE(),
+                VALUES('Currency Conversion'[Currency])="GBP","(GBP)",
+                "(LC)")
+    MEASURE 'Calculations'[T_PLBusinessAreaVariation] = "PL by Business Area - " &
+            SWITCH(TRUE(),
+                VALUES(VariationTranslation[Variaciones])="YTD vs YTD-1Y","Actual Year vs Previous Year ",
+                VALUES(VariationTranslation[Variaciones])="Mes vs Mes-1Y","Actual Month vs Month of the Previous Year ",
+                VALUES(VariationTranslation[Variaciones])="Mes vs MesAnterior","Actual Month vs Previous Year ") &
+            SWITCH(TRUE(),
+                VALUES('Currency Conversion'[Currency])="GBP","(GBP)",
+                "(LC)")
+    MEASURE 'Calculations'[T_PLAccountVariation] = "PL by Account - " &
+            SWITCH(TRUE(),
+                VALUES(VariationTranslation[Variaciones])="YTD vs YTD-1Y","Actual Year vs Previous Year",
+                VALUES(VariationTranslation[Variaciones])="Mes vs Mes-1Y","Actual Month vs Previous Month of Previous Year ",
+                VALUES(VariationTranslation[Variaciones])="Mes vs MesAnterior","Actual Month vs Previous Month ") &
+            SWITCH(TRUE(),
+                VALUES('Currency Conversion'[Currency])="GBP","(GBP)",
+                "(LC)")
+    MEASURE 'Calculations'[T_PLDCostCenter] = "PL Cost Center " &
+            SWITCH(TRUE(),
+                VALUES('Currency Conversion'[Currency])="GBP","(GBP)",
+                "(LC)")
+    MEASURE 'Calculations'[T_PLDGCostCenter] = SELECTEDVALUE(GL_Group_Header[Group]) & " per Cost Center and Year " &
+            SWITCH(TRUE(),
+                VALUES('Currency Conversion'[Currency])="GBP","(GBP)",
+                "(LC)")
+    MEASURE 'Calculations'[Weekly] = if(ISFILTERED('Currency Conversion'[Currency]),
+        SWITCH(TRUE(),
+                VALUES('Currency Conversion'[Currency])="GBP",
+                    
+                    //Valor libra
+                    (if(SELECTEDVALUE(Weekly[WeeklyAccountGrouping])="COGS", 
+                                    -Sum(Weekly[ChangeValue]), 
+                                    Sum(Weekly[ChangeValue]))),
+                    
+                    //Valor pesos (No se divide por 1000 porque el weekly viene en miles de pesos)
+                    (if(SELECTEDVALUE(Weekly[WeeklyAccountGrouping])="COGS",
+                                        -Sum(Weekly[Value]), 
+                                        SUM(Weekly[Value])))))
+    MEASURE 'Calculations'[ActualAOP] = // VAR _YEAR = CALCULATE(MAX(Movements[YearVSAOP]), ALL(Movements), ALL(GL_Group_Header))
+var _target = SELECTEDVALUE(Target[Target])
+return
+CALCULATE([Valor_AMD2], Movements[ForecastVersion] = _target)// , Movements[YearVSAOP] = _YEAR)
+    MEASURE 'Calculations'[VariacionMesAOP($)] = 'Calculations'[ActualVSAOP] -'Calculations'[AOP] 
+//'Calculations'[Actual Mes]-'Calculations'[ActualAOP]
+    MEASURE 'Calculations'[VariacionMesAOP(%)] = DIVIDE([VariacionMesAOP($)],[AOP])
+    MEASURE 'Calculations'[YTDAOP] = //VAR _YEAR = CALCULATE(MAX(Movements[YearVSAOP]), ALL(Movements), ALL(GL_Group_Header))
+
+
+VAR _UTC8 = DATEVALUE(NOW() + TIME(8, 0, 0))
+VAR _STARTMONTH = CALCULATE(MAX('Calendar'[StartofMonth]))
+
+
+
+var _target = SELECTEDVALUE(Target[Target])
+// return
+// CALCULATE([Valor_AMD2], DATESYTD('Calendar'[Date], "12/31"), Movements[ForecastVersion] = _target, ALL(SoureceTag), SoureceTag[Source] = "FCST Template") //, Movements[YearVSAOP] = _YEAR)
+RETURN
+// IF(
+//     _STARTMONTH > DATE(YEAR(_UTC8), MONTH(_UTC8), 1),
+//     BLANK(),
+    CALCULATE([Valor_AMD2], 
+        DATESYTD('Calendar'[Date], "12/31"), 
+        Movements[ForecastVersion] = _target, 
+        ALL(SoureceTag), 
+        SoureceTag[Source] = "FCST Template"
+    )
+// )
+    MEASURE 'Calculations'[VariacionAOP($)] = if( ISFILTERED(VariationAOP[Variation]),
+        SWITCH(TRUE(),
+                VALUES(VariationAOP[Variation])="Mes vs AOP", [VariacionMesAOP($)],
+                VALUES(VariationAOP[Variation])="YTD vs AOP", [VariacionYTDAOP($)]
+        )                 
+)
+    MEASURE 'Calculations'[VariacionYTDAOP($)] = 'Calculations'[ActualVSAOP]-[AOP]
+//'Calculations'[Actual YTD]-[YTDAOP]
+    MEASURE 'Calculations'[VariacionYTDAOP(%)] = Divide('Calculations'[VariacionYTDAOP($)],[YTDAOP])
+    MEASURE 'Calculations'[VariacionAOP(%)] = if( ISFILTERED(VariationAOP[Variation]),
+        SWITCH(TRUE(),
+                VALUES(VariationAOP[Variation])="Mes vs AOP", [VariacionMesAOP(%)],
+                VALUES(VariationAOP[Variation])="YTD vs AOP", [VariacionYTDAOP(%)]
+        )                 
+)
+    MEASURE 'Calculations'[AOP] = VAR _YEAR = CALCULATE(MAX(Movements[YearVSAOP]), ALL(Movements), ALL(GL_Group_Header))
+ VAR _SELECTEDVAL = CALCULATE(MAX(Movements[YearVSAOP]), ALLEXCEPT(Movements, Movements[YearVSAOP]), ALL(GL_Group_Header))
+
+RETURN
+if( ISFILTERED(VariationAOP[Variation]) && _SELECTEDVAL = _YEAR,
+        SWITCH(TRUE(),
+                VALUES(VariationAOP[Variation])="Mes vs AOP", CALCULATE([ActualAOP],  ALL(SoureceTag), SoureceTag[Source]="FCST Template"),
+                VALUES(VariationAOP[Variation])="YTD vs AOP", CALCULATE([YTDAOP], ALL(SoureceTag), SoureceTag[Source]="FCST Template")
+        )                 
+)
+    MEASURE 'Calculations'[ActualVSAOP] = // VAR _YEAR = CALCULATE(MAX(Movements[YearVSAOP]), ALL(Movements), ALL(GL_Group_Header))
+//  VAR _SELECTEDVAL = CALCULATE(MAX(Movements[YearVSAOP]), ALLEXCEPT(Movements, Movements[YearVSAOP]), ALL(GL_Group_Header))
+
+// RETURN
+// IF (
+//     ISFILTERED ( VariationAOP[Variation] ) && _SELECTEDVAL = _YEAR,
+//     SWITCH (
+//         TRUE (),
+//         VALUES ( VariationAOP[Variation] ) = "Mes vs AOP", CALCULATE([Actual Mes],Movements[AOP_Year_count]=4),
+//         VALUES ( VariationAOP[Variation] ) = "YTD vs AOP", CALCULATE([Actual YTD],Movements[AOP_Year_count]=4)
+//     )
+// )
+VAR _VARIATION = SELECTEDVALUE(VariationAOP[Variation])
+
+RETURN
+SWITCH(TRUE(),
+    _VARIATION = "Mes vs AOP", CALCULATE([Actual Mes], ALL(SoureceTag), SoureceTag[Source]="SAP FIGL"),
+    _VARIATION = "YTD vs AOP", CALCULATE([Actual YTD], ALL(SoureceTag), SoureceTag[Source]="SAP FIGL")
+)
+    MEASURE 'Calculations'[T_PLvsAOP] = "PL vs AOP" &
+            // SWITCH(TRUE(),
+            //     VALUES(VariationAOP[Variation])="Mes vs AOP"," Per Month ",
+            //     VALUES(VariationAOP[Variation])="YTD vs AOP"," Per YTD ") &
+            SWITCH(TRUE(),
+                VALUES('Currency Conversion'[Currency])="GBP","(GBP)",
+                "(LC)")
+    MEASURE 'Calculations'[VariacionWeekly($)] = [Weekly FISCYEAR]-[Weekly]
+    MEASURE 'Calculations'[VariacionWeekly(%)] = DIVIDE([VariacionWeekly($)],[Weekly])
+    MEASURE 'Calculations'[T_PLWeekly] = "PL vs Weekly " &
+            SWITCH(TRUE(),
+                VALUES('Currency Conversion'[Currency])="GBP","(GBP)",
+                "(LC)")
+    MEASURE 'Calculations'[T_PLCostCenter] = "PL by Cost Center "
+    & SWITCH (
+        TRUE (),
+        VALUES ( 'Currency Conversion'[Currency] ) = "GBP","(GBP)",
+                "(LC)"
+    )
+    MEASURE 'Calculations'[Valor Cambio] = SUM ( Movements[LocaltoGBP] )
+    MEASURE 'Calculations'[T_PLVendor] = "PL by Vendor " &
+            SWITCH(TRUE(),
+                VALUES('Currency Conversion'[Currency])="GBP","(GBP)",
+                "(LC)")
+    MEASURE 'Calculations'[ValorReal] = -[Base Value]
+    MEASURE 'Calculations'[T_PLAccount] = "PL by Account " &
+            SWITCH(TRUE(),
+                VALUES('Currency Conversion'[Currency])="GBP","(GBP)",
+                "(LC)")
+    MEASURE 'Calculations'[T_PLBusiness] = "PL by Company " &
+            SWITCH(TRUE(),
+                VALUES('Currency Conversion'[Currency])="GBP","(GBP)",
+                "(LC)")
+    MEASURE 'Calculations'[Total Months of History] = DATEDIFF(MIN('Calendar'[Date]), MAX('Calendar'[Date]), MONTH) + 1
+    MEASURE 'Calculations'[Last Date Available] = FORMAT(MAX(Movements[DateMov]), "DD/MM/YYYY HH:MM:SS AM/PM")
+    MEASURE 'Calculations'[Last Refresh Date] = FORMAT(MAX(Movements[ModifiedTimestamp]), "DD/MM/YYYY HH:NN:SS AM/PM")
+    MEASURE 'Calculations'[count valo] = COUNT(Movements[Value])
+    MEASURE 'Calculations'[Week_records] = CALCULATE (
+    COUNTROWS(Movements),
+    Movements[AmountinLC] = 0  // This counts transactions where amount is not zero
+)
+    MEASURE 'Calculations'[Weeks_with_No_Movements] = IF([Week_records] = 0, "No Null Movements", "Null Movements")
+    MEASURE 'Calculations'[Total_0] = IF (
+    [Week_records] = 0,
+    "No Transactions with zero amount",
+    0
+)
+    MEASURE 'Calculations'[Min GL_ACCOUNT Creation Date] = MIN(Movements[CreatedDate])
+    MEASURE 'Calculations'[Quantity_of_Accounts] = VAR Val = DISTINCTCOUNT(cmp_amd_mapping_status_esp[GL_Account])
+RETURN
+IF(ISBLANK(Val), 0, Val)
+    MEASURE 'Calculations'[General Status] = VAR Status1 = SWITCH(TRUE(),
+    [Quantity_of_Accounts] < 2, 1,  // verde
+    [Quantity_of_Accounts] >= 2 && [Quantity_of_Accounts] < 5, 2,  // Naranja
+    [Quantity_of_Accounts] >= 5, 3   // rojo
+)
+VAR Status2 = 
+SWITCH(TRUE(),
+    [Weeks_with_No_Movements] = "No Null Movements", 1,  // verde
+    [Weeks_with_No_Movements] = "Null Movements", 3   // Rojo
+)
+VAR Status3 = 
+SWITCH(TRUE(),
+    [Diferencia_Dias1] < 3, 1,  // Verde
+    [Diferencia_Dias1] >= 3 && [Diferencia_Dias1] < 5, 2,  // Naranja
+    [Diferencia_Dias1] >= 5, 3   // Rojo
+)
+
+RETURN
+MAX(Status1, MAX(Status2, Status3))
+    MEASURE 'Calculations'[Diferencia_Dias1] = DATEDIFF([Last Record Timestamp 1], TODAY(), DAY)
+    MEASURE 'Calculations'[Snapshot Title] = VAR _SnapshotDate = MAX(Movements[ModifiedTimestamp])
+VAR _TodayDate = TODAY()
+VAR _Snapshot = FORMAT(_SnapshotDate, "mm/dd/yyyy")
+VAR _Today = FORMAT(_TodayDate, "mm/dd/yyyy")
+RETURN
+SWITCH(
+    TRUE(),
+    _Snapshot = _Today,
+        "Date of Snapshot: " & FORMAT(_SnapshotDate, "DD.MM.YYYY HH:NN AM/PM") & " UTC",
+    "Warning - Data was last updated over " & DATEDIFF(_SnapshotDate, _TodayDate, DAY) & " day/s ago"
+)
+    MEASURE 'Calculations'[Modified Date] = // VAR _ModifiedDate = MAX(Movements[ModifiedTimestamp])
+// VAR _TodayDate = TODAY()
+// VAR _Modified = FORMAT(_ModifiedDate, "mm/dd/yyyy")
+// VAR _Today = FORMAT(_TodayDate, "mm/dd/yyyy")
+// RETURN
+// SWITCH(
+//     TRUE(),
+//     _Modified = _Today, 
+//         "Modified Date: " & FORMAT(_ModifiedDate, "DD.MM.YYYY HH:NN AM/PM") & " UTC",
+//     "Warning - Data was last updated over " & DATEDIFF(_ModifiedDate, _TodayDate, DAY) & " day/s ago"
+    
+// )
+
+
+VAR _RefreshDate = MAX(dim_refresh[Date Of Refresh]) + TIME(8,0,0)
+VAR _TodayDate = TODAY()
+VAR _DaysDifference = DATEDIFF(_RefreshDate, _TodayDate, DAY)
+RETURN
+SWITCH(
+    TRUE(),
+    _DaysDifference >= 1, // Delay is equal or more than 1 day
+    "Warning - Data was last updated over " & _DaysDifference & " day/s ago",
+    "Last Refresh Date: " & FORMAT(_RefreshDate, "DD.MM.YYYY HH:NN AM/PM") & " UTC+8"
+)
+    MEASURE 'Calculations'[Valor_AMD2] = VAR _Selected = SELECTEDVALUE('PL Group'[Group])
+VAR _Currency = SELECTEDVALUE('Currency Conversion'[Currency], "LC")
+
+
+-- Group values
+VAR _Revenue = CALCULATE([Base Value], 'PL Group'[Group] = "Revenue", ALL('PL Group'))
+VAR _COGS = CALCULATE([Base Value], 'PL Group'[Group] = "COGS", ALL('PL Group'))
+VAR _NetOpEx = CALCULATE([Base Value], 'PL Group'[Group] = "Net Operating Expenses", ALL('PL Group'))
+VAR _FinanceCosts = CALCULATE([Base Value], 'PL Group'[Group] = "Net Finance Costs", ALL('PL Group'))
+VAR _Tax = CALCULATE([Base Value], 'PL Group'[Group] = "Taxation", ALL('PL Group'))
+
+-- Calculations
+VAR _GrossMargin = _Revenue + _COGS
+VAR _OpProfit = _GrossMargin + _NetOpEx
+VAR _ProfitBTax = _OpProfit + _FinanceCosts
+VAR _ProfitATax = _ProfitBTax + _Tax
+
+-- Base value for directly selected groups
+VAR _VAL = CALCULATE([Base Value])
+
+RETURN
+ -IF(
+    ISFILTERED('Currency Conversion'[Currency]),
+    SWITCH(TRUE(),
+        _Selected IN {"Revenue", "Dividend"}, _VAL,
+        _Selected = "Gross Margin", _GrossMargin,
+        _Selected = "Operation Profit", _OpProfit,
+        _Selected = "Profit Before Tax", _ProfitBTax,
+        _Selected = "Profit After Tax", _ProfitATax,
+        _VAL
+    )
+)
+    MEASURE 'Calculations'[Base Value] = VAR _Currency = SELECTEDVALUE('Currency Conversion'[Currency], "LC")
+VAR _Scale = SELECTEDVALUE(Scaling[Value], 1)
+
+-- Define the base measure depending on the currency
+VAR _BaseMeasure = 
+    IF(
+        _Currency = "GBP",
+        SUM(Movements[LocaltoGBP]),
+        SUM(Movements[Value])
+    )
+
+RETURN
+ROUND(DIVIDE(_BaseMeasure, _Scale),5)
+    MEASURE 'Calculations'[Percentage_AMD2] = VAR TotalRevenue =
+CALCULATE(
+    [Base Value], 
+    'PL Group'[Group] = "Revenue", 
+    REMOVEFILTERS(GL_Group_Header), 
+    REMOVEFILTERS('PL Group')
+)
+    
+RETURN
+ABS(DIVIDE([Valor_AMD2], TotalRevenue))
+    MEASURE 'Calculations'[PBT_AMD2] = // - CALCULATE (
+//     IF (
+//         SELECTEDVALUE ( 'Currency Conversion'[Currency] ) = "GBP",
+//         SUM ( Movements[LocaltoGBP] ) / 1,
+//         SUM ( Movements[Value] )
+//     ),
+//     Pivot[NomRenglon] = "Profit Before Tax"
+// )
+CALCULATE(
+    [Valor_AMD2],
+    'PL Group'[Group] = "Profit Before Tax"
+)
+    MEASURE 'Calculations'[Gross Margin_AMD2] = // - CALCULATE (
+//     IF (
+//         SELECTEDVALUE ( 'Currency Conversion'[Currency] ) = "GBP",
+//         SUM ( Movements[LocaltoGBP] ) / 1,
+//         SUM ( Movements[Value] )
+//     ),
+//     Pivot[NomRenglon] = "Profit Before Tax"
+// )
+CALCULATE(
+    [Valor_AMD2],
+    'PL Group'[Group] = "Gross Margin"
+)
+    MEASURE 'Calculations'[VALOR_YTD_AMD2] = // VAR _YTD = CALCULATE([Valor_AMD2], DATESYTD('Calendar'[Date], "12/31"))
+// RETURN
+// IF([Valor_AMD2] = BLANK(), BLANK(), _YTD)
+
+
+IF([Valor_AMD2]<>BLANK(),
+CALCULATE([Valor_AMD2],
+                FILTER(
+                        ALLSELECTED(Movements),
+                        AND(Movements[FiscalPeriod3]<= max(Movements[FiscalPeriod3]),
+                            AND(Movements[FiscalPeriod3]<>BLANK(),
+                                Movements[ForecastVersion]=max(Movements[ForecastVersion])
+                                )
+                        )    
+                    )
+                
+)     
+)
+    MEASURE 'Calculations'[Weekly FISCYEAR] = VAR _FSICYEAR = CALCULATE(MAX(Movements[FISCYEAR]), ALL(Movements))
+RETURN
+CALCULATE([Valor_AMD2], Movements[FISCYEAR] =_FSICYEAR)
+    MEASURE 'Calculations'[ActualAOP YEARVSAOP] = VAR _MAX = CALCULATE(MAX(Movements[YearVSAOP]), ALL(Movements))
+RETURN
+CALCULATE([ActualAOP], Movements[YearVSAOP] = _MAX)
+    MEASURE 'Calculations'[YTDAOP YEARVSAOP] = VAR _MAX = CALCULATE(MAX(Movements[YearVSAOP]), ALL(Movements))
+var _target = SELECTEDVALUE(Target[Target])
+return
+CALCULATE([Valor_AMD2], DATESYTD('Calendar'[Date], "12/31"), Movements[Target_Name] = _target, Movements[YearVSAOP] = _MAX)
+    MEASURE 'Calculations'[Check] = VAR _YEAR = CALCULATE(MAX(Movements[YearVSAOP]), ALL(Movements), ALL(GL_Group_Header))
+ VAR _SELECTEDVAL = CALCULATE(MAX(Movements[YearVSAOP]), ALLEXCEPT(Movements, Movements[YearVSAOP]), ALL(GL_Group_Header))
+ RETURN
+ IF(_SELECTEDVAL <> _YEAR, 1, 0)
+    MEASURE 'Calculations'[T_PL] = VAR _VALUES= VALUES(Selector_Comparative[Comparative PL])
+RETURN
+SWITCH(_VALUES,
+    "Account", [T_PLAccountVariation],
+    "Business Area", [T_PLBusinessAreaVariation],
+    "Brand", [T_PLBrandVariation],
+    "AOP", [T_PLvsAOP],
+    "Weekly", [T_PLWeekly]
+)
+    MEASURE 'Calculations'[TEST] = VAR _GROUP = SELECTEDVALUE('PL Group'[Group])
+
+RETURN
+SWITCH(_GROUP,
+"Gross Margin", CALCULATE([Base Value], 'PL Group'[Group] = "Revenue", ALL('PL Group')), 
+0
+)
+    MEASURE 'Calculations'[Valor_Real_AMD2] = VAR _Selected = SELECTEDVALUE('PL Group'[Group])
+VAR _Currency = SELECTEDVALUE('Currency Conversion'[Currency])
+
+
+-- Group values
+VAR _Revenue = CALCULATE([Base Value], 'PL Group'[Group] = "Revenue", ALL('PL Group'))
+VAR _COGS = CALCULATE([Base Value], 'PL Group'[Group] = "COGS", ALL('PL Group'))
+VAR _NetOpEx = CALCULATE([Base Value], 'PL Group'[Group] = "Net Operating Expenses", ALL('PL Group'))
+VAR _FinanceCosts = CALCULATE([Base Value], 'PL Group'[Group] = "Net Finance Costs", ALL('PL Group'))
+VAR _Tax = CALCULATE([Base Value], 'PL Group'[Group] = "Taxation", ALL('PL Group'))
+
+-- Calculations
+VAR _GrossMargin = -_Revenue - _COGS
+VAR _OpProfit = _GrossMargin - _NetOpEx
+VAR _ProfitBTax = _OpProfit - _FinanceCosts
+VAR _ProfitATax = _ProfitBTax - _Tax
+
+-- Base value for directly selected groups
+VAR _VAL = CALCULATE([Base Value])
+
+RETURN
+IF(
+    ISFILTERED('Currency Conversion'[Currency]),
+    SWITCH(TRUE(),
+        _Selected IN {"Revenue", "Dividend"}, -_VAL,
+        _Selected = "Gross Margin", _GrossMargin,
+        _Selected = "Operation Profit", _OpProfit,
+        _Selected = "Profit Before Tax", _ProfitBTax,
+        _Selected = "Profit After Tax", _ProfitATax,
+        -_VAL
+    )
+)
+    MEASURE 'Calculations'[Valor_AMD2_Spcl] = SWITCH(TRUE(),
+    SELECTEDVALUE(GL_Group_Header[Group]) in {"Revenue", "COGS", "Gross Margin"},
+        CALCULATE([Valor_AMD2], business_unit_code_description2[View] = "View2"),
+        CALCULATE([Valor_AMD2], business_unit_code_description2[View] = "View1")
+)
+    MEASURE 'Calculations'[Actual_MTD] = CALCULATE([Actual Mes], ALL(SoureceTag), SoureceTag[Source]="SAP FIGL")
+    MEASURE 'Calculations'[ACtual_YTD] = CALCULATE([Actual YTD], ALL(SoureceTag), SoureceTag[Source]="SAP FIGL")
+    MEASURE 'Calculations'[AOP_MTD] = CALCULATE([ActualAOP],  ALL(SoureceTag), SoureceTag[Source]="FCST Template")
+    MEASURE 'Calculations'[AOP_YTD] = CALCULATE([YTDAOP], ALL(SoureceTag), SoureceTag[Source]="FCST Template")
+    MEASURE 'Calculations'[Variance AOP MTD] = [Actual_MTD] - [AOP_MTD]
+    MEASURE 'Calculations'[Variance AOP YTD] = [ACtual_YTD] - [AOP_YTD]
+    MEASURE 'Calculations'[Variance AOP MTD %] = DIVIDE( [Variance AOP MTD], [AOP_MTD])
+    MEASURE 'Calculations'[Variance AOP YTD %] = DIVIDE([Variance AOP YTD], [AOP_YTD])
+    MEASURE 'Calculations'[Variance MTD] = if( ISFILTERED(VariationAOP[Variation]),
+        SWITCH(TRUE(),
+                VALUES(VariationAOP[Variation])="Variance",[Variance AOP MTD], 
+                VALUES(VariationAOP[Variation])="Variance (%)", [Variance AOP MTD %]
+        )                 
+)
+    MEASURE 'Calculations'[Valor_AMD3] = VAR _BusinessArea = SELECTEDVALUE('Business Area Header'[Super Group])
+VAR _GROUP = SELECTEDVALUE(GL_Group_Header[Group])
+VAR _GLS_REV = 
+    {
+        "0000615500","0000635410","0000635430","0000615234",
+        "0000635500","0000690211","0000690309", "0000690209",
+        "0000690401","0000690402"
+    }
+VAR _GLS_COGS = 
+    {
+        "0000715500","0000715234","0000833229","0000800243","0000800244"
+    }
+
+VAR _GLS = 
+    {
+        "0000615500","0000635410","0000635430","0000615234",
+        "0000635500","0000690211","0000690309", "0000690209",
+        "0000690401","0000690402",
+
+        "0000715500","0000715234","0000833229","0000800243","0000800244"
+    }
+RETURN
+SWITCH(TRUE(),
+    _BusinessArea IN {"Body Shop", "Common"}, 
+        CALCULATE([Valor_AMD2]), //, USERELATIONSHIP('Business Unit Code Description2'[Country_BU], Movements[Country_BU_CC])),
+    
+    _BusinessArea = "F & I" && _GROUP = "Revenue",
+        CALCULATE([Valor_AMD2], Movements[GLAccount] IN _GLS_REV),
+     (_BusinessArea = "New Vehicles" || _BusinessArea = "Used Vehicles") && _GROUP = "Revenue",
+        CALCULATE([Valor_AMD2], NOT(Movements[GLAccount] IN _GLS_REV)),   
+    
+    _BusinessArea = "F & I" && _GROUP = "COGS",
+        CALCULATE([Valor_AMD2], Movements[GLAccount] IN _GLS_COGS),
+     (_BusinessArea = "New Vehicles" || _BusinessArea = "Used Vehicles") && _GROUP = "COGS",
+        CALCULATE([Valor_AMD2], NOT(Movements[GLAccount] IN _GLS_COGS)),       
+    
+    _BusinessArea = "F & I" && _GROUP = "Gross Margin",
+        CALCULATE([Valor_AMD2], Movements[GLAccount] IN _GLS_COGS || Movements[GLAccount] IN _GLS_REV),
+     (_BusinessArea = "New Vehicles" || _BusinessArea = "Used Vehicles") && _GROUP = "Gross Margin",
+        CALCULATE([Valor_AMD2], NOT(Movements[GLAccount] IN _GLS_COGS || Movements[GLAccount] IN _GLS_REV)),   
+    CALCULATE([Valor_AMD2])
+)
+    MEASURE 'Calculations'[Percentage_AMD3] = VAR TotalRevenue =
+CALCULATE(
+    [Valor_AMD3],
+    GL_Group_Header[Group] = "Revenue", ALL(GL_Group_Header)
+)
+    
+RETURN
+ABS(DIVIDE([Valor_AMD3], TotalRevenue))
+    MEASURE 'Calculations'[Value_Comp] = VAR _ACTUALS = CALCULATE([Valor_AMD2], Movements[SourceTag] <> "FCST Template")
+VAR _FC = CALCULATE([Valor_AMD2], USERELATIONSHIP('Comparative PL'[Target], Movements[ForecastVersion]))
+VAR _TARGET = SELECTEDVALUE('Comparative PL'[Target])
+RETURN
+IF(_TARGET = "Actual",
+    _ACTUALS,
+    _FC
+)
+    MEASURE 'Calculations'[Value_Comp_YTD] = CALCULATE([Value_Comp], DATESYTD('Calendar'[Date], "12/31"))
+    MEASURE 'Calculations'[Variance_Comp_MTD] = VAR _TARGET = SELECTEDVALUE('Comparative PL'[Target])
+VAR _ACTUAL = CALCULATE([Value_Comp], ALL('Comparative PL'), 'Comparative PL'[Target] = "Actual")
+RETURN
+IF([Value_Comp] = BLANK(), 
+    BLANK(),
+    _ACTUAL - [Value_Comp]
+)
+    MEASURE 'Calculations'[Value] = VAR _MEASURENAME = SELECTEDVALUE('Comparative PL'[Name])
+
+VAR _OUT =
+SWITCH(_MEASURENAME,
+    "MTD", [Value_Comp],
+    "YTD", [Value_Comp_YTD],
+    "Variance MTD", [Variance_Comp_MTD],
+    "Variance YTD", [Variance_Comp_YTD],
+    "Variance (%) MTD", [Variance_Comp_MTD%],
+    "Variance (%) YTD", [Variance_Comp_YTD%]
+)
+RETURN
+_OUT
+    MEASURE 'Calculations'[Variance_Comp_YTD] = VAR _TARGET = SELECTEDVALUE('Comparative PL'[Target])
+VAR _ACTUAL = CALCULATE([Value_Comp_YTD], ALL('Comparative PL'), 'Comparative PL'[Target] = "Actual")
+RETURN
+IF([Value_Comp_YTD] = BLANK(),
+    BLANK(),
+     _ACTUAL - [Value_Comp_YTD]
+)
+    MEASURE 'Calculations'[Variance_Comp_MTD%] = DIVIDE([Variance_Comp_MTD], [Value_Comp])
+    MEASURE 'Calculations'[Variance_Comp_YTD%] = DIVIDE([Variance_Comp_YTD], [Value_Comp_YTD])
+
+EVALUATE
+    SUMMARIZECOLUMNS(
+        "Valor", [Valor],
+        "Percentage", [Percentage],
+        "Revenue Trend", [Revenue Trend],
+        "Revenue percentage", [Revenue percentage],
+        "Revenue Accum Trend", [Revenue Accum Trend],
+        "COGS Trend", [COGS Trend],
+        "COGS Percentage", [COGS Percentage],
+        "COGS Accum Trend", [COGS Accum Trend],
+        "Trend", [Trend],
+        "GM Trend", [GM Trend],
+        "GM Accum TrenD", [GM Accum TrenD],
+        "GM Percentage", [GM Percentage],
+        "OVH Trend", [OVH Trend],
+        "OVH Accum TrenD", [OVH Accum TrenD],
+        "OVH Percentage", [OVH Percentage],
+        "OP Trend", [OP Trend],
+        "OP Accum TrenD", [OP Accum TrenD],
+        "OP Percentage", [OP Percentage],
+        "FIN_COS Trend", [FIN_COS Trend],
+        "FIN_COS Accum TrenD", [FIN_COS Accum TrenD],
+        "FIN_COS Percentage", [FIN_COS Percentage],
+        "FIN_INC Trend", [FIN_INC Trend],
+        "FIN_INC Accum TrenD", [FIN_INC Accum TrenD],
+        "FIN_INC Percentage", [FIN_INC Percentage],
+        "PBT Trend", [PBT Trend],
+        "PBT Accum TrenD", [PBT Accum TrenD],
+        "PBT Percentage", [PBT Percentage],
+        "Tax Trend", [Tax Trend],
+        "Tax Accum TrenD", [Tax Accum TrenD],
+        "Tax Percentage", [Tax Percentage],
+        "NetProfit Trend", [NetProfit Trend],
+        "NetProfit Accum TrenD", [NetProfit Accum TrenD],
+        "NetProfit Percentage", [NetProfit Percentage],
+        "Gross Margin", [Gross Margin],
+        "Valor-LY", [Valor-LY],
+        "Variacion YoY%", [Variacion YoY%],
+        "Actual YTD", [Actual YTD],
+        "Actual YTD-1", [Actual YTD-1],
+        "Variacion PBT", [Variacion PBT],
+        "Actual Mes-1", [Actual Mes-1],
+        "Actual M-1Y", [Actual M-1Y],
+        "PBT", [PBT],
+        "Trend Value", [Trend Value],
+        "Trend Percentage", [Trend Percentage],
+        "Trend Accumulated", [Trend Accumulated],
+        "Variacion YoY($)", [Variacion YoY($)],
+        "Actual Mes", [Actual Mes],
+        "Variacion MoM($)", [Variacion MoM($)],
+        "Variacion MoM%", [Variacion MoM%],
+        "ValorPesos", [ValorPesos],
+        "Background Color", [Background Color],
+        "Abs(Variacion YoY($))", [Abs(Variacion YoY($))],
+        "Variacion MoM-1Y%", [Variacion MoM-1Y%],
+        "Variacion MoM-1Y($)", [Variacion MoM-1Y($)],
+        "T_PLCuenta", [T_PLCuenta],
+        "T_PLActivityStream", [T_PLActivityStream],
+        "T_PLBrand", [T_PLBrand],
+        "T_Movements", [T_Movements],
+        "T_PLDYearMonth", [T_PLDYearMonth],
+        "T_PBTVariationYearRow", [T_PBTVariationYearRow],
+        "T_PLDSemester", [T_PLDSemester],
+        "T_PLDQuarter", [T_PLDQuarter],
+        "T_PLBusinessArea", [T_PLBusinessArea],
+        "T_PLDGBusinessArea", [T_PLDGBusinessArea],
+        "T_PLDBranch", [T_PLDBranch],
+        "T_PLDGBranch", [T_PLDGBranch],
+        "T_PLEmpresa", [T_PLEmpresa],
+        "T_PLDGMarginYearCompany", [T_PLDGMarginYearCompany],
+        "T_PLDGCompany2", [T_PLDGCompany2],
+        "T_PLDBrand", [T_PLDBrand],
+        "T_PLDGBrand", [T_PLDGBrand],
+        "T_TrendValue", [T_TrendValue],
+        "T_TrendPercentage", [T_TrendPercentage],
+        "T_TrendAccumulated", [T_TrendAccumulated],
+        "T_VariacionAño", [T_VariacionAño],
+        "T_VariacionAñoG1", [T_VariacionAñoG1],
+        "T_VariacionAñoG2", [T_VariacionAñoG2],
+        "T_VariacionMoM", [T_VariacionMoM],
+        "T_VariacionMoMG1", [T_VariacionMoMG1],
+        "T_VariacionMoMG2", [T_VariacionMoMG2],
+        "T_VariacionMoM-1Y", [T_VariacionMoM-1Y],
+        "T_VariacionMoMY-1G1", [T_VariacionMoMY-1G1],
+        "T_VariacionMoMy-1G2", [T_VariacionMoMy-1G2],
+        "T_GroupedMovements", [T_GroupedMovements],
+        "Actual", [Actual],
+        "Actual-1", [Actual-1],
+        "Variation($)", [Variation($)],
+        "Variation(%)", [Variation(%)],
+        "Variacion GrossMargin", [Variacion GrossMargin],
+        "T_WaterfallGM", [T_WaterfallGM],
+        "T_PLBrandVariation", [T_PLBrandVariation],
+        "T_PLBusinessAreaVariation", [T_PLBusinessAreaVariation],
+        "T_PLAccountVariation", [T_PLAccountVariation],
+        "T_PLDCostCenter", [T_PLDCostCenter],
+        "T_PLDGCostCenter", [T_PLDGCostCenter],
+        "Weekly", [Weekly],
+        "ActualAOP", [ActualAOP],
+        "VariacionMesAOP($)", [VariacionMesAOP($)],
+        "VariacionMesAOP(%)", [VariacionMesAOP(%)],
+        "YTDAOP", [YTDAOP],
+        "VariacionAOP($)", [VariacionAOP($)],
+        "VariacionYTDAOP($)", [VariacionYTDAOP($)],
+        "VariacionYTDAOP(%)", [VariacionYTDAOP(%)],
+        "VariacionAOP(%)", [VariacionAOP(%)],
+        "AOP", [AOP],
+        "ActualVSAOP", [ActualVSAOP],
+        "T_PLvsAOP", [T_PLvsAOP],
+        "VariacionWeekly($)", [VariacionWeekly($)],
+        "VariacionWeekly(%)", [VariacionWeekly(%)],
+        "T_PLWeekly", [T_PLWeekly],
+        "T_PLCostCenter", [T_PLCostCenter],
+        "Valor Cambio", [Valor Cambio],
+        "T_PLVendor", [T_PLVendor],
+        "ValorReal", [ValorReal],
+        "T_PLAccount", [T_PLAccount],
+        "T_PLBusiness", [T_PLBusiness],
+        "Total Months of History", [Total Months of History],
+        "Last Date Available", [Last Date Available],
+        "Last Refresh Date", [Last Refresh Date],
+        "count valo", [count valo],
+        "Week_records", [Week_records],
+        "Weeks_with_No_Movements", [Weeks_with_No_Movements],
+        "Total_0", [Total_0],
+        "Min GL_ACCOUNT Creation Date", [Min GL_ACCOUNT Creation Date],
+        "Quantity_of_Accounts", [Quantity_of_Accounts],
+        "General Status", [General Status],
+        "Diferencia_Dias1", [Diferencia_Dias1],
+        "Snapshot Title", [Snapshot Title],
+        "Modified Date", [Modified Date],
+        "Valor_AMD2", [Valor_AMD2],
+        "Base Value", [Base Value],
+        "Percentage_AMD2", [Percentage_AMD2],
+        "PBT_AMD2", [PBT_AMD2],
+        "Gross Margin_AMD2", [Gross Margin_AMD2],
+        "VALOR_YTD_AMD2", [VALOR_YTD_AMD2],
+        "Weekly FISCYEAR", [Weekly FISCYEAR],
+        "ActualAOP YEARVSAOP", [ActualAOP YEARVSAOP],
+        "YTDAOP YEARVSAOP", [YTDAOP YEARVSAOP],
+        "Check", [Check],
+        "T_PL", [T_PL],
+        "TEST", [TEST],
+        "Valor_Real_AMD2", [Valor_Real_AMD2],
+        "Valor_AMD2_Spcl", [Valor_AMD2_Spcl],
+        "Measure", [Measure],
+        "Actual_MTD", [Actual_MTD],
+        "ACtual_YTD", [ACtual_YTD],
+        "AOP_MTD", [AOP_MTD],
+        "AOP_YTD", [AOP_YTD],
+        "Variance AOP MTD", [Variance AOP MTD],
+        "Variance AOP YTD", [Variance AOP YTD],
+        "Variance AOP MTD %", [Variance AOP MTD %],
+        "Variance AOP YTD %", [Variance AOP YTD %],
+        "Variance MTD", [Variance MTD],
+        "Valor_AMD3", [Valor_AMD3],
+        "Percentage_AMD3", [Percentage_AMD3],
+        "Value_Comp", [Value_Comp],
+        "Value_Comp_YTD", [Value_Comp_YTD],
+        "Variance_Comp_MTD", [Variance_Comp_MTD],
+        "Value", [Value],
+        "Variance_Comp_YTD", [Variance_Comp_YTD],
+        "Variance_Comp_MTD%", [Variance_Comp_MTD%],
+        "Variance_Comp_YTD%", [Variance_Comp_YTD%]
+    )

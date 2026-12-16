@@ -19,12 +19,15 @@ table Source
 
 	partition Source-16647062-9d5c-4ee2-8378-64f0742bbdd1 = m
 		mode: import
+		queryGroup: 'Supplemental Tables'
 		source =
 				let
-				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45W8nX0c3TxUghJzS3ISSxJVdJR8k3MK03MUXBMySotLslNzStRitWJVgp2DFBw83T3ASqAM0Hibs7BIci63fKLUpMTi4GaYgE=", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Source = _t, Name = _t]),
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45W8nX0c3TxUghJzS3ISSxJVdJR8k3MK03MUXBMySotLslNzStRitWJVgp2DFBw83T3ASqAM0Hibs7BIci63fKLUpMTiyGanAKcFYJcnf39gBJgdmpyfp5SbCwA", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Source = _t, Name = _t]),
 				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Source", type text}, {"Name", type text}})
 				in
 				    #"Changed Type"
 
 	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
 

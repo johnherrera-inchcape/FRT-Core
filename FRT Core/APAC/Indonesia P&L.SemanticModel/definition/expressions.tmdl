@@ -1,135 +1,14 @@
-expression 'PUC Inchcape SAP' =
-		let
-		    Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/endpoints/56331f81eb9c80ef", [Catalog=null, Database=null, EnableExperimentalFlagsV1_1_0=null]),
-		    hive_metastore_Database = Source{[Name="hive_metastore",Kind="Database"]}[Data],
-		    global_financial_Schema = hive_metastore_Database{[Name=DataSource,Kind="Schema"]}[Data],
-		    shrpt_global_flatfile_account_master_data_Table = global_financial_Schema{[Name="shrpt_global_flatfile_account_master_data",Kind="Table"]}[Data],
-		    #"Country filter" = Table.SelectRows(shrpt_global_flatfile_account_master_data_Table, each ([Country] = "Indonesia Distribution" or [Country] = "Indonesia MB" or [Country] = "Indonesia Retail")),
-		    #"Removed Duplicates" = Table.Distinct(#"Country filter"),
-		    #"Filtered Rows" = Table.SelectRows(#"Removed Duplicates", each ([Type_of_Account] = "PL")),
-		    #"Replaced Value" = Table.ReplaceValue(#"Filtered Rows","REVENUE","Revenue",Replacer.ReplaceText,{"GL_Account_Group1"}),
-		    #"Replaced Value1" = Table.ReplaceValue(#"Replaced Value","Total Revenue","Revenue",Replacer.ReplaceText,{"GL_Account_Group"}),
-		    #"Added Custom" = Table.AddColumn(#"Replaced Value1", "Country_GL_Account", each [Country]&"_"&[GL_Account])
-		in
-		    #"Added Custom"
-	lineageTag: 6472e713-45df-4dd7-8469-cae623fcde01
-
-	annotation PBI_NavigationStepName = Navigation
-
-	annotation PBI_ResultType = Table
-
-expression 'Account Name' =
-		let
-		    Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/endpoints/56331f81eb9c80ef", [Catalog=null, Database=null, EnableExperimentalFlagsV1_1_0=null]),
-		    hive_metastore_Database = Source{[Name="hive_metastore",Kind="Database"]}[Data],
-		    global_financial_Schema = hive_metastore_Database{[Name=DataSource,Kind="Schema"]}[Data],
-		    bic_gl_account_text_vw_Table = global_financial_Schema{[Name="bic_gl_account_text_vw",Kind="Table"]}[Data],
-		    #"Filtered Rows" = Table.SelectRows(bic_gl_account_text_vw_Table, each ([YCCHRT_AC] = "INCH") and ([LANGU] = "E")),
-		    #"Removed Columns" = Table.RemoveColumns(#"Filtered Rows",{"Region"})
-		in
-		    #"Removed Columns"
-	lineageTag: c31a5d9e-8749-4a42-8bc0-ef3bc25fbb16
-
-	annotation PBI_NavigationStepName = Navigation
-
-	annotation PBI_ResultType = Table
-
-expression Client = ```
-		let
-		    Source = SapHana.Database("vhinhhhpdb.sap.inchcape.digital:30241", [Implementation="2.0"]),
-		    Contents = Source{[Name="Contents"]}[Data],
-		    #"Filtered Rows" = Table.SelectRows(Contents, each ([Name] = "ReportingViews.Common.FinancialTransactions")),
-		    #"ReportingViews Common FinancialTransactions" = #"Filtered Rows"{[Name="ReportingViews.Common.FinancialTransactions"]}[Data],
-		    CV_RV_AU_PII = #"ReportingViews Common FinancialTransactions"{[Name="CV_RV_AU_PII"]}[Data],
-		    #"Added Items" = Cube.Transform(CV_RV_AU_PII,
-		        {
-		            {Cube.AddAndExpandDimensionColumn, "[CV_RV_AU_PII]", {"[0COUNTRY].[0COUNTRY].Attribute", "[YC_CUST].[YC_CUST].Attribute", "[YC_ERNAM].[YC_ERNAM].Attribute", "[0NAME].[0NAME].Attribute", "[0TAX_NUMB].[0TAX_NUMB].Attribute", "[0TAX_NUMB2].[0TAX_NUMB2].Attribute"}, {"Country Key", "Customer Number - global", "Entered By", "Name 1", "Tax Number 1", "Tax Number 2"}}
-		        }),
-		    #"Renamed Columns1" = Table.RenameColumns(#"Added Items",{{"Customer Number - global", "YC_CUST"}, {"Name 1", "NAME"}, {"Tax Number 1", "TAX_NUMB"}, {"Tax Number 2", "TAX_NUMB2"}, {"Entered By", "YC_ERNAM"}}),
-		    #"Filtered Rows1" = Table.SelectRows(#"Renamed Columns1", each ([Country Key] = "ID")),
-		    #"Removed Columns2" = Table.RemoveColumns(#"Filtered Rows1",{"Country Key"}),
-		    DocIdCliente = Table.AddColumn(#"Removed Columns2","DocIdentificacion",each if Text.Length(Text.Trim([TAX_NUMB]))>0 or Text.Length(Text.Trim([TAX_NUMB2]))=0 then
-		                                                                                [TAX_NUMB] else
-		                                                                                "Ext-"&[TAX_NUMB2]),
-		    ClienteTMP= Table.AddColumn(DocIdCliente,"CodTercero", each "C"&[YC_CUST]),
-		    #"Renamed Columns" = Table.RenameColumns(ClienteTMP,{{"NAME", "NomTercero"}}),
-		    #"Removed Columns1" = Table.RemoveColumns(#"Renamed Columns",{"YC_CUST", "TAX_NUMB", "TAX_NUMB2", "YC_ERNAM"})                                                                        
-		in
-		    #"Removed Columns1"
-		```
-	lineageTag: 804d90c8-beb9-4426-97cb-576ff9979274
-
-	annotation PBI_NavigationStepName = Navigation
-
-	annotation PBI_ResultType = Table
-
-expression Supplier = ```
-		let
-		    Source = SapHana.Database("vhinhhhpdb.sap.inchcape.digital:30241", [Implementation="2.0"]),
-		    Contents = Source{[Name="Contents"]}[Data],
-		    #"Filtered Rows" = Table.SelectRows(Contents, each ([Name] = "ReportingViews.Common.FinancialTransactions")),
-		    #"ReportingViews Common FinancialTransactions" = #"Filtered Rows"{[Name="ReportingViews.Common.FinancialTransactions"]}[Data],
-		    CV_RV_AU_VENDOR = #"ReportingViews Common FinancialTransactions"{[Name="CV_RV_AU_VENDOR"]}[Data],
-		    #"Added Items" = Cube.Transform(CV_RV_AU_VENDOR,
-		        {
-		            {Cube.AddAndExpandDimensionColumn, "[CV_RV_AU_VENDOR]", {"[CV_RV_AU_VENDOR].[0COUNTRY]", "[CV_RV_AU_VENDOR].[0NAME]", "[CV_RV_AU_VENDOR].[0TAX_NUMB]", "[CV_RV_AU_VENDOR].[0TAX_NUMB2]", "[CV_RV_AU_VENDOR].[YC_VENDOR]"}, {"Country Key", "Name 1", "Tax Number 1", "Tax Number 2", "Vendor."}}
-		        }),
-		    #"Filtered Rows1" = Table.SelectRows(#"Added Items", each ([Country Key] = "ID")),
-		    #"Removed Columns" = Table.RemoveColumns(#"Filtered Rows1",{"Country Key"}),
-		    #"Renamed Columns1" = Table.RenameColumns(#"Removed Columns",{{"Tax Number 1", "TAX_NUMB"}, {"Tax Number 2", "TAX_NUMB2"}, {"Name 1", "NAME"}, {"Vendor.", "YC_VENDOR"}}),
-		    DocIdProveedor = Table.AddColumn(#"Renamed Columns1","DocIdentificacion",each if Text.Length(Text.Trim([TAX_NUMB]))>0 or Text.Length(Text.Trim([TAX_NUMB2]))=0 then
-		                                                                                [TAX_NUMB] else
-		                                                                                "Ext-"&[TAX_NUMB2]),
-		    ProveedorTMP= Table.AddColumn(DocIdProveedor,"CodTercero", each "P"&[YC_VENDOR]),                                                                            
-		    #"Renamed Columns" = Table.RenameColumns(ProveedorTMP,{{"NAME", "NomTercero"}}),
-		    #"Removed Columns1" = Table.RemoveColumns(#"Renamed Columns",{"YC_VENDOR", "TAX_NUMB", "TAX_NUMB2"})
-		in
-		    #"Removed Columns1"
-		```
-	lineageTag: 172f8aef-01c0-40aa-93bd-a311be74cf80
-
-	annotation PBI_ResultType = Table
-
-expression ComElimination =
-		let
-		    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WsjC2NFDSUfIP8XANClaKjQUA", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [COMP_CODE = _t, TXTMD = _t]),
-		    #"Changed Type" = Table.TransformColumnTypes(Source,{{"COMP_CODE", type text}, {"TXTMD", type text}})
-		in
-		    #"Changed Type"
-	lineageTag: 9ed2c7ef-b458-4d55-915a-f5002d409f2e
-
-	annotation PBI_NavigationStepName = Navigation
-
-	annotation PBI_ResultType = Table
-
-expression Currency =
-		let
-		    Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/endpoints/56331f81eb9c80ef", [Catalog=null, Database=null, EnableExperimentalFlagsV1_1_0=null]),
-		    hive_metastore_Database = Source{[Name="hive_metastore",Kind="Database"]}[Data],
-		    global_financial_Schema = hive_metastore_Database{[Name=DataSource,Kind="Schema"]}[Data],
-		    shrpt_global_flatfile_currency_conversion_Table = global_financial_Schema{[Name="shrpt_global_flatfile_currency_conversion",Kind="Table"]}[Data],
-		    #"Filtered Rows" = Table.SelectRows(shrpt_global_flatfile_currency_conversion_Table, each ([Country] = "Indonesia Distribution" or [Country] = "Indonesia MB" or [Country] = "Indonesia Retail")),
-		    #"Changed Type" = Table.TransformColumnTypes(#"Filtered Rows",{{"Year", type text}}),
-		    #"Removed Duplicates" = Table.Distinct(#"Changed Type"),
-		    #"Added Custom" = Table.AddColumn(#"Removed Duplicates", "Country_Currency_Year", each [Country]&"_"&[Year]&"_"&[Currency]),
-		    #"Removed Columns" = Table.RemoveColumns(#"Added Custom",{"ingested_year", "ingested_month", "ingested_date", "ingested_timestamp"})
-		in
-		    #"Removed Columns"
-	lineageTag: e57c1e3a-b299-4fa0-a096-5f2779a28056
-
-	annotation PBI_NavigationStepName = Navigation
-
-	annotation PBI_ResultType = Table
-
-expression RangeStart = #datetime(2024, 3, 1, 0, 0, 0) meta [IsParameterQuery=true, Type="DateTime", IsParameterQueryRequired=true]
+expression RangeStart = #datetime(2000, 1, 1, 0, 0, 0) meta [IsParameterQuery=true, Type="DateTime", IsParameterQueryRequired=true]
 	lineageTag: 95cdfe91-44aa-4d41-b066-b242815df515
+	queryGroup: 'Need to Filter\Parameters'
 
 	annotation PBI_ResultType = DateTime
 
 	annotation PBI_NavigationStepName = Navigation
 
-expression RangeEnd = #datetime(2024, 4, 2, 0, 0, 0) meta [IsParameterQuery=true, Type="DateTime", IsParameterQueryRequired=true]
+expression RangeEnd = #datetime(2026, 12, 31, 0, 0, 0) meta [IsParameterQuery=true, Type="DateTime", IsParameterQueryRequired=true]
 	lineageTag: 68276eee-7126-415e-8bf5-9faae21931ff
+	queryGroup: 'Need to Filter\Parameters'
 
 	annotation PBI_ResultType = DateTime
 
@@ -141,22 +20,185 @@ expression DateKey =
 		in
 		    Source
 	lineageTag: fbe02043-880d-4ab0-965f-d52a7db557f2
+	queryGroup: 'Need to Filter\Parameters'
 
 	annotation PBI_NavigationStepName = Navigation
 
 	annotation PBI_ResultType = Function
 
-expression DataSource = "global_financial" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+expression DataSource = "global_financial_temp" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
 	lineageTag: 485a791d-3de9-4999-a92a-9115f558df01
+	queryGroup: 'Need to Filter\Parameters'
 
 	annotation PBI_ResultType = Text
 
 	annotation PBI_NavigationStepName = Navigation
 
-expression DataSource2 = "global_financial" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+expression DataSource2 = "global_financial_temp" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
 	lineageTag: ac0198f8-5c12-4f1e-919e-2ce32f096be1
+	queryGroup: 'Need to Filter\Parameters'
 
 	annotation PBI_NavigationStepName = Navigation
 
 	annotation PBI_ResultType = Text
+
+/// filter for rates cube
+expression Currency_ = "IDR" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: f616c501-a8b9-46b1-8eba-8305c4eb6d9f
+	queryGroup: 'Need to Filter\Parameters'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+
+/// filter for combined table
+expression CountryKey_ = "ID" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 3f5f18a4-8e23-4531-83dd-6f1ba76d35af
+	queryGroup: 'Need to Filter\Parameters'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+
+/// filter for Txn
+expression Country_ = "Indonesia" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 0f5c3936-0f20-4c83-9da4-29c97a80ca4b
+	queryGroup: 'Need to Filter\Parameters'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+
+expression Country_Curr_Ref = ```
+		//CDC
+		// let
+		//     Query = 
+		//     "#(lf)select DISTINCT#(lf)#(lf)    `CompanyCode`,#(lf)    `Country`,#(lf)    `LocalCurrency`,#(lf)    `CountryKey`#(lf)#(lf)#(lf)from#(lf)    reporting.apac_fi_reporting.apac_movements_pl_vw #(lf)    ",
+		
+		//     Source = Value.NativeQuery(Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog="reporting_dev", Database=null, EnableAutomaticProxyDiscovery=null, Implementation=null]){[Name="reporting_dev",Kind="Database"]}[Data], "select DISTINCT#(lf)#(lf)    `CompanyCode`,#(lf)    `Country`,#(lf)    `LocalCurrency`,#(lf)    `CountryKey`#(lf)#(lf)#(lf)from#(lf)    reporting.apac_fi_reporting.apac_movements_pl_vw", null, [EnableFolding=true]),
+		//     #"Removed Duplicates" = Table.Distinct(Source, {"CompanyCode", "Country"}),
+		//     #"Added Custom" = Table.AddColumn(#"Removed Duplicates", "Country2", each if ([CompanyCode]="2506"  or [CompanyCode] = "2504")
+		// then "Indonesia GWM" 
+		// else if [CompanyCode] = "2501" 
+		// then "Indonesia IAI"
+		// else [Country]),
+		//     #"Removed Columns" = Table.RemoveColumns(#"Added Custom",{"Country"}),
+		//     #"Renamed Columns" = Table.RenameColumns(#"Removed Columns",{{"Country2", "Country"}}),
+		//     #"Filtered Rows" = Table.SelectRows(#"Renamed Columns", each ([LocalCurrency] = "IDR" or [LocalCurrency] = "IDR  ")),
+		//     #"Replaced Value" = Table.ReplaceValue(#"Filtered Rows",null,"ID",Replacer.ReplaceValue,{"CountryKey"})
+		// in
+		//     #"Replaced Value"
+		
+		//BDC
+		let
+		    Query = 
+		    "
+		select DISTINCT
+		    YCSRCCC as CompanyCode,
+		    Country,
+		    LOC_CURRENCY as LocalCurrency,
+		    CountryKey
+		
+		 from
+		    development.global_financial_temp.apac_movements_pl
+		   
+		    ",
+		
+		    Source = Value.NativeQuery(Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog="reporting_dev", Database=null, EnableAutomaticProxyDiscovery=null]){[Name="reporting_dev",Kind="Database"]}[Data], Query, null, [EnableFolding=true]),
+		    #"Removed Duplicates" = Table.Distinct(Source, {"CompanyCode", "Country"}),
+		    #"Added Custom" = Table.AddColumn(#"Removed Duplicates", "Country2", each if ([CompanyCode]="2506"  or [CompanyCode] = "2504")
+		        then "Indonesia GWM" 
+		        else if [CompanyCode] = "2501" 
+		        then "Indonesia IAI"
+		        else [Country]),
+		    #"Removed Columns" = Table.RemoveColumns(#"Added Custom",{"Country"}),
+		    #"Renamed Columns" = Table.RenameColumns(#"Removed Columns",{{"Country2", "Country"}}),
+		    #"Filtered Rows" = Table.SelectRows(#"Renamed Columns", each ([LocalCurrency] = "IDR" or [LocalCurrency] = "IDR  ")),
+		    #"Replaced Value" = Table.ReplaceValue(#"Filtered Rows",null,"ID",Replacer.ReplaceValue,{"CountryKey"})
+		in
+		    #"Replaced Value"
+		```
+	lineageTag: 9f72ad16-89fa-4f8f-a6ce-67adeb341f26
+	queryGroup: 'Need to Filter\Parameters'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+/// List of tables affected by the Filter:
+/// - Movements
+/// - Business Unit Code Description
+/// - cmp_amd_mapping_status_esp
+/// - PL Group
+expression Company_Code_List =
+		let
+		    Source = Country_Curr_Ref,
+		    #"Removed Other Columns" = Table.SelectColumns(Source,{"CompanyCode"}),
+		    CompanyCode = #"Removed Other Columns"[CompanyCode]
+		in
+		    CompanyCode
+	lineageTag: ed524c02-7c61-45de-a31c-a50dce4730f3
+	queryGroup: 'Need to Filter\Parameters'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = List
+
+/// List of tables affected by the Filter:
+/// - stg_PL_BS_Min_Dates
+expression Country_list =
+		let
+		    Source = Country_Curr_Ref,
+		    #"Removed Other Columns" = Table.SelectColumns(Source,{"Country"}),
+		    #"Removed Duplicates" = Table.Distinct(#"Removed Other Columns"),
+		    Country = #"Removed Duplicates"[Country]
+		in
+		    Country
+	lineageTag: 883c382d-47ba-4e76-977c-66d7b9ee5910
+	queryGroup: 'Need to Filter\Parameters'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = List
+
+/// List of tables affected by the Filter:
+/// - Movements
+/// - Business Unit Code Description
+/// - cmp_amd_mapping_status_esp
+/// - PL Group
+expression Currency_List =
+		let
+		    Source = Country_Curr_Ref,
+		    #"Removed Other Columns" = Table.SelectColumns(Source,{"LocalCurrency"}),
+		    #"Trimmed Text" = Table.TransformColumns(#"Removed Other Columns",{{"LocalCurrency", Text.Trim, type text}}),
+		    #"Removed Duplicates" = Table.Distinct(#"Trimmed Text"),
+		    LocalCurrency = #"Removed Duplicates"[LocalCurrency]
+		in
+		    LocalCurrency
+	lineageTag: 12b869ad-86c2-43e6-9be2-89d886c3e87e
+	queryGroup: 'Need to Filter\Parameters'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = List
+
+/// List of tables affected by the Filter:
+/// - Movements
+/// - Business Unit Code Description
+/// - cmp_amd_mapping_status_esp
+/// - PL Group
+expression CountryKey_List =
+		let
+		    Source = Country_Curr_Ref,
+		    #"Removed Other Columns" = Table.SelectColumns(Source,{"CountryKey"}),
+		    #"Removed Duplicates" = Table.Distinct(#"Removed Other Columns"),
+		    CountryKey = #"Removed Duplicates"[CountryKey]
+		in
+		    CountryKey
+	lineageTag: 419ad0c7-adc4-4a12-8c04-ccedf89f6bac
+	queryGroup: 'Need to Filter\Parameters'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = List
 

@@ -11,15 +11,16 @@ table VariationAOP
 
 	partition VariationAOP-3958209b-e9d5-49ef-92de-96e360c85c40 = m
 		mode: import
+		queryGroup: 'Supplemental Tables'
 		source =
 				let
-				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45W8k0tVigrVnD0D1CK1YlWigxxgXNjAQ==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Variaciones = _t]),
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WCkssykzMS05VitVBcBQ0VDWVYmMB", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Variaciones = _t]),
 				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Variaciones", type text}}),
 				    #"Renamed Columns" = Table.RenameColumns(#"Changed Type",{{"Variaciones", "Variation"}})
 				in
 				    #"Renamed Columns"
 
-	changedProperty = Name
-
 	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
 

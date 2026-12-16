@@ -1,0 +1,65 @@
+table Parameter_Comparative_Variation
+	lineageTag: 4185d01d-14b0-469a-840a-5f7af57f123e
+
+	measure 'Target Slicer Disable 2' = ```
+			
+			IF(
+			    VALUES(Selector_Comparative[Comparative PL]) = "AOP", 
+			    1,
+			    0
+			)
+			```
+		formatString: 0
+		lineageTag: f62eea18-55a8-41c2-a9ff-be03b019e655
+
+	column Parameter_Comparative_Variation
+		lineageTag: 5c8c31a6-3af0-470e-bbde-966168b44312
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Parameter_Comparative_Variation Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Parameter_Comparative_Variation Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Parameter_Comparative_Variation Fields'
+		isHidden
+		lineageTag: 77c340ef-f8f5-4a8e-a23d-937e15f4c456
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Parameter_Comparative_Variation Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Parameter_Comparative_Variation Order'
+		isHidden
+		formatString: 0
+		lineageTag: 9915d971-635f-4d43-8f7a-29a398076529
+		summarizeBy: none
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Parameter_Comparative_Variation = calculated
+		mode: import
+		source = ```
+				
+				{
+				    ("Actual", NAMEOF(VariationTranslation[Variation]), -1 ),
+				    ("Actual", NAMEOF(VariationTranslation[Variation]), 0),
+				    ("Actual", NAMEOF(VariationTranslation[Variation]), 1)
+				    //("Actual", NAMEOF(VariationAOP[Variation]), 2)
+				    //("Value", NAMEOF(Weekly[Version Weekly]), 3)
+				}
+				
+				```
+
+	annotation PBI_Id = eb2a7d24025645aba5347500b8b67c8d
+

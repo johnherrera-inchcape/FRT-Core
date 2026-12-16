@@ -1,0 +1,48 @@
+table Parameter_H5
+	lineageTag: d20031dd-7be9-4336-b07e-64679669fe27
+
+	column H5
+		lineageTag: fd7e0525-b839-4a31-b17b-b21803e16dc2
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'H5 Order'
+
+		relatedColumnDetails
+			groupByColumn: 'H5 Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'H5 Fields'
+		isHidden
+		lineageTag: bf119dbd-dc29-47be-931d-7a702ec2032b
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'H5 Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'H5 Order'
+		isHidden
+		formatString: 0
+		lineageTag: fb45d553-3366-498e-9dae-4bce0aac46c5
+		summarizeBy: none
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Parameter_H5 = calculated
+		mode: import
+		source =
+				{
+				    ("GL Account Description", NAMEOF('PL Group'[GL Account-Description]), 2),
+				    ("Child4", NAMEOF('PL Group'[Level4]), 1)
+				}
+
+	annotation PBI_Id = 5511dfc258ce4ec4a1054e2ca66635e3
+

@@ -1,83 +1,177 @@
-relationship 12a0d599-090b-4124-ae2a-ffba65231a16
-	crossFilteringBehavior: bothDirections
-	fromColumn: Movements.YCSRCCC
-	toColumn: Company.COMP_CODE
-
-relationship 89bf48f7-9e0b-40cd-81bb-dbda152b2c40
+relationship 9da19a5c-b5b7-4522-0724-02d45ef03555
 	crossFilteringBehavior: bothDirections
 	toCardinality: many
-	fromColumn: Movements.GL_ACCOUNT
-	toColumn: 'Account Plan'.YC_GLACCT
+	fromColumn: Movements.Country
+	toColumn: cmp_amd_mapping_status_esp.Country
 
-relationship c7081b60-5e41-4b19-a8d8-250c45b79cca
-	joinOnDateBehavior: datePartOnly
-	fromColumn: Calendar.Date
-	toColumn: LocalDateTable_19eb7ce0-040d-4607-9561-3053b69d9dc5.Date
+relationship be6378a7-304c-9036-61af-93126294b854
+	fromColumn: 'PL Group'.Group
+	toColumn: GL_Group_Header.Group
 
-relationship d77248ae-046d-4289-b5e5-14cf24097bcd
-	fromColumn: Movements.DateMov
-	toColumn: Calendar.Date
-
-relationship 69a051e0-959d-456b-95c0-8dda7dccc07e
-	toCardinality: many
-	fromColumn: Weekly.KeyLink_Weekly
-	toColumn: Movements.KeyLink_Weekly
-
-relationship 743dfbfd-065a-4d1b-a8c8-8d616c4313b4
+relationship 0339b508-6fc8-739e-3a5e-74e6468b1f9f
 	fromColumn: Movements.ThirdCode
 	toColumn: Combined.CombinedCode
 
-relationship d690a345-887e-4c5c-887a-43fdba517ce5
-	fromColumn: Movements.FISCPER3
+relationship 2acfac7b-0dd2-37b3-6c39-fea1627c2214
+	fromColumn: Movements.DateMov
+	toColumn: Calendar.Date
+
+relationship 6b889940-93df-5638-ec4e-ffc194d41fde
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: Selector_Comparative.Index
+	toColumn: Parameter_AOP_Selection.'Parameter_AOP_Selection Order'
+
+relationship 5fdef6d4-bcdd-7a3c-e86e-51ab97d71197
+	fromColumn: Parameter_H1.HKey
+	toColumn: Parameter_H2.'H2 Order'
+
+relationship 50439296-c5cf-2ba4-08c3-41004ae25bd6
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: Parameter_H3.'H3 Order'
+	toColumn: Parameter_H2.'H2 Order'
+
+relationship 6eb88376-88c9-08d0-b651-8c9219900b75
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: Parameter_H4.'H4 Order'
+	toColumn: Parameter_H3.'H3 Order'
+
+relationship a03bf04e-763c-f858-5e25-33b9d8aa8c3c
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: Parameter_H5.'H5 Order'
+	toColumn: Parameter_H4.'H4 Order'
+
+relationship 073f0c55-8497-e834-f8d6-e04078e6c3a8
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: Selector_Comparative.Index
+	toColumn: Parameter_ComparativePL.'Parameter_ComparativePL Order'
+
+relationship 527f7a2b-c5c9-7d56-62ff-1a0cb27a743b
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: Parameter_Test.'Parameter_Test Order'
+	toColumn: GL_Group_Header.Index
+
+relationship e105a84a-2edc-57d3-5efe-5c462365ca29
+	fromColumn: Movements.FiscalPeriod3
 	toColumn: Period.Period
 
-relationship 662fff0f-afd5-43c0-a57c-a409e818785d
-	crossFilteringBehavior: bothDirections
-	toCardinality: many
-	fromColumn: Movements.C_GL_Account
-	toColumn: Transaction.GL_Account
+relationship 4ef9f337-6360-62f9-c8db-c65fa2460f68
+	fromColumn: Movements.GLAccount
+	toColumn: 'Account Plan'.YC_GLACCT
 
-relationship c1441369-5e75-48bd-8add-f5e924778a02
-	joinOnDateBehavior: datePartOnly
-	fromColumn: Transaction.ingested_timestamp
-	toColumn: LocalDateTable_20c27703-23bd-42cb-b33c-a9541e1a43ee.Date
-
-relationship a3d18570-2422-4f43-a3af-4a364b739cd3
-	fromColumn: Movements.Country_BusinessUnitCode
-	toColumn: UnidadNegocio.Country_BusinessUnitCode
-
-relationship a2d5399e-f3f4-4721-9903-e137090a5705
-	fromColumn: UnidadNegocio.Country_BranchCode
-	toColumn: BranchOffice.Country_Code
-
-relationship e44f81ab-d72b-4245-84bc-36e7b4b0f2bd
-	fromColumn: UnidadNegocio.Country_BusinessLineCode
-	toColumn: BusinessLine.Country_Code
-
-relationship 545f3b33-1975-43f3-8219-f135a34bef16
-	fromColumn: UnidadNegocio.Country_BrandCode
-	toColumn: Brand.Country_Code
-
-relationship 6af576cd-24a0-48c3-89ec-4223c0da7252
-	fromColumn: UnidadNegocio.Country_CompanyCode
-	toColumn: Business.Country_Code
-
-relationship 6353e66d-510c-4536-bf8b-48d100754e57
-	fromColumn: UnidadNegocio.Country_BusinessAreaCode
-	toColumn: BusinessArea.Country_Code
-
-relationship e9d50c8f-595f-4539-b2e2-67c54ba32468
-	fromColumn: Movements.SRCTAG
+relationship f0ca1dc1-ae23-778d-2131-1df86b22a355
+	fromColumn: Movements.SourceTag
 	toColumn: Source.Source
 
-relationship b1a4877c-d404-4a3f-9db0-6b9297a3861f
-	isActive: false
-	fromColumn: Calendar.Month
-	toColumn: Period.Month
-
-relationship 933658ee-b636-c47e-4cb3-3d707cb51a4e
+relationship 8c306d19-de84-08cd-48bd-5cc97e73e4eb
 	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: Company.COMP_CODE
+	toColumn: Country_CompanyCode.CompanyCode
+
+relationship de28c3d9-c7ac-963f-00c8-57b734d48376
 	toCardinality: many
-	fromColumn: Movements.Country_GL_Account
-	toColumn: Pivot.'PUC Inchcape SAP.Country_GL_Account'
+	fromColumn: Movements.COMPCODE_GLACCOUNT
+	toColumn: 'PL Group'.CC_GLAccount
+
+relationship b5f52f68-fcbe-c44b-98c1-36d4c6a7790a
+	toCardinality: many
+	fromColumn: Movements.GLAccount
+	toColumn: Txn.GL_ACCOUNT
+
+relationship d671a20b-06e9-d6e8-1793-340e7e0f993b
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: Parameter_Comparative_VAL1.'Parameter_Comparative_VAL1 Order'
+	toColumn: Selector_Comparative.Index
+
+relationship ba05961c-4ae9-b3ee-60db-ccf1b480f2fc
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: Parameter_Comparative_VAL2.'Parameter_Comparative_VAL2 Order'
+	toColumn: Selector_Comparative.Index
+
+relationship 0cb6c6d1-c603-cd19-e3d7-28c5afa60543
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: Parameter_Comparative_Variation.'Parameter_Comparative_Variation Order'
+	toColumn: Selector_Comparative.Index
+
+relationship e51ae360-e1cc-4c46-2530-064f2a21dadb
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: Parameter_Comparative_VAR1.'Parameter_Comparative_Var Order'
+	toColumn: Selector_Comparative.Index
+
+relationship 1a8d5104-f75d-49fb-aa38-40f9c5691a8b
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: Parameter_Comparative_VAR2.'Parameter_Comparative_VAR2 Order'
+	toColumn: Selector_Comparative.Index
+
+relationship 987c0394-11af-d1a3-99c7-7a8b8cc0273a
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: Parameter_Comparative_YTD_VAL1.'Parameter_Comparative_YTD_VAL1 Order'
+	toColumn: Selector_Comparative.Index
+
+relationship 97f721bc-63ef-3fad-7675-3884513a4583
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: Parameter_Comparative_YTD_VAL2.'Parameter_Comparative_YTD_VAL2 Order'
+	toColumn: Selector_Comparative.Index
+
+relationship 9e7b793d-944a-d9a0-c7c7-7e351a10e598
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: Parameter_Comparative_YTD_VAR1.'Parameter_Comparative_YTD_VAR1 Order'
+	toColumn: Selector_Comparative.Index
+
+relationship b74b73d1-fd65-7d64-bc4a-a754b1807f6e
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: Parameter_Comparative_YTD_VAR2.'Parameter_Comparative_YTD_VAR2 Order'
+	toColumn: Selector_Comparative.Index
+
+relationship df737e0d-b621-e4ad-8ded-a524743046aa
+	toCardinality: many
+	fromColumn: Movements.Country_BU_CC
+	toColumn: 'Business Unit Code Description'.Country_BU
+
+relationship ffd2fc54-ee89-a508-40f1-ec4de55c3276
+	fromColumn: Movements.SourceTag
+	toColumn: SoureceTag.SourceTag
+
+relationship 0504e369-8dbb-f5d1-19cc-dc958d1cc481
+	fromColumn: Movements.Value/Forecast
+	toColumn: Target.Value/Forecast
+
+relationship 6268c149-6d24-5d18-9576-e2bc669d2bb4
+	fromColumn: 'Business Unit Code Description'.CompanyCode
+	toColumn: Company.COMP_CODE
+
+relationship 818a8c3f-7939-2b3a-70a9-ca5cdd685f44
+	fromColumn: 'Unmapped GLs'.CompanyCode
+	toColumn: Company.COMP_CODE
+
+relationship be1b69d8-b963-c257-0469-fa43b88d1a71
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: Parameter_Alternate_BA.'Parameter_Alternate_BA Order'
+	toColumn: Selector_Display_View.Index
+
+relationship 569b4c05-3a7d-4fb8-e9e7-91190b878c60
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: Parameter_Period.'Parameter_Period Order'
+	toColumn: Selector_Period.Index
+
+relationship 33f52be1-492a-dd5d-cfe9-e3e88974841d
+	fromColumn: Movements.Currency_YM
+	toColumn: cmp_rates_cube.Currency_Y
 
