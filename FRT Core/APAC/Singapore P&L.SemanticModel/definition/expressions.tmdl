@@ -83,19 +83,41 @@ expression Country_ = "Singapore" meta [IsParameterQuery=true, Type="Text", IsPa
 	annotation PBI_ResultType = Text
 
 expression Country_Curr_Ref = ```
+		//CDC
 		let
+		//     Query = 
+		//     "
+		// select DISTINCT
+		
+		//     `CompanyCode`,
+		//     `Country`,
+		//     `LocalCurrency`,
+		//     `CountryKey`
+		
+		
+		// from
+		//     reporting.apac_fi_reporting.apac_movements_bs_vw 
+		//     ",
+		
+		//     Source = Value.NativeQuery(Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog="reporting_dev", Database=null, EnableAutomaticProxyDiscovery=null]){[Name="reporting_dev",Kind="Database"]}[Data], Query, null, [EnableFolding=true]),
+		//     #"Removed Duplicates" = Table.Distinct(Source, {"CompanyCode", "Country"}),
+		//     #"Filtered Rows" = Table.SelectRows(#"Removed Duplicates", each ([Country] = "Singapore Retail"))
+		// in
+		//      #"Filtered Rows"
+		
+		
+		//BDC
 		    Query = 
 		    "
 		select DISTINCT
+		    YCSRCCC as CompanyCode,
+		    Country,
+		    LOC_CURRENCY as LocalCurrency,
+		    CountryKey
 		
-		    `CompanyCode`,
-		    `Country`,
-		    `LocalCurrency`,
-		    `CountryKey`
-		
-		
-		from
-		    reporting.apac_fi_reporting.apac_movements_bs_vw 
+		 from
+		    development.global_financial_temp.apac_movements_pl
+		   
 		    ",
 		
 		    Source = Value.NativeQuery(Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog="reporting_dev", Database=null, EnableAutomaticProxyDiscovery=null]){[Name="reporting_dev",Kind="Database"]}[Data], Query, null, [EnableFolding=true]),
