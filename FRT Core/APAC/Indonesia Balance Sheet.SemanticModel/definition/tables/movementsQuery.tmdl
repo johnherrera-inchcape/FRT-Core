@@ -1,0 +1,99 @@
+table movementsQuery
+	lineageTag: d8ffbef8-84c0-4afd-a97c-f9048890e584
+
+	column movementsQuery
+		dataType: string
+		lineageTag: a5778d3f-85c2-4efe-9213-aaf01e307ecf
+		summarizeBy: none
+		sourceColumn: movementsQuery
+
+		annotation SummarizationSetBy = Automatic
+
+	partition movementsQuery = m
+		mode: import
+		queryGroup: Databricks
+		source = ```
+				let
+				    Source = 
+				"
+				select
+				    AccountingClerk					as		AccountingClerk,
+				    AC_DOC_NO						as		AccountingDocNo,
+				    ACCT_TYPE						as		AccountType,
+				    null							as		AmountinDC,
+				    VALUE_LC						as		AmountinLC,
+				    VALUE_LC2						as		AmountinLC2,
+				    Assignment						as		Assignment,
+				--    YCUONR							as		Assignment,
+				    BILL_NUM						as		BillingDocument,
+				    BPC_Account						as		BPC_Account,
+				    BPC_Account_Desc				as		BPC_Account_Desc,
+				    BusinessUnitCode				as		BusinessUnitCode,
+				    AEDAT							as		ChangedDate,
+				    Comments						as		Comments,
+				    YCSRCCC							as		CompanyCode,
+				    ControllingArea					as		ControllingArea,
+				    COSTCENTER						as		CostCenter,
+				    Country							as		Country,
+				    CountryKey						as		CountryKey,
+				--    CREATEDON						as		CreatedDate,
+				    YC_DEBIT						as		CustomerCode,
+				    DOC_CURRCY						as		DocumentCurrency,
+				    null							as		DocumentcurrencyKey,
+				    DocDate							as		DocumentDate,
+				    DocumentHeaderText				as		DocumentHeaderText,
+				    AC_DOC_NR						as		DocumentNumber,
+				    YCACDOCTY						as		DocumentType,
+				    EntryDate						as		EntryDate,
+				    FISCPER							as		FiscalPeriod,
+				    FISCPER3						as		FiscalPeriod3,
+				    FISCYEAR						as		FiscalYear,
+				    ForecastVersion					as		ForecastVersion,
+				    GL_ACCOUNT						as		GLAccount,
+				    C_GL_Account					as		GLAccountTrimmed,
+				    Type_of_Account					as		GLAccountType,
+				    YCHEADTX						as		HeaderText,
+				    IndustryCode					as		IndustryCode,
+				    ITEM_NUM						as		ITEM_NUM,
+				    null							as		ItemText,
+				    AC_DOC_LN						as		LineItem,
+				    null							as		LineItemText,
+				    LOC_CURRENCY					as		LocalCurrency,
+				    null							as		LogicalSystem,
+				    LOGSYS							as		LOGSYS,
+				    Material						as		Material,
+				    ModifiedTimestamp				as		ModifiedTimestamp,
+				    null							as		PaymentTerms,
+				    PLANT							as		Plant,
+				    PSTNG_DATE						as		PostingDate,
+				    POSTXT							as		POSTXT,
+				    PreviousAccountNo				as		PreviousAccountNo,
+				    PROFIT_CTR						as		ProfitCenter,
+				    OI_EBELN						as		PurchasingDocNo,
+				    REF_DOC_NO						as		ReferenceDocNo,
+				    ReferenceKey1					as		ReferenceKey1,
+				    ReferenceKey2					as		ReferenceKey2,
+				    ReferenceKey3					as		ReferenceKey3,
+				    SRCTAG							as		SourceTag,
+				    ThirdCode						as		ThirdCode,
+				    YCUSERNAM						as		Username,
+				    YC_CREDIT						as		VendorCode,
+				    YCPYMNTTERMS					as		YCPYMNTTERMS,
+				    YK_AMTDC						as		YK_AMTDC,
+				    
+				-- ### transformations
+				    CAST(CREATEDON AS INT)        as      CreatedDate,
+				    IF(SourceTag = 'FCST Template', ForecastVersion, 'Actual') AS ActualForecast
+				
+				
+				from
+				    development.global_financial_temp.apac_movements_bs
+				"
+				in
+				    Source
+				```
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+

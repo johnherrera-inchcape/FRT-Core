@@ -1,0 +1,118 @@
+table 'Business Unit Code Description'
+	lineageTag: 2410bec8-122a-4eb3-bf38-dd2012c31474
+
+	column CompanyCode
+		dataType: string
+		lineageTag: ad1f5615-5464-4fdb-99d3-a9b955feb033
+		summarizeBy: none
+		sourceColumn: CompanyCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column BusinessUnitCode
+		dataType: string
+		lineageTag: c28c682f-22d3-43d3-a92e-e986f4c8b0c6
+		summarizeBy: none
+		sourceColumn: BusinessUnitCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column BranchOffice
+		dataType: string
+		lineageTag: 10aefb85-1b45-4d2a-a62a-1e672b7638a5
+		summarizeBy: none
+		sourceColumn: BranchOffice
+
+		annotation SummarizationSetBy = Automatic
+
+	column ValueDriver
+		dataType: string
+		lineageTag: a78e6dfb-d22a-4899-b76e-2cc3c38977a6
+		summarizeBy: none
+		sourceColumn: ValueDriver
+
+		annotation SummarizationSetBy = Automatic
+
+	column Brand
+		dataType: string
+		lineageTag: dbb359c4-d0c2-4c99-aabb-87ceb30b1e8b
+		summarizeBy: none
+		sourceColumn: Brand
+
+		annotation SummarizationSetBy = Automatic
+
+	column BusinessArea
+		dataType: string
+		lineageTag: a621a641-ee85-4855-8123-6ef031b3a688
+		summarizeBy: none
+		sourceColumn: BusinessArea
+
+		annotation SummarizationSetBy = Automatic
+
+	column BusinessLine
+		dataType: string
+		lineageTag: 117bfe64-d26b-4edc-9500-410137866b03
+		summarizeBy: none
+		sourceColumn: BusinessLine
+
+		annotation SummarizationSetBy = Automatic
+
+	column market_tag
+		dataType: string
+		lineageTag: 18417e60-9052-4698-9946-a72b02407b20
+		summarizeBy: none
+		sourceColumn: market_tag
+
+		annotation SummarizationSetBy = Automatic
+
+	column BusinessUnitDescription
+		dataType: string
+		lineageTag: 2df3d2e8-d6fc-42cb-b916-efbab25bd826
+		summarizeBy: none
+		sourceColumn: BusinessUnitDescription
+
+		annotation SummarizationSetBy = Automatic
+
+	column CC_BU
+		dataType: string
+		lineageTag: 863e61be-6b56-483e-875c-625f5317b719
+		summarizeBy: none
+		sourceColumn: CC_BU
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Business Unit Code Description' = m
+		mode: import
+		queryGroup: Dataflows
+		source =
+				// let
+				//     Source = PowerPlatform.Dataflows(null),
+				//     Workspaces = Source{[Id="Workspaces"]}[Data],
+				//     #"d1162523-3306-4a17-9150-d37c3d3da67f" = Workspaces{[workspaceId="d1162523-3306-4a17-9150-d37c3d3da67f"]}[Data],
+				//     #"2c13d987-b834-4ff7-b2b1-b9362e86f01b" = #"d1162523-3306-4a17-9150-d37c3d3da67f"{[dataflowId="2c13d987-b834-4ff7-b2b1-b9362e86f01b"]}[Data],
+				//     cmp_APAC_business_unit_code_description_ = #"2c13d987-b834-4ff7-b2b1-b9362e86f01b"{[entity="cmp_APAC_business_unit_code_description",version=""]}[Data],
+				//     #"Filtered Rows" = Table.SelectRows(cmp_APAC_business_unit_code_description_, each (List.Contains(Company_Code_List, [CompanyCode]))),
+				//     #"Filtered Rows1" = Table.SelectRows(#"Filtered Rows", each ([Length] = 10)),
+				//     #"Removed Columns" = Table.RemoveColumns(#"Filtered Rows1",{"BusinessUnitDescription", "Length"}),
+				//     #"Removed Duplicates" = Table.Distinct(#"Removed Columns"),
+				//     #"Inserted Merged Column" = Table.AddColumn(#"Removed Duplicates", "Country_BusinessUnitCode", each Text.Combine({[CompanyCode], [BusinessUnitCode]}, "_"), type text),
+				//     #"Renamed Columns" = Table.RenameColumns(#"Inserted Merged Column",{{"BU CODE", "Profit Center"}})
+				// in
+				//     #"Renamed Columns"
+				
+				
+				let
+				    Source = PowerPlatform.Dataflows(null),
+				    Workspaces = Source{[Id="Workspaces"]}[Data],
+				    #"15620b26-8f27-4f67-a7a7-022c78561548" = Workspaces{[workspaceId="15620b26-8f27-4f67-a7a7-022c78561548"]}[Data],
+				    #"b7dde1b8-2648-4355-9fad-695bea380fd7" = #"15620b26-8f27-4f67-a7a7-022c78561548"{[dataflowId="b7dde1b8-2648-4355-9fad-695bea380fd7"]}[Data],
+				    business_unit_code_description_ = #"b7dde1b8-2648-4355-9fad-695bea380fd7"{[entity="business_unit_code_description",version=""]}[Data],
+				    #"Filtered Rows" = Table.SelectRows(business_unit_code_description_, each (List.Contains(Company_Code_List, [CompanyCode]))),
+				    #"Inserted Merged Column" = Table.AddColumn(#"Filtered Rows", "CC_BU", each Text.Combine({[CompanyCode], [BusinessUnitCode]}, ""), type text)
+				in
+				    #"Inserted Merged Column"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

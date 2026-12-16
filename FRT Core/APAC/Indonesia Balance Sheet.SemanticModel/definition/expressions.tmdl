@@ -1,0 +1,135 @@
+expression ComElimination =
+		let
+		    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WsjC2NFDSUfIP8XANClaKjQUA", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [COMP_CODE = _t, TXTMD = _t]),
+		    #"Changed Type" = Table.TransformColumnTypes(Source,{{"COMP_CODE", type text}, {"TXTMD", type text}})
+		in
+		    #"Changed Type"
+	lineageTag: 9ed2c7ef-b458-4d55-915a-f5002d409f2e
+	queryGroup: 'Supplemental Tables'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression Period =
+		// let
+		//     Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/endpoints/56331f81eb9c80ef", [Catalog=null, Database=null, EnableExperimentalFlagsV1_1_0=null]),
+		//     hive_metastore_Database = Source{[Name="hive_metastore",Kind="Database"]}[Data],
+		//     global_financial_Schema = hive_metastore_Database{[Name=DataSource,Kind="Schema"]}[Data],
+		//     periodos_Table = global_financial_Schema{[Name="global_period_md",Kind="Table"]}[Data],
+		//     #"Sorted Rows" = Table.Sort(periodos_Table,{{"Period", Order.Ascending}}),
+		//     #"Removed Columns" = Table.RemoveColumns(#"Sorted Rows",{"Mes"})
+		// in
+		//     #"Removed Columns"
+		
+		let
+		    Source = PowerPlatform.Dataflows(null),
+		    Workspaces = Source{[Id="Workspaces"]}[Data],
+		    #"15620b26-8f27-4f67-a7a7-022c78561548" = Workspaces{[workspaceId="15620b26-8f27-4f67-a7a7-022c78561548"]}[Data],
+		    #"2a81019f-6553-4d0e-9287-98a3263a600a" = #"15620b26-8f27-4f67-a7a7-022c78561548"{[dataflowId="2a81019f-6553-4d0e-9287-98a3263a600a"]}[Data],
+		    stg_BS_Period_ = #"2a81019f-6553-4d0e-9287-98a3263a600a"{[entity="stg_BS_Period",version=""]}[Data],
+		    #"Removed Columns" = Table.RemoveColumns(stg_BS_Period_,{"Mes"})
+		in
+		    #"Removed Columns"
+	lineageTag: 7d8ea8cc-7557-42c2-b810-caa7bb3eea7e
+	queryGroup: Dataflows
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression RangeStart = #datetime(2000, 1, 1, 0, 0, 0) meta [IsParameterQuery=true, Type="DateTime", IsParameterQueryRequired=true]
+	lineageTag: 948b3589-b6c7-413f-af04-95e461c778cd
+	queryGroup: 'Need to Filter\Parameters'
+
+	annotation PBI_ResultType = DateTime
+
+	annotation PBI_NavigationStepName = Navigation
+
+expression RangeEnd = #datetime(2026, 12, 31, 0, 0, 0) meta [IsParameterQuery=true, Type="DateTime", IsParameterQueryRequired=true]
+	lineageTag: ce46b943-e2b7-4381-a275-d9113e6cd721
+	queryGroup: 'Need to Filter\Parameters'
+
+	annotation PBI_ResultType = DateTime
+
+	annotation PBI_NavigationStepName = Navigation
+
+expression DateKey =
+		let
+		    Source = (x as datetime) => Date.Year(x)*10000 + Date.Month(x)*100 + Date.Day(x)
+		in
+		    Source
+	lineageTag: 91b937c2-aa9c-4dce-9b6f-bd92f1f25951
+	queryGroup: 'Need to Filter\Parameters'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Function
+
+/// List of tables affected by the Filter:
+/// - Movements
+/// - Business Unit Code Description
+/// - WC Business Unit Code Description
+/// - cmp_amd_mapping_status_esp
+/// - BS Group
+expression Company_Code_List =
+		let
+		    Source = Country_Curr_Ref,
+		    #"Removed Other Columns" = Table.SelectColumns(Source,{"CompanyCode"}),
+		    CompanyCode = #"Removed Other Columns"[CompanyCode]
+		in
+		    CompanyCode
+	lineageTag: dcabe3b2-949c-451d-898d-3023bb5ea254
+	queryGroup: 'Need to Filter'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = List
+
+/// List of tables affected by the Filter:
+/// - stg_PL_BS_Min_Dates
+expression Country_list =
+		let
+		    Source = Country_Curr_Ref,
+		    #"Removed Other Columns" = Table.SelectColumns(Source,{"Country"}),
+		    #"Removed Duplicates" = Table.Distinct(#"Removed Other Columns"),
+		    Country = #"Removed Duplicates"[Country]
+		in
+		    Country
+	lineageTag: ef791f8b-d05c-490d-8b39-5b41d8633cc0
+	queryGroup: 'Need to Filter'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = List
+
+expression LC_List =
+		let
+		    Source = Country_Curr_Ref,
+		    #"Removed Other Columns" = Table.SelectColumns(Source,{"LocalCurrency"}),
+		    #"Removed Duplicates" = Table.Distinct(#"Removed Other Columns"),
+		    LocalCurrency = #"Removed Duplicates"[LocalCurrency]
+		in
+		    LocalCurrency
+	lineageTag: 4e87ab36-2c27-419b-bf61-cdadf9f4736c
+	queryGroup: 'Need to Filter'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = List
+
+expression CK_List =
+		let
+		    Source = Country_Curr_Ref,
+		    #"Removed Other Columns" = Table.SelectColumns(Source,{"CountryKey"}),
+		    #"Removed Duplicates" = Table.Distinct(#"Removed Other Columns"),
+		    CountryKey = #"Removed Duplicates"[CountryKey]
+		in
+		    CountryKey
+	lineageTag: 2fbc812d-e005-40ef-a201-d6c6c2af684a
+	queryGroup: 'Need to Filter'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = List
+
