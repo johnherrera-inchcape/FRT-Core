@@ -73,22 +73,6 @@ table cmp_rates_cube
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
-	column MODIFIED_TIMESTAMP
-		dataType: dateTime
-		formatString: General Date
-		lineageTag: 7840eea4-a3ff-438e-949e-b1d24d5832d6
-		summarizeBy: none
-		sourceColumn: MODIFIED_TIMESTAMP
-
-		variation Variation
-			isDefault
-			relationship: b2711fcb-2942-48c8-81b1-6c3d7445ecb8
-			defaultHierarchy: LocalDateTable_3b3f7060-5f18-4ad1-b9c7-4414f46b29c0.'Date Hierarchy'
-
-		changedProperty = IsHidden
-
-		annotation SummarizationSetBy = Automatic
-
 	column Currency_YM
 		dataType: string
 		lineageTag: 23e99643-8791-4b71-9e88-b88d57d2eb51
@@ -121,9 +105,41 @@ table cmp_rates_cube
 
 		annotation SummarizationSetBy = Automatic
 
+	column source_of_data
+		dataType: string
+		lineageTag: d3ebc2c6-ebc5-40d3-81c9-ec21e5eabe17
+		summarizeBy: none
+		sourceColumn: source_of_data
+
+		annotation SummarizationSetBy = Automatic
+
+	column region
+		dataType: string
+		lineageTag: 6b301601-2831-4130-83e7-e525584dabcf
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	column END_OF_MONTH_DATE
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 391a416b-bf8d-4b6b-ab87-aafa31265fc5
+		summarizeBy: none
+		sourceColumn: END_OF_MONTH_DATE
+
+		variation Variation
+			isDefault
+			relationship: 4da37828-f205-4f50-8ca5-fa75bf353f47
+			defaultHierarchy: LocalDateTable_5447f7d4-3794-4552-a708-6771808791b3.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
 	column Currency_Y
 		dataType: string
-		lineageTag: f9d2e344-abdc-4276-9326-fcce0214b0c7
+		lineageTag: 608ec18c-cf87-4a9c-9ca3-5c2ca862c75b
 		summarizeBy: none
 		sourceColumn: Currency_Y
 
@@ -133,16 +149,25 @@ table cmp_rates_cube
 		mode: import
 		queryGroup: Dataflows
 		source =
+				// CDC
+				// let
+				//     Source = PowerPlatform.Dataflows(null),
+				//     Workspaces = Source{[Id="Workspaces"]}[Data],
+				//     #"15620b26-8f27-4f67-a7a7-022c78561548" = Workspaces{[workspaceId="15620b26-8f27-4f67-a7a7-022c78561548"]}[Data],
+				//     #"7992174e-a6f9-495a-b557-1174f1051e68" = #"15620b26-8f27-4f67-a7a7-022c78561548"{[dataflowId="7992174e-a6f9-495a-b557-1174f1051e68"]}[Data],
+				//     cmp_rates_cube_annuals_ = #"7992174e-a6f9-495a-b557-1174f1051e68"{[entity="cmp_rates_cube_annuals",version=""]}[Data],
+				//     #"Filtered Rows" = Table.SelectRows(cmp_rates_cube_annuals_, each ([S_XCDXMYR] = "END") and ([CurrencyKey] = "GBP" or List.Contains(LC_List, [CurrencyKey]))),
+				//     #"Inserted Merged Column" = Table.AddColumn(#"Filtered Rows", "Currency_Y", each Text.Combine({[CurrencyKey], Text.From([Year], "en-PH")}, ""), type text)
+				// in
+				//     #"Inserted Merged Column"
+				
+				//BDC SOURCE
 				let
-				    Source = PowerPlatform.Dataflows(null),
-				    Workspaces = Source{[Id="Workspaces"]}[Data],
-				    #"15620b26-8f27-4f67-a7a7-022c78561548" = Workspaces{[workspaceId="15620b26-8f27-4f67-a7a7-022c78561548"]}[Data],
-				    #"7992174e-a6f9-495a-b557-1174f1051e68" = #"15620b26-8f27-4f67-a7a7-022c78561548"{[dataflowId="7992174e-a6f9-495a-b557-1174f1051e68"]}[Data],
-				    cmp_rates_cube_annuals_ = #"7992174e-a6f9-495a-b557-1174f1051e68"{[entity="cmp_rates_cube_annuals",version=""]}[Data],
-				    #"Filtered Rows" = Table.SelectRows(cmp_rates_cube_annuals_, each ([S_XCDXMYR] = "END") and ([CurrencyKey] = "GBP" or List.Contains(LC_List, [CurrencyKey]))),
-				    #"Inserted Merged Column" = Table.AddColumn(#"Filtered Rows", "Currency_Y", each Text.Combine({[CurrencyKey], Text.From([Year], "en-PH")}, ""), type text)
+				    Source = Sql.Database("wypi2a52yslehekqdlmrzfdjyy-eyfwefjhr5tu7j5haiwhqvqvja.datawarehouse.fabric.microsoft.com", "FRT_Databricks"),
+				    bdc_tables_silver_Rates_Cube_vw = Source{[Schema="bdc_tables",Item="silver_Rates_Cube_annual_vw"]}[Data],
+				    #"Filtered Rows" = Table.SelectRows(bdc_tables_silver_Rates_Cube_vw, each ([S_XCDXMYR] = "END") and (List.Contains(LC_List, [CurrencyKey]) or [CurrencyKey] = "GBP"))
 				in
-				    #"Inserted Merged Column"
+				    #"Filtered Rows"
 
 	changedProperty = IsHidden
 

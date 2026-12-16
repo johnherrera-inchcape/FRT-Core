@@ -9,19 +9,34 @@ table Movements
 		incrementalPeriods: 3
 		pollingExpression = let MaxModifiedTimestamp = List.Max(Movements[ModifiedTimestamp]), accountForNull = if MaxModifiedTimestamp = null then #datetime(1901, 01, 01, 00, 00, 00) else MaxModifiedTimestamp in accountForNull
 		sourceExpression = ```
-			let
-			    Query = 
-			    "
-			select
-			    CAST(CreatedDate AS INT) AS CreatedDate,
-			    IF(SourceTag = 'FCST Template', ForecastVersion, 'Actual') AS ActualForecast,
-			    *
-			    EXCEPT(CreatedDate)
-			from
-			    reporting.apac_fi_reporting.apac_movements_bs_vw
-			    ",
+			//CDC
 			
-			    Source = Value.NativeQuery(Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog="reporting_dev", Database=null, EnableAutomaticProxyDiscovery=null]){[Name="reporting_dev",Kind="Database"]}[Data], Query, null, [EnableFolding=true]),
+			// let
+			//     Query = 
+			//     "
+			// select
+			//     CAST(CreatedDate AS INT) AS CreatedDate,
+			//     IF(SourceTag = 'FCST Template', ForecastVersion, 'Actual') AS ActualForecast,
+			//     *
+			//     EXCEPT(CreatedDate)
+			// from
+			//     reporting.apac_fi_reporting.apac_movements_bs_vw
+			//     ",
+			
+			//     Source = Value.NativeQuery(Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog="reporting_dev", Database=null, EnableAutomaticProxyDiscovery=null]){[Name="reporting_dev",Kind="Database"]}[Data], Query, null, [EnableFolding=true]),
+			//     #"Country Filter" = Table.SelectRows(Source, each (List.Contains(Company_Code_List, [CompanyCode]))),
+			//     #"Filtered Rows" = Table.SelectRows(#"Country Filter", each (([CreatedDate] >= DateKey(RangeStart) and [CreatedDate] < DateKey(RangeEnd)))),
+			//     #"Added Custom" = Table.AddColumn(#"Filtered Rows", "Country_BusinessUnitCode", each [Country]&"_"&[BusinessUnitCode]),
+			//     #"Added Custom1" = Table.AddColumn(#"Added Custom", "Country_GL", each [Country] & "_" & [GLAccountTrimmed])
+			// in
+			//     #"Added Custom1"
+			
+			
+			//BDC
+			let
+			    Query = movements_Query,
+			
+			    Source = Value.NativeQuery(Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog="development", Database=null, EnableAutomaticProxyDiscovery=null]){[Name="development",Kind="Database"]}[Data], Query, null, [EnableFolding=true]),
 			    #"Country Filter" = Table.SelectRows(Source, each (List.Contains(Company_Code_List, [CompanyCode]))),
 			    #"Filtered Rows" = Table.SelectRows(#"Country Filter", each (([CreatedDate] >= DateKey(RangeStart) and [CreatedDate] < DateKey(RangeEnd)))),
 			    #"Added Custom" = Table.AddColumn(#"Filtered Rows", "Country_BusinessUnitCode", each [Country]&"_"&[BusinessUnitCode]),
@@ -79,7 +94,7 @@ table Movements
 
 	column LocaltoGBP = DIVIDE(Movements[Value],RELATED(cmp_rates_cube[S_SDATA]))
 		lineageTag: 8f1b6475-a975-4c0a-a1dd-047d58775d35
-		summarizeBy: sum
+		summarizeBy: none
 
 		annotation SummarizationSetBy = Automatic
 
@@ -592,22 +607,85 @@ table Movements
 
 		annotation SummarizationSetBy = Automatic
 
+	column ControllingArea
+		dataType: string
+		lineageTag: 0ae36503-8162-477d-bf62-f87ceaafc4d0
+		summarizeBy: none
+		sourceColumn: ControllingArea
+
+		annotation SummarizationSetBy = Automatic
+
+	column ITEM_NUM
+		dataType: string
+		lineageTag: 45c6bcf9-cac7-46cb-8151-eba8e710bd84
+		summarizeBy: none
+		sourceColumn: ITEM_NUM
+
+		annotation SummarizationSetBy = Automatic
+
+	column LOGSYS
+		dataType: string
+		lineageTag: 4648f65e-33b5-42a2-9a4e-e1860f69051f
+		summarizeBy: none
+		sourceColumn: LOGSYS
+
+		annotation SummarizationSetBy = Automatic
+
+	column POSTXT
+		dataType: string
+		lineageTag: d771819e-5ed0-4a69-bd0f-16b493177b72
+		summarizeBy: none
+		sourceColumn: POSTXT
+
+		annotation SummarizationSetBy = Automatic
+
+	column YCPYMNTTERMS
+		dataType: string
+		lineageTag: 844fbb1e-b1a7-43cb-8e8a-2c79fe94f524
+		summarizeBy: none
+		sourceColumn: YCPYMNTTERMS
+
+		annotation SummarizationSetBy = Automatic
+
+	column YK_AMTDC
+		dataType: string
+		lineageTag: 14d24352-ddf1-4698-ac8a-eed43ab58148
+		summarizeBy: none
+		sourceColumn: YK_AMTDC
+
+		annotation SummarizationSetBy = Automatic
+
 	partition Movements = m
 		mode: import
 		source = ```
-				let
-				    Query = 
-				    "
-				select
-				    CAST(CreatedDate AS INT) AS CreatedDate,
-				    IF(SourceTag = 'FCST Template', ForecastVersion, 'Actual') AS ActualForecast,
-				    *
-				    EXCEPT(CreatedDate)
-				from
-				    reporting.apac_fi_reporting.apac_movements_bs_vw
-				    ",
+				//CDC
 				
-				    Source = Value.NativeQuery(Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog="reporting_dev", Database=null, EnableAutomaticProxyDiscovery=null]){[Name="reporting_dev",Kind="Database"]}[Data], Query, null, [EnableFolding=true]),
+				// let
+				//     Query = 
+				//     "
+				// select
+				//     CAST(CreatedDate AS INT) AS CreatedDate,
+				//     IF(SourceTag = 'FCST Template', ForecastVersion, 'Actual') AS ActualForecast,
+				//     *
+				//     EXCEPT(CreatedDate)
+				// from
+				//     reporting.apac_fi_reporting.apac_movements_bs_vw
+				//     ",
+				
+				//     Source = Value.NativeQuery(Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog="reporting_dev", Database=null, EnableAutomaticProxyDiscovery=null]){[Name="reporting_dev",Kind="Database"]}[Data], Query, null, [EnableFolding=true]),
+				//     #"Country Filter" = Table.SelectRows(Source, each (List.Contains(Company_Code_List, [CompanyCode]))),
+				//     #"Filtered Rows" = Table.SelectRows(#"Country Filter", each (([CreatedDate] >= DateKey(RangeStart) and [CreatedDate] < DateKey(RangeEnd)))),
+				//     #"Added Custom" = Table.AddColumn(#"Filtered Rows", "Country_BusinessUnitCode", each [Country]&"_"&[BusinessUnitCode]),
+				//     #"Added Custom1" = Table.AddColumn(#"Added Custom", "Country_GL", each [Country] & "_" & [GLAccountTrimmed])
+				// in
+				//     #"Added Custom1"
+				
+				
+				//BDC
+				let
+				    Query = movements_Query,
+				
+				    Source = Value.NativeQuery(Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog="development", Database=null, EnableAutomaticProxyDiscovery=null]){[Name="development",Kind="Database"]}[Data], Query, null, [EnableFolding=true]),
 				    #"Country Filter" = Table.SelectRows(Source, each (List.Contains(Company_Code_List, [CompanyCode]))),
 				    #"Filtered Rows" = Table.SelectRows(#"Country Filter", each (([CreatedDate] >= DateKey(RangeStart) and [CreatedDate] < DateKey(RangeEnd)))),
 				    #"Added Custom" = Table.AddColumn(#"Filtered Rows", "Country_BusinessUnitCode", each [Country]&"_"&[BusinessUnitCode]),

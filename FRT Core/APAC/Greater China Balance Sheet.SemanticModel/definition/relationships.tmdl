@@ -1,8 +1,3 @@
-relationship b2711fcb-2942-48c8-81b1-6c3d7445ecb8
-	joinOnDateBehavior: datePartOnly
-	fromColumn: cmp_rates_cube.MODIFIED_TIMESTAMP
-	toColumn: LocalDateTable_3b3f7060-5f18-4ad1-b9c7-4414f46b29c0.Date
-
 relationship 96d7d4c8-4bd2-40df-b4c7-60cc13451771
 	joinOnDateBehavior: datePartOnly
 	fromColumn: Movements.ModifiedTimestamp
@@ -70,10 +65,6 @@ relationship 451182ec-b2e0-0931-ec00-ac102ca4343b
 	fromColumn: 'Business Unit Code Description'.CompanyCode
 	toColumn: Company.COMP_CODE
 
-relationship ce6c3fb6-d015-d715-869f-142739e7292c
-	fromColumn: Movements.Currency_YM
-	toColumn: cmp_rates_cube.Currency_Y
-
 relationship e5add2f0-ad12-7361-28aa-d6dcdeab99f8
 	toCardinality: many
 	fromColumn: Movements.CountrytoBusinessUnittoProfitCenter
@@ -101,4 +92,13 @@ relationship 51f6cf71-a5b8-428e-bbfa-05cc3721046d
 relationship a9068d8e-05e5-26e2-7a23-aa4ff369e8f4
 	fromColumn: UnmappedGLs.CompanyCode
 	toColumn: Company.COMP_CODE
+
+relationship 4da37828-f205-4f50-8ca5-fa75bf353f47
+	joinOnDateBehavior: datePartOnly
+	fromColumn: cmp_rates_cube.END_OF_MONTH_DATE
+	toColumn: LocalDateTable_5447f7d4-3794-4552-a708-6771808791b3.Date
+
+relationship add65429-1451-481a-d7fc-e19779b10fba
+	fromColumn: Movements.Currency_YM
+	toColumn: cmp_rates_cube.Currency_Y
 
