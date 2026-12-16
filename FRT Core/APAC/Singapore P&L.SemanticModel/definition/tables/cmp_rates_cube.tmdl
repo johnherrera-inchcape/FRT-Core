@@ -111,6 +111,14 @@ table cmp_rates_cube
 
 		annotation SummarizationSetBy = Automatic
 
+	column Currency_Y
+		dataType: string
+		lineageTag: 33930873-6c5c-4143-b297-3177233e1676
+		summarizeBy: none
+		sourceColumn: Currency_Y
+
+		annotation SummarizationSetBy = Automatic
+
 	partition cmp_rates_cube = m
 		mode: import
 		queryGroup: Dataflows
@@ -126,11 +134,11 @@ table cmp_rates_cube
 				// in
 				//     #"Inserted Merged Column"
 				
-				// #### BDC SOURCE
+				//BDC SOURCE
 				let
 				    Source = Sql.Database("wypi2a52yslehekqdlmrzfdjyy-eyfwefjhr5tu7j5haiwhqvqvja.datawarehouse.fabric.microsoft.com", "FRT_Databricks"),
-				    bdc_tables_silver_Rates_Cube_vw = Source{[Schema="bdc_tables",Item="silver_Rates_Cube_vw"]}[Data],
-				    #"Filtered Rows" = Table.SelectRows(bdc_tables_silver_Rates_Cube_vw, each ([S_XCDXMYR] = "AVG") and ([CurrencyKey] = "SGD") and ([S_XCDYOSC] = "ACTUAL"))
+				    bdc_tables_silver_Rates_Cube_vw = Source{[Schema="bdc_tables",Item="silver_Rates_Cube_annual_vw"]}[Data],
+				    #"Filtered Rows" = Table.SelectRows(bdc_tables_silver_Rates_Cube_vw, each ([S_XCDXMYR] = "END") and (List.Contains(Currency_List, [CurrencyKey]) or [CurrencyKey] = "GBP"))
 				in
 				    #"Filtered Rows"
 

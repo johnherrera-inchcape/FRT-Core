@@ -153,7 +153,7 @@ table Movements
 
 	column LocaltoGBP = DIVIDE(Movements[Value],RELATED(cmp_rates_cube[S_SDATA]))
 		lineageTag: 46d8ecd5-52eb-4ce0-80ed-244e4dd2dc41
-		summarizeBy: none
+		summarizeBy: sum
 
 		annotation SummarizationSetBy = Automatic
 
@@ -258,7 +258,7 @@ table Movements
 
 		annotation SummarizationSetBy = Automatic
 
-	column Currency_YM = "SGD"&LEFT(Movements[PostingDate], 4)&"."&MID(Movements[PostingDate], 5,2)
+	column Currency_YM = "SGD"&LEFT(Movements[PostingDate], 4) //&"."&MID(Movements[PostingDate], 5,2)
 		lineageTag: e44b3fe6-f7c4-45f0-8e26-2ca0ad13ea8a
 		summarizeBy: none
 
