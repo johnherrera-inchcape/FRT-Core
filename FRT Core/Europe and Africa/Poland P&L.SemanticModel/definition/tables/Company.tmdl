@@ -31,7 +31,8 @@ table Company
 				    #"Filtered Rows1" = Table.SelectRows(#"Expanded Movimientos", each ([Movimientos.YCSRCCC] <> null)),
 				    #"Removed Duplicates" = Table.Distinct(#"Filtered Rows1"),
 				    #"Removed Columns" = Table.RemoveColumns(#"Removed Duplicates",{"OHREQUID", "DATAPAKID", "RECORD", "ingested_year", "ingested_month", "ingested_date", "ingested_timestamp", "Movimientos.YCSRCCC"}),
-				    #"Appended Query" = Table.Combine({#"Removed Columns", ComElimination}),
+				  #"Filtered rows" = Table.SelectRows(#"Removed Columns", each ([COMP_CODE] = "3310")),
+				    #"Appended Query" = Table.Combine({#"Filtered rows", ComElimination}),
 				    #"Renamed Columns" = Table.RenameColumns(#"Appended Query",{{"TXTMD", "Company"}})
 				in
 				    #"Renamed Columns"
