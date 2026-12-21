@@ -1,0 +1,64 @@
+table rates_cube_vw
+	lineageTag: 4db95ef0-d547-49b2-bbce-0de64bce6c8e
+
+	column FiscalYear
+		dataType: string
+		lineageTag: 2ed0db99-c054-472e-87d2-298532621870
+		summarizeBy: none
+		sourceColumn: FiscalYear
+
+		annotation SummarizationSetBy = Automatic
+
+	column LocalCurrency
+		dataType: string
+		lineageTag: 62f39db0-c619-48c5-ae16-ca261779aa13
+		summarizeBy: none
+		sourceColumn: LocalCurrency
+
+		annotation SummarizationSetBy = Automatic
+
+	column S_XCDYOSC
+		dataType: string
+		lineageTag: bd8d63be-644b-4e95-8897-0a4a1942d603
+		summarizeBy: none
+		sourceColumn: S_XCDYOSC
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year_Month
+		dataType: string
+		lineageTag: 28657270-cb4b-436e-b6de-d597af1c556a
+		summarizeBy: none
+		sourceColumn: Year_Month
+
+		annotation SummarizationSetBy = Automatic
+
+	column S_SDATA
+		dataType: double
+		lineageTag: c93b08ed-44c4-45b3-b6b3-3a601ac4bc21
+		summarizeBy: sum
+		sourceColumn: S_SDATA
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column source
+		dataType: string
+		lineageTag: e4553930-53d0-40c4-aa60-428705c3f3f4
+		summarizeBy: none
+		sourceColumn: source
+
+		annotation SummarizationSetBy = Automatic
+
+	partition rates_cube_vw = m
+		mode: import
+		source =
+				let
+				    Source = DatabricksMultiCloud.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog=null, Database=null, QueryTags=null, EnableAutomaticProxyDiscovery=null, Implementation="2.0", Protocol=null]),
+				    reporting_dev_Database = Source{[Name="reporting_dev",Kind="Database"]}[Data],
+				    sap_bpc_reporting_temp_Schema = reporting_dev_Database{[Name="sap_bpc_reporting_temp",Kind="Schema"]}[Data],
+				    rates_cube_vw_View = sap_bpc_reporting_temp_Schema{[Name="rates_cube_vw",Kind="View"]}[Data]
+				in
+				    rates_cube_vw_View
+

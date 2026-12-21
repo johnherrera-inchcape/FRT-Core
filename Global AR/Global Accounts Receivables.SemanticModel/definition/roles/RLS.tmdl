@@ -1,0 +1,44 @@
+role RLS
+	modelPermission: read
+
+	tablePermission knkk
+
+		columnPermission Customer_Desc = read
+
+	tablePermission AccessList = AccessList[Email] = [User Principal]
+
+	tablePermission 'Country Key Table' = ```
+			VAR _Access = 
+			    FILTER(
+			        AccessList,
+			        AccessList[Email] = USERPRINCIPALNAME() &&
+			        AccessList[PIIAccess] = "Y" &&
+			        
+			        (ISBLANK(AccessList[Region]) || AccessList[Region] = 'Country Key Table'[Region Friendly]) &&
+			        (ISBLANK(AccessList[SubRegion]) || AccessList[SubRegion] = 'Country Key Table'[SubRegion]) &&
+			        (ISBLANK(AccessList[Country]) || AccessList[Country] = 'Country Key Table'[Friendly Country Name]) &&
+			        (ISBLANK(AccessList[Entity]) || AccessList[Entity] = 'Country Key Table'[Entity_Name]) &&
+			        (ISBLANK(AccessList[srcCountry]) || AccessList[srcCountry] = 'Country Key Table'[srcCountry]) &&
+			        (ISBLANK(AccessList[Company Code]) || AccessList[Company Code] = 'Country Key Table'[CompanyCode])
+			    )
+			
+			RETURN
+			COUNTROWS(_Access)>0
+			```
+
+	tablePermission Industry = ```
+			VAR _Access = 
+			    FILTER(
+			        AccessList,
+			        AccessList[Email] = USERPRINCIPALNAME() &&
+			        AccessList[PIIAccess] = "Y" &&
+			
+			        (ISBLANK(AccessList[IndustryKey]) || AccessList[IndustryKey] = Industry[IndustryKey])
+			    )
+			
+			RETURN
+			COUNTROWS(_Access) >0
+			```
+
+	annotation PBI_Id = ee3d4367e60d4be19f04a9970602fa6a
+

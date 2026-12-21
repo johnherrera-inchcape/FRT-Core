@@ -1,0 +1,82 @@
+table rates_cube
+	lineageTag: ec4d6dbc-5749-4c14-a38c-8635a142b87f
+
+	column S_XCDYOSC
+		dataType: string
+		lineageTag: dbe56c5c-c741-487a-8aff-71cec63c47db
+		summarizeBy: none
+		sourceColumn: S_XCDYOSC
+
+		annotation SummarizationSetBy = Automatic
+
+	column CurrencyKey
+		dataType: string
+		lineageTag: 301c1bae-fa2f-4093-830e-5b9a2480aacb
+		summarizeBy: none
+		sourceColumn: CurrencyKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column S_XCDXMYR
+		dataType: string
+		lineageTag: 3714c578-bd74-4b39-926f-7c96bb98d8dd
+		summarizeBy: none
+		sourceColumn: S_XCDXMYR
+
+		annotation SummarizationSetBy = Automatic
+
+	column S_XCDF3JE
+		dataType: string
+		lineageTag: b3e7d7c4-1b57-4cef-8306-9e78c3b114a9
+		summarizeBy: none
+		sourceColumn: S_XCDF3JE
+
+		annotation SummarizationSetBy = Automatic
+
+	column S_SDATA
+		dataType: double
+		lineageTag: 373bc7ba-4493-4188-8349-ef04e619af53
+		summarizeBy: sum
+		sourceColumn: S_SDATA
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Currency Key'
+		dataType: string
+		lineageTag: aeefe261-908c-4d50-98d1-97aad348514e
+		summarizeBy: none
+		sourceColumn: Currency Key
+
+		annotation SummarizationSetBy = Automatic
+
+	column YEAR(+1) = 2001 + VALUE(RIGHT(rates_cube[S_XCDYOSC], 2))
+		lineageTag: 50ffbe2f-850f-4322-a4b1-e3f0eb081e95
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition rates_cube = m
+		mode: import
+		queryGroup: 'Supplemental Tables'
+		source =
+				let
+				    Source = PowerPlatform.Dataflows(null),
+				    Workspaces = Source{[Id="Workspaces"]}[Data],
+				    #"15620b26-8f27-4f67-a7a7-022c78561548" = Workspaces{[workspaceId="15620b26-8f27-4f67-a7a7-022c78561548"]}[Data],
+				    #"7992174e-a6f9-495a-b557-1174f1051e68" = #"15620b26-8f27-4f67-a7a7-022c78561548"{[dataflowId="7992174e-a6f9-495a-b557-1174f1051e68"]}[Data],
+				    cmp_rates_cube_ = #"7992174e-a6f9-495a-b557-1174f1051e68"{[entity="cmp_rates_cube",version=""]}[Data],
+				    #"Removed Columns" = Table.RemoveColumns(cmp_rates_cube_,{"Year.Month", "MODIFIED_TIMESTAMP", "Currency_YM", "Year", "Month"}),
+				    #"Filtered Rows" = Table.SelectRows(#"Removed Columns", each ([S_XCDXMYR] = "END") and ([CurrencyKey] = "EUR" or [CurrencyKey] = "GBP" or [CurrencyKey] = "USD")),
+				    #"Filtered Rows1" = Table.SelectRows(#"Filtered Rows", each Text.StartsWith([S_XCDYOSC], "ACTCCR") and not Text.Contains([S_XCDYOSC], "RTS")),
+				    #"Removed Duplicates" = Table.Distinct(#"Filtered Rows1")
+				in
+				    #"Removed Duplicates"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

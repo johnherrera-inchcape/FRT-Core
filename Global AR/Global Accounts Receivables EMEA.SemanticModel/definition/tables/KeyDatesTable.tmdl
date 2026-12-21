@@ -1,0 +1,112 @@
+table KeyDatesTable
+	lineageTag: 5aab139e-1a26-416d-ad9c-382e310adc58
+
+	measure 'Amount (MM) Aged Receivables 2 TEST' = ```
+			
+			//selected keydate from keydate table
+			VAR _KEYDATESELECTION = SELECTEDVALUE(KeyDatesTable[Key Date Formatted])
+			//get month of selected keydate
+			VAR _KEYDATEMONTH = SELECTEDVALUE(KeyDatesTable[Date Index 2])
+			//get month of selected keydate from slicer
+			VAR _KEYDATEMONTHSELECTION = DATE(YEAR(SELECTEDVALUE(ar_line_items_vw[Key_Date])), MONTH(SELECTEDVALUE(ar_line_items_vw[Key_Date])), 1)
+			//get index of selected keydate from slicer -- latest keydate is 1, lastdate is 1+n
+			VAR _DATEINDEX = SELECTEDVALUE(ar_line_items_vw[KeyDate Index])
+			//get last 14 days index
+			VAR _DATEINDEXL14 = _DATEINDEX + 13
+			
+			//get index of keydate from keydate table
+			VAR _KEYDATEINDEX = SELECTEDVALUE(KeyDatesTable[DateIndex])
+			VAR _KEYDATEINDEX2 = SELECTEDVALUE(KeyDatesTable[Date Index 2])
+			
+			//usual calculation of value
+			VAR _OUT = CALCULATE([Amount (MM) S_SpclGL], 'Ageing_AR_AP Receivables'[Index2] IN {4,5}, ar_line_items_vw[Key Date Formatted] = _KEYDATESELECTION, ALL(ar_line_items_vw[Key_Date 2]))
+			//for special monthly calculation
+			VAR _OUT2 = CALCULATE([Amount (MM) S_SpclGL], 'Ageing_AR_AP Receivables'[Index2] IN {4,5}, ar_line_items_vw[KeyDate Index] = _DATEINDEX, ALL(KeyDatesTable))
+			
+			//get selection if daily or monthly toggle
+			VAR _TRENDVIEWSELECT = SELECTEDVALUE(ExecTrendView[Toggle], "ALL")
+			RETURN
+			
+			//return takes into account if the latest key date selected from the slicer is the latest available month key date
+			//if keydate selected is the latest month, the user can switch betweeen daily, which shows the daily trend of keydates, and monthly, which shows the monthly trend of key dates but only considering the latest key date of the current month
+			SWITCH(TRUE(),
+			    _TRENDVIEWSELECT = "Daily",
+			        IF(_KEYDATEINDEX <= _DATEINDEXL14 && _KEYDATEINDEX >= _DATEINDEX, 
+			            _OUT, 
+			            BLANK()
+			        ),
+			    _TRENDVIEWSELECT = "Monthly",
+			        SWITCH(TRUE(),
+			            _KEYDATEMONTH = _KEYDATEMONTHSELECTION, _OUT2,
+			            _KEYDATEMONTH <> _KEYDATEMONTHSELECTION, _OUT,
+			            BLANK()
+			            ),
+			    _TRENDVIEWSELECT = "All",
+			        IF(_KEYDATEINDEX <= _DATEINDEXL14 && _KEYDATEINDEX >= _DATEINDEX, 
+			        _OUT, 
+			        BLANK()
+			    )
+			)
+			```
+		lineageTag: af34c644-c578-421e-9811-106d063425f4
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Key Date Formatted'
+		lineageTag: 7416d1cb-2919-417f-8008-36686f790d81
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: ar_line_items_vw[Key Date Formatted]
+		sortByColumn: Key_Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column Key_Date
+		formatString: General Date
+		lineageTag: 03cbd06c-a01b-4398-99de-22144c3f38c9
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: ar_line_items_vw[Key_Date]
+
+		annotation SummarizationSetBy = Automatic
+
+	column DateIndex
+		formatString: 0
+		lineageTag: 73613db7-928c-4ac1-90e2-c00dfd257cf0
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [DateIndex]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Key Date Formatted 2' = UPPER(FORMAT(KeyDatesTable[Key_Date], "MMM YYYY"))
+		lineageTag: 1f0148a4-39cc-4896-b16a-ab2739120d36
+		summarizeBy: none
+		sortByColumn: 'Date Index 2'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Date Index 2' = DATE(YEAR(KeyDatesTable[Key_Date]), MONTH(KeyDatesTable[Key_Date]), 1)
+		formatString: General Date
+		lineageTag: 12ec663b-abfc-4073-b728-01d2b25e5edf
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition KeyDatesTable = calculated
+		mode: import
+		source = ```
+				
+				VAR _TBL0 = GROUPBY(ar_line_items_vw, ar_line_items_vw[Key Date Formatted], ar_line_items_vw[Key_Date])
+				VAR _TBL1 = 
+				    ADDCOLUMNS(
+				        _TBL0,
+				        "DateIndex", RANKX(_TBL0, [Key_Date])
+				    )
+				RETURN
+				_TBL1
+				
+				```
+
+	annotation PBI_Id = ce00f37da5344fed8231543dd75e6b4a
+

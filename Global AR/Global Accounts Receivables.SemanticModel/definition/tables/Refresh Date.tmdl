@@ -1,0 +1,48 @@
+/// Indicates dataset refresh date in UTC
+table 'Refresh Date'
+	lineageTag: ddea144c-f404-4b11-a771-6bdc23cb9f32
+
+	measure DateofRefreshNumeric = ROund(VALUE(MAX('Refresh Date'[Date Of Refresh])), 4)
+		formatString: 0.0000
+		lineageTag: 0831d1bc-bfd1-40d9-a5be-a2acb22c10a9
+
+	column 'Date Of Refresh'
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 51d80797-f345-4e0b-8216-2bc10ea9ef8a
+		summarizeBy: none
+		sourceColumn: Date Of Refresh
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Refresh Date' = m
+		mode: import
+		source =
+				// let
+				//     Source = DateTime.LocalNow(),
+				//     #"Converted to Table" = #table(1, {{Source}}),
+				//     #"Renamed Columns" = Table.RenameColumns(#"Converted to Table",{{"Column1", "Date Of Refresh"}}),
+				//     #"Changed Type" = Table.TransformColumnTypes(#"Renamed Columns",{{"Date Of Refresh", type datetime}})
+				// in
+				//     #"Changed Type"
+				let
+				    Source = DateTimeZone.UtcNow(),
+				    Record = DateTimeZone.ToRecord(Source),
+				    UTCDateTime = #datetime(
+				        Record[Year],
+				        Record[Month],
+				        Record[Day],
+				        Record[Hour],
+				        Record[Minute],
+				        Number.RoundDown(Record[Second])
+				    ),
+				    #"Converted to Table" = #table(1, {{UTCDateTime}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Converted to Table", {{"Column1", "Date Of Refresh"}}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Renamed Columns", {{"Date Of Refresh", type datetime}})
+				in
+				#"Changed Type"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

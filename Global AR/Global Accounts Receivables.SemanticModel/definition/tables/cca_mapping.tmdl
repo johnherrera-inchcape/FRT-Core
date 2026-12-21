@@ -1,0 +1,50 @@
+table cca_mapping
+	lineageTag: b0b7dd28-a7a1-430d-abc6-77e109b63f16
+
+	column Region
+		dataType: string
+		lineageTag: 47f79942-5363-4161-af2e-629ac70d1a0f
+		summarizeBy: none
+		sourceColumn: Region
+
+		annotation SummarizationSetBy = Automatic
+
+	column CompanyCode
+		dataType: string
+		lineageTag: 5d0b5457-113c-48d1-8d52-5afa081df811
+		summarizeBy: none
+		sourceColumn: CompanyCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column CreditControlArea
+		dataType: string
+		lineageTag: fbed0c6b-6cbc-4a9b-9211-042ce06be3a0
+		summarizeBy: none
+		sourceColumn: CreditControlArea
+
+		annotation SummarizationSetBy = Automatic
+
+	partition cca_mapping = m
+		mode: import
+		queryGroup: 'Supplemental Tables'
+		source =
+				let
+				    Source = PowerPlatform.Dataflows(null),
+				    Workspaces = Source{[Id="Workspaces"]}[Data],
+				    #"15620b26-8f27-4f67-a7a7-022c78561548" = Workspaces{[workspaceId="15620b26-8f27-4f67-a7a7-022c78561548"]}[Data],
+				    #"e8bd4de9-34f7-4810-b4ef-413bc408b82d" = #"15620b26-8f27-4f67-a7a7-022c78561548"{[dataflowId="e8bd4de9-34f7-4810-b4ef-413bc408b82d"]}[Data],
+				    cca_mapping_ = #"e8bd4de9-34f7-4810-b4ef-413bc408b82d"{[entity="cca_mapping",version=""]}[Data],
+				    #"Changed Type" = Table.TransformColumnTypes(cca_mapping_,{{"CompanyCode", type text}})
+				in
+				    #"Changed Type"
+				
+				// let
+				//     Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("rZXdbtowFMdfxeIKpF7kA0hvIaHrujJFwJi2qheGeMWTiZFjOrVP02fpk9XOSUgCzsekSghbnP/5cb5sPzz0ZvPZpHfVu3Y8Sy2+Zdlq+UbiF4x8QSIqkc9jKThDE0Fwbus9Xp27rltcUX9NdnTLyOCk6i+IxJQNKrSxq2mr3yltheNXHNO6WE5mI8mxNCm4S0nBX7rhR0nNoQU0kYOyqh+pXwTdqD2Pz7E2pDtsxZYyLsjmUG2ofjtzScRzK9B1bQsWzQ05w3GEsmjOsMp+d79AmaY+7wLpVl1CLGRyCQVrlZA2BD7T+U9klNhtEtvyikXHMcVM0m2SB+Jr1T2WzzVzUQCuzwBZgboxRlqxhkiblZZBGdSW2YEyw5KWWael9jc0hhZ18LUz3zyjju5pqDdf0x4ofc2pO5EgXaT3bVAXJnyOXyNsjMpUOgtKt9JfVO6O+qhX9hWxfRLXa5xWjQf9SmHfyb9iJvpbKAaje6rGDAuCEiLR8YD+cIEighkRCVJFW05CfT4XfF/DToP4kZCoBI85KvObAekNCdP+eVEN9Ze+XOiWJO9vn0F2oIGzWdr7WSJ5/VWeW02D4MEMeTDeK/7CJUa3hDFcPrNG7BdByJYYYe4lzHSVdSANL0l5If8DZheXo8nsNJqt8tV6ZE9YnDUZjke2lA5gozgt0fKge5/fQo36ygzVih0QO3aXSHKx2y0SeKSmauLe3/SGsCd63Nd0Ibf2p7+C6nvsjopyBoGvHBnfb7L/moQTX0/3uPxoh7fZqxHuKKOHA41VUpfq9UmdZd7o4QB/1I3vAH/Une8Cf9yN7wJ/3J0/BL7XjT8EvtfIf/wA", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Region = _t, #"Company Code" = _t, #"Credit Control Area" = _t, Description = _t, Market = _t])
+				// in
+				//     Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

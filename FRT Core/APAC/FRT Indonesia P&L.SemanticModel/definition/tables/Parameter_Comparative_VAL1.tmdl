@@ -1,0 +1,52 @@
+table Parameter_Comparative_VAL1
+	lineageTag: 53c75268-91e3-4600-9b17-73fab325f7c4
+
+	column Value1
+		lineageTag: ab490808-54d5-4245-8872-7f0da16dfe53
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Parameter_Comparative_VAL1 Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Parameter_Comparative_VAL1 Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Parameter_Comparative_VAL1 Fields'
+		isHidden
+		lineageTag: 8217a751-8375-4ca5-b386-0308c270f3e7
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Parameter_Comparative_VAL1 Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Parameter_Comparative_VAL1 Order'
+		isHidden
+		formatString: 0
+		lineageTag: a65a6f1e-8cd9-440f-b6ae-4b87d14dccef
+		summarizeBy: none
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Parameter_Comparative_VAL1 = calculated
+		mode: import
+		source =
+				
+				{
+				    ("Actual", NAMEOF([Actual]), -1 ),
+				    ("Actual", NAMEOF([Actual]), 0),
+				    ("Actual", NAMEOF([Actual]), 1),
+				    ("Actual MTD", NAMEOF([Actual_MTD]), 2),
+				    ("Value", NAMEOF([Weekly FISCYEAR]), 3)
+				}
+
+	annotation PBI_Id = 7d18a69fba9a4463afbb9ecc0cd1a98b
+

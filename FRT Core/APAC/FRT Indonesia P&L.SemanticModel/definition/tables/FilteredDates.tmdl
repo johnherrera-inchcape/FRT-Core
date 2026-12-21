@@ -1,0 +1,26 @@
+table FilteredDates
+	lineageTag: 3224816d-f690-4723-a35e-62a24932faee
+
+	column Date
+		formatString: General Date
+		lineageTag: e06db4f7-ccb4-4055-8439-540129bd292f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FilteredDates = calculated
+		mode: import
+		source =
+				
+				SELECTCOLUMNS(
+				    FILTER(
+				        ALL('Calendar'),
+				        'Calendar'[Date] <= DATEVALUE(NOW() + TIME(8, 0, 0))
+				    ),
+				    "Date", 'Calendar'[Date]
+				)
+
+	annotation PBI_Id = c78660033a0640209e9f20313b35d4f2
+

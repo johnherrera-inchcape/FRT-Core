@@ -1,0 +1,72 @@
+table ar_line_items_vw_Countries2
+	lineageTag: a9ba807e-cabb-4f75-9eb2-b9278179836a
+
+	column CountryKey
+		dataType: string
+		lineageTag: f5db6754-d85d-42cf-845d-25e96a46ea66
+		summarizeBy: none
+		sourceColumn: CountryKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column CompanyCode
+		dataType: string
+		lineageTag: 2e7a4b07-3c1f-4f50-a23d-27fbb7c16fa0
+		summarizeBy: none
+		sourceColumn: CompanyCode
+
+		annotation SummarizationSetBy = Automatic
+
+	partition ar_line_items_vw_Countries2 = m
+		mode: import
+		queryGroup: 'Need to filter'
+		source = ```
+				let
+				    Query = 
+				    "
+				      -- APAC
+				      SELECT DISTINCT
+				        CompanyCode,
+				        CountryKey,
+				        'APAC' as Region_AR
+				      FROM  production.global_financial.apac_ar_line_items
+				
+				      UNION ALL
+				
+				      -- ANX 4601
+				      SELECT DISTINCT
+				        CompanyCode,
+				        CountryKey,
+				        'APAC' as Region_AR
+				      FROM  production.global_financial.apac_ar_anx_line_items
+				
+				      UNION ALL
+				    
+				      -- INDO JLM
+				      SELECT DISTINCT
+				        CompanyCode,
+				        CountryKey,
+				        'APAC' as Region_AR
+				      FROM  reporting_dev.apac_fi_reporting.indonesia_nonsap_ar_line_items
+				
+				      UNION ALL
+				    
+				      -- E&A
+				      SELECT DISTINCT
+				        CompanyCode,
+				        CountryKey,
+				        'E&A' as Region_AR
+				      FROM  production.global_financial.emea_ar_line_items_v2
+				
+				 ",    
+				    Source = Value.NativeQuery(Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog="development", Database=null, EnableAutomaticProxyDiscovery=null]){[Name="development",Kind="Database"]}[Data], Query, null, [EnableFolding=true]),
+				    #"Inserted Merged Column" = Table.AddColumn(Source, "REGION COUNTRY", each Text.Combine({[Region_AR], [CountryKey]}, "_"), type text),
+				    #"Removed Other Columns" = Table.SelectColumns(#"Inserted Merged Column",{"CountryKey", "CompanyCode"})
+				in
+				    #"Removed Other Columns"
+				```
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

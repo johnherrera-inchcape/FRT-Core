@@ -1,0 +1,28 @@
+table Forecast
+	lineageTag: 5bcbb91b-3b90-41e5-8a93-c3f0d32a89ad
+
+	measure 'Forecast Value' = SELECTEDVALUE('Forecast'[Forecast], 10)
+		lineageTag: be585283-f4ed-4c94-b829-9419c9197a8f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Forecast
+		lineageTag: 963b8d2b-af89-43a5-a70f-e9ff180ced93
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Forecast = calculated
+		mode: import
+		source = GENERATESERIES(0, 100, 1)
+
+	annotation PBI_Id = 82b1050e5f6440d1be899c055b725dbf
+

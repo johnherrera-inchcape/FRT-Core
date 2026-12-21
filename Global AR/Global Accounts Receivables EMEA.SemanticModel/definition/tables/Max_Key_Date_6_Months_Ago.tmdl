@@ -1,0 +1,50 @@
+table Max_Key_Date_6_Months_Ago
+	lineageTag: 8020e54d-cd0b-4323-9a2b-7afd9a7ddf17
+
+	column Max_Key_Date_6_Months_Ago
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 40cf879d-d024-4ce7-ac46-be241ca26511
+		summarizeBy: none
+		sourceColumn: Max_Key_Date_6_Months_Ago
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Max_Key_Date_6_Months_Ago = m
+		mode: import
+		queryGroup: 'AR Tables'
+		source = ```
+				let
+				    Query = 
+				    "
+				SELECT
+				    date_trunc (
+				        'YEAR',
+				        add_months (MAX(to_date (Key_Date, 'yyyyMMdd')), -36)
+				    ) AS Date_6_Mos_Ago
+				FROM
+				    (
+				        SELECT
+				            'APAC' as Region,
+				            max(ModifiedTimestamp),
+				            max(ReportingKeyDate) as Key_Date
+				        FROM
+				            development.global_financial_temp.apac_ar_line_items
+				        UNION ALL
+				        SELECT
+				            'EMEA' as Region,
+				            Max(ModifiedTimestamp),
+				            max(ReportingKeyDate) as Key_Date
+				        FROM
+				            production.global_financial.emea_ar_line_items_v2
+				    )",    
+				    Source = Value.NativeQuery(Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog="hive_metastore", Database=null, EnableAutomaticProxyDiscovery=null]){[Name="hive_metastore",Kind="Database"]}[Data], Query, null, [EnableFolding=true]),
+				    Date_6_Mos_Ago = Source{0}[Date_6_Mos_Ago]
+				in
+				    Date_6_Mos_Ago
+				```
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Exception
+

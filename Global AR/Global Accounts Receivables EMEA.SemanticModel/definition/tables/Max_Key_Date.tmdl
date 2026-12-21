@@ -1,0 +1,66 @@
+table Max_Key_Date
+	lineageTag: 48b65a54-e902-4683-8e22-759dfee42ddd
+
+	column Max_Key_Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 0820fc68-7287-45f3-bec7-1bbf7d9e0bc7
+		summarizeBy: none
+		sourceColumn: Max_Key_Date
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Max_Key_Date = m
+		mode: import
+		queryGroup: 'AR Tables'
+		source = ```
+				let
+				    Query = 
+				    "
+				 select MAX(to_timestamp(Key_Date, 'yyyyMMdd')) as Max_Date
+				FROM (
+				SELECT
+				  'APAC' as Region,
+				  max(ModifiedTimestamp),
+				  max(ReportingKeyDate) as Key_Date
+				FROM
+				  production.global_financial.apac_ar_line_items
+				/* 
+				UNION ALL
+				SELECT
+				  'LATAM' as Region,
+				  max(ModifiedTimestamp),
+				  max(ReportingKeyDate) as Key_Date
+				FROM
+				  global_financial_temp.latam_ar_line_items
+				  */
+				UNION ALL
+				SELECT
+				  'EMEA' as Region,
+				  Max(ModifiedTimestamp),
+				  max(ReportingKeyDate) as Key_Date
+				FROM
+				  production.global_financial.emea_ar_line_items_v2
+				)
+				 ",    
+				    Source = Value.NativeQuery(Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog="production", Database=null, EnableAutomaticProxyDiscovery=null]){[Name="production",Kind="Database"]}[Data], Query, null, [EnableFolding=true]),
+				  #"Drill down" = Source{0}[Max_Date]
+				in
+				    #"Drill down"
+				
+				
+				// let
+				//     Source = PowerPlatform.Dataflows(null),
+				//     Workspaces = Source{[Id="Workspaces"]}[Data],
+				//     #"15620b26-8f27-4f67-a7a7-022c78561548" = Workspaces{[workspaceId="15620b26-8f27-4f67-a7a7-022c78561548"]}[Data],
+				//     #"afa983ab-a2ae-4394-afd7-b2a161e636bc" = #"15620b26-8f27-4f67-a7a7-022c78561548"{[dataflowId="afa983ab-a2ae-4394-afd7-b2a161e636bc"]}[Data],
+				//     cmp_ar_line_items_vw_ = #"afa983ab-a2ae-4394-afd7-b2a161e636bc"{[entity="cmp_ar_line_items_vw",version=""]}[Data],
+				//     #"Filtered Rows" = Table.SelectRows(cmp_ar_line_items_vw_, each [Incremental_Date] >= RangeStart and [Incremental_Date] < RangeEnd)
+				// in
+				//     #"Filtered Rows"
+				```
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = DateTime
+

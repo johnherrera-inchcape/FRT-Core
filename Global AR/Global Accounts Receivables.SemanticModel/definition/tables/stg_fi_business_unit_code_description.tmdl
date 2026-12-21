@@ -1,0 +1,53 @@
+table stg_fi_business_unit_code_description
+	lineageTag: 8abc1526-46e0-4eae-bb48-949bc9e4f78d
+
+	column BusinessArea
+		dataType: string
+		lineageTag: 7ecd9474-9d20-48dc-b2f9-ddb6545572f5
+		summarizeBy: none
+		sourceColumn: BusinessArea
+
+		annotation SummarizationSetBy = Automatic
+
+	column BranchOffice
+		dataType: string
+		lineageTag: 2a72a78b-55d6-41a8-98ad-010490dc7f2c
+		summarizeBy: none
+		sourceColumn: BranchOffice
+
+		annotation SummarizationSetBy = Automatic
+
+	column BusinessUnitCode
+		dataType: string
+		lineageTag: a6baf545-7645-4147-8f2e-352847a05ddb
+		summarizeBy: none
+		sourceColumn: BusinessUnitCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column CompanyCode
+		dataType: string
+		lineageTag: 8a6918d7-a6df-4aa9-b054-7875d69adcf1
+		summarizeBy: none
+		sourceColumn: CompanyCode
+
+		annotation SummarizationSetBy = Automatic
+
+	partition stg_fi_business_unit_code_description = m
+		mode: import
+		queryGroup: 'Supplemental Tables'
+		source =
+				let
+				    Source = PowerPlatform.Dataflows(null),
+				    Workspaces = Source{[Id="Workspaces"]}[Data],
+				    #"15620b26-8f27-4f67-a7a7-022c78561548" = Workspaces{[workspaceId="15620b26-8f27-4f67-a7a7-022c78561548"]}[Data],
+				    #"153cd97b-5178-4805-b660-086d633f0b66" = #"15620b26-8f27-4f67-a7a7-022c78561548"{[dataflowId="153cd97b-5178-4805-b660-086d633f0b66"]}[Data],
+				    stg_fi_business_unit_code_description_ = #"153cd97b-5178-4805-b660-086d633f0b66"{[entity="stg_fi_business_unit_code_description",version=""]}[Data],
+				    #"Removed Other Columns" = Table.SelectColumns(stg_fi_business_unit_code_description_,{"BusinessArea", "BranchOffice", "BusinessUnitCode", "CompanyCode"})
+				in
+				    #"Removed Other Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

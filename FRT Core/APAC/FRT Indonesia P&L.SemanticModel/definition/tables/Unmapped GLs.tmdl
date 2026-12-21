@@ -1,0 +1,83 @@
+table 'Unmapped GLs'
+	lineageTag: f57bff16-8bfb-4056-809f-f378940cff15
+
+	column CompanyCode
+		dataType: string
+		lineageTag: 8186767e-6c8f-4c79-a3d6-724a015a7fa2
+		summarizeBy: none
+		sourceColumn: CompanyCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column GLAccount
+		dataType: string
+		lineageTag: e354529c-950b-4a45-87af-fd75cd956502
+		summarizeBy: none
+		sourceColumn: GLAccount
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Transaction Count'
+		dataType: int64
+		formatString: 0
+		lineageTag: ba19908e-d0ee-4e9f-8d40-e245a3d7f916
+		summarizeBy: sum
+		sourceColumn: Transaction Count
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Earliest Created Date'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: ba5bcfec-a8e7-44b0-bf18-5b75bab4a035
+		summarizeBy: none
+		sourceColumn: Earliest Created Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ProfitCenter
+		dataType: string
+		lineageTag: 05f49ff7-3ece-4f15-9fac-a20517a3ebee
+		summarizeBy: none
+		sourceColumn: ProfitCenter
+
+		annotation SummarizationSetBy = Automatic
+
+	column CostCenter
+		dataType: string
+		lineageTag: 8d00fa3f-8456-4384-ac61-305609f1e4f2
+		summarizeBy: none
+		sourceColumn: CostCenter
+
+		annotation SummarizationSetBy = Automatic
+
+	column AmountinLC
+		dataType: double
+		lineageTag: e2ee48f4-6abe-40a4-ba10-865b91032098
+		summarizeBy: sum
+		sourceColumn: AmountinLC
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'Unmapped GLs' = m
+		mode: import
+		queryGroup: Dataflows
+		source =
+				let
+				    Source = PowerPlatform.Dataflows(null),
+				    Workspaces = Source{[Id="Workspaces"]}[Data],
+				    #"15620b26-8f27-4f67-a7a7-022c78561548" = Workspaces{[workspaceId="15620b26-8f27-4f67-a7a7-022c78561548"]}[Data],
+				    #"7d89cacb-d5fb-40ff-9366-511e8cfa1d1d" = #"15620b26-8f27-4f67-a7a7-022c78561548"{[dataflowId="7d89cacb-d5fb-40ff-9366-511e8cfa1d1d"]}[Data],
+				    unmapped_gl_accounts_pl_vw_ = #"7d89cacb-d5fb-40ff-9366-511e8cfa1d1d"{[entity="unmapped_gl_accounts_pl_vw",version=""]}[Data],
+				    #"Filtered Rows" = Table.SelectRows(unmapped_gl_accounts_pl_vw_, each (List.Contains(Company_Code_List, [CompanyCode])))
+				in
+				    #"Filtered Rows"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

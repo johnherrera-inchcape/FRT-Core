@@ -1,0 +1,68 @@
+table 'Annual Rates'
+	lineageTag: 76f231b3-8e0b-472c-8490-2df9001dea9d
+
+	measure 'YEAR FILTER' = IF(MAX('Annual Rates'[Year(+1)]) = [Max Key Date Year], 1, 0)
+		formatString: 0
+		lineageTag: df19c7ca-9a58-4233-8788-3d84d6df9d90
+
+	column Year(+1)
+		dataType: double
+		lineageTag: 0f2c999b-4313-4370-89ef-691792e52edd
+		summarizeBy: sum
+		sourceColumn: Year(+1)
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column CurrencyKey
+		dataType: string
+		lineageTag: ef8036a2-0e92-4f0d-b6da-45c13e2a1299
+		summarizeBy: none
+		sourceColumn: CurrencyKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column S_XCDYOSC
+		dataType: string
+		lineageTag: 921b0a91-bbf5-4a1b-95dd-bc51dff4fe25
+		summarizeBy: none
+		sourceColumn: S_XCDYOSC
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Year.Month'
+		dataType: string
+		lineageTag: 4f458f27-8fcb-418c-93b5-d4d6f660444b
+		summarizeBy: none
+		sourceColumn: Year.Month
+
+		annotation SummarizationSetBy = Automatic
+
+	column S_SDATA
+		dataType: double
+		lineageTag: 57ae8515-9d8b-491f-a459-b3cd73844207
+		summarizeBy: sum
+		sourceColumn: S_SDATA
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'Annual Rates' = m
+		mode: import
+		queryGroup: 'Supplemental Tables'
+		source =
+				let
+				    Source = PowerPlatform.Dataflows(null),
+				    Workspaces = Source{[Id="Workspaces"]}[Data],
+				    #"15620b26-8f27-4f67-a7a7-022c78561548" = Workspaces{[workspaceId="15620b26-8f27-4f67-a7a7-022c78561548"]}[Data],
+				    #"a56a6c85-21e5-4894-b780-330cbc52885e" = #"15620b26-8f27-4f67-a7a7-022c78561548"{[dataflowId="a56a6c85-21e5-4894-b780-330cbc52885e"]}[Data],
+				    annual_rates_ = #"a56a6c85-21e5-4894-b780-330cbc52885e"{[entity="annual_rates",version=""]}[Data]
+				in
+				    annual_rates_
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

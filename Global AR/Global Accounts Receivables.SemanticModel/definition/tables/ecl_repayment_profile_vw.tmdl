@@ -1,0 +1,245 @@
+table ecl_repayment_profile_vw
+	lineageTag: ba19e24a-8700-4822-af08-756350d188d1
+
+	column CustomerCode
+		dataType: string
+		lineageTag: 71b0c713-9236-4639-a8de-af480984fa4e
+		summarizeBy: none
+		sourceColumn: CustomerCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column Aging
+		dataType: string
+		lineageTag: 38e49ace-d4f7-4fec-b23a-15e7a78a122e
+		summarizeBy: none
+		sourceColumn: Aging
+
+		annotation SummarizationSetBy = Automatic
+
+	column Sales
+		dataType: double
+		lineageTag: bea54ba9-6afe-4a49-9e3a-516d4fbcb5f5
+		summarizeBy: sum
+		sourceColumn: Sales
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Amount Received'
+		dataType: double
+		lineageTag: 0e30d700-d0df-42e2-ab06-08c02cecb47f
+		summarizeBy: sum
+		sourceColumn: Amount Received
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Amount Outstanding'
+		dataType: double
+		lineageTag: b2f95d3e-295a-4c8b-909c-b96d210919d5
+		summarizeBy: sum
+		sourceColumn: Amount Outstanding
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ModifiedTimestamp
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 386a0a47-fd5d-4f8b-9f36-971283303ef0
+		summarizeBy: none
+		sourceColumn: ModifiedTimestamp
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Posting Date From'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: e0bb975c-56eb-4c58-b28d-648f5f568153
+		summarizeBy: none
+		sourceColumn: Posting Date From
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Posting Date To'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 9f71388e-c481-4146-93f5-e00bb4ca3c92
+		summarizeBy: none
+		sourceColumn: Posting Date To
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Customer Name' = LOOKUPVALUE('Customer-Info'[NAME1], 'Customer-Info'[CustomerID], 'ecl_repayment_profile_vw'[CustomerCode], "-")
+		lineageTag: d288b499-bd67-4dbc-9509-6063cc95fcee
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column InvoiceNumber
+		dataType: string
+		lineageTag: c2b40e99-ac84-4700-9984-db79f06dbd07
+		summarizeBy: none
+		sourceColumn: InvoiceNumber
+
+		annotation SummarizationSetBy = Automatic
+
+	column CompanyCode
+		dataType: string
+		lineageTag: be94d618-3326-4e52-a5ae-12504ca7e694
+		summarizeBy: none
+		sourceColumn: CompanyCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column CountryDesc
+		dataType: string
+		lineageTag: 1bd581f2-23f2-436c-b2e3-b27b6cd87136
+		summarizeBy: none
+		sourceColumn: CountryDesc
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Amount in Euro Outstanding' = ```
+			
+			VAR _YEAR = [Max Key Date Year]
+			VAR _DJFtoGBP = CALCULATE(MAX('Annual Rates'[S_SDATA]), 'Annual Rates'[CurrencyKey] = "RON", 'Annual Rates'[Year(+1)] = _YEAR)
+			VAR _USDtoGBP = CALCULATE(MAX('Annual Rates'[S_SDATA]), 'Annual Rates'[CurrencyKey] = "EUR", 'Annual Rates'[Year(+1)] = _YEAR)
+			VAR _USDtoDJF = DIVIDE(_DJFtoGBP, _USDtoGBP)
+			
+			 RETURN
+			IF(ecl_repayment_profile_vw[CountryDesc] = "Romania", 
+			    DIVIDE(ecl_repayment_profile_vw[Amount Outstanding], _USDtoDJF), //1 USD = 178 DJF,
+			    ecl_repayment_profile_vw[Amount Outstanding] * LOOKUPVALUE(rates_cube[S_SDATA], rates_cube[CurrencyKey], "EUR", rates_cube[YEAR(+1)], [Max Key Date Year])
+			)
+			```
+		lineageTag: e433d1b5-9103-44ed-9354-a2652435e683
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Amount in Euro Recieved' = ```
+			
+			VAR _YEAR = [Max Key Date Year]
+			VAR _DJFtoGBP = CALCULATE(MAX('Annual Rates'[S_SDATA]), 'Annual Rates'[CurrencyKey] = "RON", 'Annual Rates'[Year(+1)] = _YEAR)
+			VAR _USDtoGBP = CALCULATE(MAX('Annual Rates'[S_SDATA]), 'Annual Rates'[CurrencyKey] = "EUR", 'Annual Rates'[Year(+1)] = _YEAR)
+			VAR _USDtoDJF = DIVIDE(_DJFtoGBP, _USDtoGBP)
+			
+			 RETURN
+			IF(ecl_repayment_profile_vw[CountryDesc] = "Romania", 
+			    DIVIDE(ecl_repayment_profile_vw[Amount Received], _USDtoDJF), //1 USD = 178 DJF,
+			    ecl_repayment_profile_vw[Amount Received] * LOOKUPVALUE(rates_cube[S_SDATA], rates_cube[CurrencyKey], "EUR", rates_cube[YEAR(+1)], [Max Key Date Year])
+			)
+			```
+		lineageTag: 90c70298-bd03-4252-bb43-1c6b86b13032
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Amount in Euro Sales' = ```
+			
+			VAR _YEAR = [Max Key Date Year]
+			VAR _DJFtoGBP = CALCULATE(MAX('Annual Rates'[S_SDATA]), 'Annual Rates'[CurrencyKey] = "RON", 'Annual Rates'[Year(+1)] = _YEAR)
+			VAR _USDtoGBP = CALCULATE(MAX('Annual Rates'[S_SDATA]), 'Annual Rates'[CurrencyKey] = "EUR", 'Annual Rates'[Year(+1)] = _YEAR)
+			VAR _USDtoDJF = DIVIDE(_DJFtoGBP, _USDtoGBP)
+			
+			 RETURN
+			IF(ecl_repayment_profile_vw[CountryDesc] = "Romania", 
+			    DIVIDE(ecl_repayment_profile_vw[Sales], _USDtoDJF), //1 USD = 178 DJF,
+			    ecl_repayment_profile_vw[Sales] * LOOKUPVALUE(rates_cube[S_SDATA], rates_cube[CurrencyKey], "EUR", rates_cube[YEAR(+1)], [Max Key Date Year])
+			)
+			```
+		lineageTag: 08b2c9c0-0d7e-42b3-9293-0f7976095fce
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Amount in GBP Outstanding' = DIVIDE(ecl_repayment_profile_vw[Amount Outstanding], ecl_repayment_profile_vw[GBP Conversion])
+		lineageTag: 236e6a18-3215-4641-aeda-44cc91a3e6e9
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'GBP Conversion' = ```
+			
+			LOOKUPVALUE('Annual Rates'[S_SDATA], 'Annual Rates'[CurrencyKey], ecl_repayment_profile_vw[Currency2], 'Annual Rates'[Year(+1)], [Max Key Date Year]) 
+			```
+		lineageTag: 2a81221a-1c99-4608-bd86-4ae7916761e4
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Currency2 = LOOKUPVALUE('Country Key Table'[Local Currency], 'Country Key Table'[CountryDesc], ecl_repayment_profile_vw[CountryDesc])
+		lineageTag: 6c976a56-7010-4f53-9b18-8e2c588aee5e
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Amount in GBP Recieved' = DIVIDE(ecl_repayment_profile_vw[Amount Received], ecl_repayment_profile_vw[GBP Conversion])
+		lineageTag: 8a0d54a1-48cc-40ad-b1fe-733e0a16ee85
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Amount in GBP Sales' = DIVIDE(ecl_repayment_profile_vw[Sales], ecl_repayment_profile_vw[GBP Conversion])
+		lineageTag: 74b12f04-3eca-4e08-a084-e870ec35c17a
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Country_currency = CONCATENATE(ecl_repayment_profile_vw[CountryDesc],ecl_repayment_profile_vw[Currency])
+		lineageTag: 5332683e-184e-4fea-9c34-433e1b464802
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition ecl_repayment_profile_vw = m
+		mode: import
+		queryGroup: ECL
+		source = ```
+				let
+				    Query = 
+				    "
+				 SELECT
+				      lpad(CustomerCode, 10, 0) as CustomerCode,
+				      CompanyCode,
+				      MarketName as CountryDesc,
+				      AGING as Aging,
+				      SALES as Sales,
+				      AMOUNT_RECEIVED as `Amount Received`,
+				      AMOUNT_OUTSTANDING as `Amount Outstanding`,
+				      ModifiedTimestamp,
+				      InvoiceNumber,
+				      to_date(PSTNG_DATE_FROM, 'yyyyMMdd') as `Posting Date From`,
+				      to_date(PSTNG_DATE_TO, 'yyyyMMdd') as `Posting Date To`
+				FROM
+				      reporting.emea_fi_reporting.ecl_repayment_profile_vw
+				        
+				 ",    
+				    Source = Value.NativeQuery(Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog="reporting", Database=null, EnableAutomaticProxyDiscovery=null]){[Name="reporting_dev",Kind="Database"]}[Data], Query, null, [EnableFolding=true])
+				in
+				    Source
+				```
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

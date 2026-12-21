@@ -1,0 +1,29 @@
+table GLDEsc
+	lineageTag: b6181756-4376-405d-874d-f39126fc3f23
+
+	column GL_Desc
+		lineageTag: b6d1510d-372e-4f5d-9f98-4b4e2753110a
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: ar_line_items_vw[GL_Desc]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'GL Group' =
+			SWITCH(TRUE(),
+			CONTAINSSTRING(GLDEsc[GL_Desc], "I/C"), "Intercompany",
+			CONTAINSSTRING(GLDEsc[GL_Desc], "intercomp"), "Intercompany",
+			CONTAINSSTRING(GLDEsc[GL_Desc], "interc"), "Intercompany",
+			"Non-Intercompany"
+			)
+		lineageTag: f8dc3c9b-5ac4-44a2-8ec6-35b28a056330
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition GLDEsc = calculated
+		mode: import
+		source = GROUPBY(FILTER(ar_line_items_vw, ar_line_items_vw[GL_Desc] <> BLANK()), ar_line_items_vw[GL_Desc])
+
+	annotation PBI_Id = 7ddb771141d74a4591ed0469d37fe6e5
+

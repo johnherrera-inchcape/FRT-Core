@@ -1,0 +1,44 @@
+role RLS_OLS
+	modelPermission: read
+
+	tablePermission AccessList = [Email] = [User Principal]
+
+	tablePermission 'Country Key Table' = ```
+			VAR _Access = 
+			    FILTER(
+			        AccessList,
+			        AccessList[Email] = USERPRINCIPALNAME() &&
+			        AccessList[PIIAccess] = "N" &&
+			
+			        (ISBLANK(AccessList[Region]) || AccessList[Region] = 'Country Key Table'[Region Friendly]) &&
+			        (ISBLANK(AccessList[SubRegion]) || AccessList[SubRegion] = 'Country Key Table'[SubRegion]) &&
+			        (ISBLANK(AccessList[Country]) || AccessList[Country] = 'Country Key Table'[Friendly Country Name]) &&
+			        (ISBLANK(AccessList[Entity]) || AccessList[Entity] = 'Country Key Table'[Entity_Name]) &&
+			        (ISBLANK(AccessList[srcCountry]) || AccessList[srcCountry] = 'Country Key Table'[srcCountry]) &&
+			        (ISBLANK(AccessList[Company Code]) || AccessList[Company Code] = 'Country Key Table'[CompanyCode])    
+			    
+			    )
+			
+			RETURN
+			COUNTROWS(_Access)>0
+			```
+
+	tablePermission Industry = ```
+			VAR _Access = 
+			    FILTER(
+			        AccessList,
+			        AccessList[Email] = USERPRINCIPALNAME() &&
+			        AccessList[PIIAccess] = "N" &&
+			
+			        (ISBLANK(AccessList[IndustryKey]) || AccessList[IndustryKey] = Industry[IndustryKey])
+			        
+			    )
+			
+			RETURN
+			COUNTROWS(_Access) >0
+			```
+
+	tablePermission PII_Customer_Desc = [PII_Customer_Desc] == "Customer ID" || [PII_Customer_Desc] == "Cust ID"
+
+	annotation PBI_Id = e85ad1a592bb49db8452ca15c8ee8b3f
+

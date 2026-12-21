@@ -1,0 +1,39 @@
+table dim_calendar
+	lineageTag: 5b41304e-6e96-4998-bfb3-d6d719485773
+
+	column 'Reporting Date'
+		formatString: dd.mm.yyyy
+		lineageTag: e3fd5e0e-f37b-453d-a575-1304f3b97e83
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: open_items_summary[Reporting Date]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	column 'Month Filter'
+		lineageTag: 04c9c1a6-17a3-45f4-9826-ba9765e42753
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month Filter]
+		sortByColumn: 'Reporting Date'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_calendar = calculated
+		mode: import
+		source =
+				
+				ADDCOLUMNS (
+				    SUMMARIZE ( open_items_summary, open_items_summary[Reporting Date] ),
+				    "Month Filter",
+				        IF (
+				            [Reporting Date] = CALCULATE ( MAX ( open_items_summary[Reporting Date] ), ALL ( open_items_summary ) ),
+				            "Latest",
+				            FORMAT ( open_items_summary[Reporting Date], "DD.MM.YYYY" )
+				        )
+				)
+
+	annotation PBI_Id = 22622b8b58714f3784fc10fe90a6e0e7
+

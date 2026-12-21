@@ -1,0 +1,57 @@
+table Parameter_Test
+	lineageTag: 8c004640-8402-4482-87e1-8cedde9f3bbe
+
+	column Parameter_Test
+		lineageTag: 2fe7be13-c353-48c0-a38e-7117ce42c5c2
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Parameter_Test Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Parameter_Test Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Parameter_Test Fields'
+		isHidden
+		lineageTag: b55c012d-d477-46bd-9c4e-30d60c7481e0
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Parameter_Test Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Parameter_Test Order'
+		isHidden
+		formatString: 0
+		lineageTag: 98bf27ee-3f14-4dbd-ab14-81b95cd55195
+		summarizeBy: none
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Parameter_Test = calculated
+		mode: import
+		source =
+				
+				{
+				    ("Revenue", NAMEOF('Business Unit Code Description'[Brand]), 1),
+				    ("COGS", NAMEOF('Business Unit Code Description'[Brand]), 2),
+				    ("Gross Margin", NAMEOF('Business Unit Code Description'[Brand]), 3),
+				    ("Net Operating Expenses", NAMEOF('Business Unit Code Description'[BusinessArea]), 4),
+				    ("Operation Profit", NAMEOF('Business Unit Code Description'[BusinessArea]), 5),
+				    ("Net Finance Costs", NAMEOF('Business Unit Code Description'[BusinessArea]), 6),
+				    ("Profit Before Tax", NAMEOF('Business Unit Code Description'[BusinessArea]), 7),
+				    ("Taxation", NAMEOF('Business Unit Code Description'[BusinessArea]), 8),
+				    ("Profit After Tax", NAMEOF('Business Unit Code Description'[BusinessArea]), 9),
+				    ("Dividend", NAMEOF('Business Unit Code Description'[BusinessArea]), 10)
+				}
+
+	annotation PBI_Id = 8f811d066e4b452f946b0a372e30f7b8
+

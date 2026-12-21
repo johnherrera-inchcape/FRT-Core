@@ -1,0 +1,37 @@
+/// Ageing bracket for expected credit losses page
+table 'Ageing AR_AP 2'
+	lineageTag: 3f1dd6ee-dea5-4996-b9aa-914ab5483f5a
+
+	column Index
+		dataType: int64
+		formatString: 0
+		lineageTag: 25347d35-868b-4a74-a141-1303fe1dd28c
+		summarizeBy: none
+		sourceColumn: Index
+
+		annotation SummarizationSetBy = Automatic
+
+	column Group
+		dataType: string
+		lineageTag: 2608da1c-c202-496d-96ee-2bf3e2d969e5
+		summarizeBy: none
+		sourceColumn: Group
+		sortByColumn: Index
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Ageing AR_AP 2' = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("bctBCsIwEIXhqwyzUqiQGht1KbjVC8QugpliFyYlmSje3mnpMsvH9z9r8YQNXt6xBM7wTSMzBYjDAJtAH0owudFvsW8sthLeI8O10LL3shV498sQpfSF4FlSosALa+EWdqDXZnKZwa/fg6Ce1dS0EzWznmtqRG8xEfDLhXpylORRlNKkTYd9/wc=", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Index = _t, Group = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Index", Int64.Type}, {"Group", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

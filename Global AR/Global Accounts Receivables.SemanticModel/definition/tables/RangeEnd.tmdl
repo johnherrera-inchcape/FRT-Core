@@ -1,0 +1,28 @@
+/// Placeholder for end date of incremental refresh
+table RangeEnd
+	isHidden
+	lineageTag: d9f5738e-97b5-4b80-85ae-90768223bba3
+
+	column RangeEnd
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: 0e735044-28bd-41c6-9b1d-d1f9636e70d5
+		summarizeBy: none
+		sourceColumn: RangeEnd
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition RangeEnd = m
+		mode: import
+		queryGroup: 'Need to filter'
+		source = #datetime(2026, 12, 1, 0, 0, 0) meta [IsParameterQuery=true, Type="DateTime", IsParameterQueryRequired=true]
+
+	changedProperty = IsHidden
+
+	annotation PBI_ResultType = DateTime
+
+	annotation PBI_NavigationStepName = Navigation
+

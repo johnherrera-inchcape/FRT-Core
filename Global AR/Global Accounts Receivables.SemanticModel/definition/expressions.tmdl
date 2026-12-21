@@ -1,0 +1,1223 @@
+/// Function to convert unparsed dates
+expression DateKey =
+		let
+		    Source = (x as datetime) => Date.Year(x)*10000 + Date.Month(x)*100 + Date.Day(x)
+		in
+		    Source
+	lineageTag: 1e67c19e-67d7-4d44-8643-2c7996a323d7
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Function
+
+expression _APAC = "global_financial_temp.apac_ar_line_items" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 23500023-0c59-4277-a785-27b66c3cfbf9
+
+	annotation PBI_ResultType = Text
+
+	annotation PBI_NavigationStepName = Navigation
+
+expression _EMEA = "global_financial_temp.emea_ar_line_items_v2" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: e835fe1e-4850-440f-af21-5338880cefaa
+
+	annotation PBI_ResultType = Text
+
+expression _LATAM = "global_financial_temp.latam_ar_line_items" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 889a1634-f78a-4804-8227-d3e20ceb2c90
+
+	annotation PBI_ResultType = Text
+
+expression 'Catalog: Reporting' =
+		let
+		    Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog=null, Database=null, EnableAutomaticProxyDiscovery=null]),
+			reporting_Database = Source{[Name="reporting",Kind="Database"]}[Data],
+			emea_fi_reporting_Schema = reporting_Database{[Name="emea_fi_reporting",Kind="Schema"]}[Data],
+		    ecl_repayment_profile_vw_View = emea_fi_reporting_Schema{[Name="ecl_repayment_profile_vw",Kind="View"]}[Data]
+		in
+			ecl_repayment_profile_vw_View
+		
+		
+		// let
+		//     Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog=null, Database=null, EnableAutomaticProxyDiscovery=null]),
+		// 	reporting_dev_vw = Source{[Name="reporting_dev",Kind="Database"]}[Data],
+		// 	apac_fi_reporting_Schema = reporting_dev_vw{[Name="apac_fi_reporting",Kind="Schema"]}[Data],
+		//     indonesia_nonsap_ar_line_items_View = apac_fi_reporting_Schema{[Name="indonesia_nonsap_ar_line_items",Kind="View"]}[Data]
+		// in
+		// 	indonesia_nonsap_ar_line_items_View
+	lineageTag: 838811b2-5350-4016-a0b7-f5fcd59f257e
+	queryGroup: ECL
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression 'Indo JLM: reporting_dev' = ```
+		let
+		    Query = 
+		    "
+		 SELECT
+		      to_date(DocumentDate, 'yyyyMMdd') AS `Document Date`,
+		      to_date(ClearingDate, 'yyyyMMdd') AS Clearing_Date,
+		      to_date(LastDunnedDate, 'yyyyMMdd') AS `Date of last dunning notice`,
+		      to_date(NetDueDate, 'yyyyMMdd') AS Net_Due_Date,
+		      to_timestamp(ReportingKeyDate, 'yyyyMMdd') AS Key_Date,
+		      to_timestamp(last_day(to_date(ReportingKeyDate, 'yyyyMMdd'))) as Key_Month_Last_Date,
+		      date_trunc('MONTH', to_date(ReportingKeyDate, 'yyyyMMdd')) as Key_Month_Date,
+		      to_date(ExceededDate, 'yyyyMMdd') AS ExceededDate2,
+		      COALESCE(to_date(PlanningDate, 'yyyyMMdd'), NULL) AS Planning_Date,
+		      COALESCE(to_date(ReferenceDueDate, 'yyyyMMdd'), NULL) AS Reference_Due_Date,
+		      COALESCE(to_date(BaselineDate, 'yyyyMMdd'), NULL) AS Baseline_Date,
+		      date_trunc('DAY', ModifiedTimestamp) AS Incremental_Date,
+		      to_date(
+		        concat(substring(FiscalPeriod, 1, 4), '-', substring(FiscalPeriod, 6, 2), '-01')
+		      ) AS Fiscal_Period,
+		      cast(
+		        to_date(ClearingDate, 'yyyyMMdd') - to_date(NetDueDate, 'yyyyMMdd') AS INT
+		      ) AS Payment_Ageing,
+		      
+		      cast(
+		          to_date (ReportingKeyDate, 'yyyyMMdd') - (
+		              CASE
+		                  WHEN CountryKey = 'GR' THEN COALESCE(
+		                      to_date (ReferenceDueDate, 'yyyyMMdd'),
+		                      to_date (PlanningDate, 'yyyyMMdd'),
+		                      to_date (NetDueDate, 'yyyyMMdd'),
+		                      to_date (BaselineDate, 'yyyyMMdd')
+		                  )
+		
+		                  WHEN CountryKey <> 'GR' AND Region_AR = 'E&A' THEN COALESCE(
+		                  to_date(NetDueDate, 'yyyyMMdd'),
+		                  to_date(BaselineDate, 'yyyyMMdd')
+		
+		                  )
+		                  ELSE COALESCE(
+		                  to_date(NetDueDate, 'yyyyMMdd'),
+		                  to_date(DocumentDate, 'yyyyMMdd'),
+		                  to_date(BaselineDate, 'yyyyMMdd')
+		                  )
+		              END
+		          ) AS INT
+		      ) AS Receivables_ageing,
+		
+		
+		
+		      CASE 
+		        WHEN CountryKey = 'ID' THEN AmountinLC * 100
+		        ELSE AmountinLC
+		      END AS AmountinLC,
+		
+		      CASE 
+		        WHEN CountryKey = 'ID' THEN AmountinDC * 100
+		        ELSE AmountinDC
+		      END AS AmountinDC,
+		
+		      lpad(trim(ProfitCenter), 10, 0) AS ProfitCenter2,
+		      AR_TABLE.* EXCEPT (
+		        AmountinLC,
+		        AmountinDC,
+		        DocumentDate,
+		        ClearingDate,
+		        LastDunnedDate,
+		        NetDueDate,
+		        ExceededDate,
+		        PlanningDate,
+		        ReferenceDueDate,
+		        BaselineDate
+		      )
+		
+		-- REGIONAL TABLE
+		    FROM (
+		 /*   -- APAC
+		      SELECT
+		        AccountingClerk,
+		        AccountingClerkDesc,
+		        AccountType,
+		        AmountinDC,
+		        AmountinLC,
+		        Assignment,
+		        BaselineDate,
+		        BlockedIndicator,
+		        CashDiscinDC,
+		        CashDiscinLC,
+		        ClearingDate,
+		        ClearingDocumentNo,
+		        CompanyCode,
+		        CompanyDesc,
+		        CountryDesc,
+		        CountryKey,
+		        CreditAmtinDC,
+		        CreditAmtinLC,
+		        CreditControlArea,
+		        CustCreditlimit,
+		        Customer,
+		        CustomerGrouping,
+		        CustomerGroupingCode,
+		        CustomerName,
+		        DCIndicator,
+		        DebitAmtinDC,
+		        DebitAmtinLC,
+		        DocumentCurrency,
+		        DocumentDate,
+		        DocumentHeaderText,
+		        DocumentNo,
+		        DocumentType,
+		        EntryDate,
+		        ExceededDate,
+		        FiscalPeriod,
+		        GL_Account,
+		        GLAccount,
+		        GLAccountTrimmed,
+		        Industry,
+		        IndustryKey,
+		        ingestion_time,
+		        InvoiceNo,
+		        LastDunnedDate,
+		        LastPymentAmt,
+		        LastPymentDate,
+		        LineItem,
+		        LocalCurrency,
+		        ModifiedTimestamp,
+		        NetDueDate,
+		        PaymentMethod,
+		        PaymentRefInvoiceNo,
+		        PaymentTerms,
+		        PlanningDate,
+		        PostingDate,
+		        PreviousAccountNo,
+		        ProfitCenter,
+		        RecCreditLimit,
+		        RefDocumentNo,
+		        ReferenceDueDate,
+		        ReportingKeyDate,
+		        SalesDocumentNo,
+		        SpclGLInd,
+		        srcCountry,
+		        TransactionType,
+		        'APAC' as Region_AR
+		      FROM  production.global_financial.apac_ar_line_items
+		    WHERE NOT(CountryKey = 'ID' and DocumentType = 'WP')
+		      UNION ALL
+		
+		
+		    -- ANX
+		     SELECT
+		        AccountingClerk,
+		        AccountingClerkDesc,
+		        AccountType,
+		        AmountinDC,
+		        AmountinLC,
+		        Assignment,
+		        BaselineDate,
+		        BlockedIndicator,
+		        CashDiscinDC,
+		        CashDiscinLC,
+		        ClearingDate,
+		        ClearingDocumentNo,
+		        CompanyCode,
+		        CompanyDesc,
+		        CountryDesc,
+		        CountryKey,
+		        CreditAmtinDC,
+		        CreditAmtinLC,
+		        CreditControlArea,
+		        CustCreditlimit,
+		        Customer,
+		        CustomerGrouping,
+		        CustomerGroupingCode,
+		        CustomerName,
+		        DCIndicator,
+		        DebitAmtinDC,
+		        DebitAmtinLC,
+		        DocumentCurrency,
+		        DocumentDate,
+		        DocumentHeaderText,
+		        DocumentNo,
+		        DocumentType,
+		        EntryDate,
+		        ExceededDate,
+		        FiscalPeriod,
+		        GL_Account,
+		        GLAccount,
+		        GLAccountTrimmed,
+		        Industry,
+		        IndustryKey,
+		        ingestion_time,
+		        InvoiceNo,
+		        LastDunnedDate,
+		        LastPymentAmt,
+		        LastPymentDate,
+		        LineItem,
+		        LocalCurrency,
+		        ModifiedTimestamp,
+		        NetDueDate,
+		        PaymentMethod,
+		        PaymentRefInvoiceNo,
+		        PaymentTerms,
+		        PlanningDate,
+		        PostingDate,
+		        PreviousAccountNo,
+		        ProfitCenter,
+		        RecCreditLimit,
+		        RefDocumentNo,
+		        ReferenceDueDate,
+		        ReportingKeyDate,
+		        SalesDocumentNo,
+		        SpclGLInd,
+		        srcCountry,
+		        TransactionType,
+		        'APAC' as Region_AR
+		      FROM  production.global_financial.apac_ar_anx_line_items
+		        UNION ALL
+		  */
+		      
+		  -- INDO JLM
+		     SELECT
+		        AccountingClerk,
+		        AccountingClerkDesc,
+		        AccountType,
+		        AmountinDC,
+		        AmountinLC,
+		        Assignment,
+		        BaselineDate,
+		        BlockedIndicator,
+		        CashDiscinDC,
+		        CashDiscinLC,
+		        ClearingDate,
+		        ClearingDocumentNo,
+		        CompanyCode,
+		        CompanyDesc,
+		        CountryDesc,
+		        CountryKey,
+		        CreditAmtinDC,
+		        CreditAmtinLC,
+		        CreditControlArea,
+		        CustCreditlimit,
+		        Customer,
+		        CustomerGrouping,
+		        CustomerGroupingCode,
+		        CustomerName,
+		        DCIndicator,
+		        DebitAmtinDC,
+		        DebitAmtinLC,
+		        DocumentCurrency,
+		        DocumentDate,
+		        DocumentHeaderText,
+		        DocumentNo,
+		        DocumentType,
+		        EntryDate,
+		        ExceededDate,
+		        FiscalPeriod,
+		        GL_Account,
+		        GLAccount,
+		        GLAccountTrimmed,
+		        Industry,
+		        IndustryKey,
+		        ingestion_time,
+		        InvoiceNo,
+		        LastDunnedDate,
+		        LastPymentAmt,
+		        LastPymentDate,
+		        LineItem,
+		        LocalCurrency,
+		        ModifiedTimestamp,
+		        NetDueDate,
+		        PaymentMethod,
+		        PaymentRefInvoiceNo,
+		        PaymentTerms,
+		        PlanningDate,
+		        PostingDate,
+		        PreviousAccountNo,
+		        ProfitCenter,
+		        RecCreditLimit,
+		        RefDocumentNo,
+		        ReferenceDueDate,
+		        ReportingKeyDate,
+		        SalesDocumentNo,
+		        SpclGLInd,
+		        srcCountry,
+		        TransactionType,
+		        'APAC' as Region_AR
+		      FROM  reporting_dev.apac_fi_reporting.indonesia_nonsap_ar_line_items
+		        UNION ALL
+		      
+		
+		    -- E&A
+		      SELECT
+		        null AS AccountingClerk,
+		        null AS AccountingClerkDesc,
+		        AccountType,
+		        AmountinDC,
+		        AmountinLC,
+		        Assignment,
+		        BaselineDate,
+		        BlockedIndicator,
+		        CashDiscinDC,
+		        CashDiscinLC,
+		        ClearingDate,
+		        ClearingDocumentNo,
+		        CompanyCode,
+		        CompanyDesc,
+		        CountryDesc,
+		        CountryKey,
+		        CreditAmtinDC,
+		        CreditAmtinLC,
+		        CreditControlArea,
+		        CustCreditlimit,
+		        Customer,
+		        null AS CustomerGrouping,
+		        null AS CustomerGroupingCode,
+		        CustomerName,
+		        null AS DCIndicator,
+		        DebitAmtinDC,
+		        DebitAmtinLC,
+		        null AS DocumentCurrency,
+		        DocumentDate,
+		        null AS DocumentHeaderText,
+		        DocumentNo,
+		        DocumentType,
+		        EntryDate,
+		        ExceededDate,
+		        FiscalPeriod,
+		        GL_Account,
+		        GLAccount,
+		        GLAccountTrimmed,
+		        Industry,
+		        IndustryKey,
+		        NULL AS ingestion_time,
+		        InvoiceNo,
+		        LastDunnedDate,
+		        LastPymentAmt,
+		        LastPymentDate,
+		        LineItem,
+		        null AS LocalCurrency,
+		        ModifiedTimestamp,
+		        NetDueDate,
+		        PaymentMethod,
+		        PaymentRefInvoiceNo,
+		        null AS PaymentTerms,
+		        PlanningDate,
+		        PostingDate,
+		        null AS PreviousAccountNo,
+		        ProfitCenter,
+		        RecCreditLimit,
+		        RefDocumentNo,
+		        ReferenceDueDate,
+		        ReportingKeyDate,
+		        SalesDocumentNo,
+		        SpclGLInd,
+		        srcCountry,
+		        TransactionType,
+		        'E&A' as Region_AR
+		      FROM
+		        production.global_financial.emea_ar_line_items_v2
+		        
+		    ) AS AR_TABLE
+		 ",    
+		    Source = Value.NativeQuery(Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog="development", Database=null, EnableAutomaticProxyDiscovery=null]){[Name="development",Kind="Database"]}[Data], Query, null, [EnableFolding=true]),
+		    #"Filtered Rows2" = Table.SelectRows(Source, each [Key_Date] > Max_Key_Date_6_Months_Ago),
+		    #"Filtered Rows1" = Table.SelectRows(#"Filtered Rows2", each [Key_Date] >= RangeStart and [Key_Date] < RangeEnd),
+		    #"Added custom" = Table.AddColumn(#"Filtered Rows1", "Flag", each if [Key_Date] = [Key_Month_Last_Date] then 1 
+		else if [Key_Date] >=Date.StartOfMonth(Max_Key_Date) then 
+		     if Date.Day(Max_Key_Date) >= 1 and Date.Day(Max_Key_Date) <= 10 and [Key_Date] <= Max_Key_Date then 1
+		     else if [Key_Date] > Date.AddDays(Max_Key_Date, -10) then 1
+		     else 0
+		else 0),
+		    #"Filtered Rows" = Table.SelectRows(#"Added custom", each [Flag] = 1),
+		    #"Renamed Columns" = Table.RenameColumns(#"Filtered Rows",{{"GLAccount", "GL_Account_Reconciliation"}, {"ProfitCenter2", "Profit_Center"}, {"PaymentRefInvoiceNo", "BIlling Document No"}}),
+		    #"Filter Region: APAC" = Table.SelectRows(#"Renamed Columns", each ([Region_AR] = "APAC"))
+		  in
+		    #"Filter Region: APAC"
+		```
+	lineageTag: df630c66-85b2-47e3-9b99-a2b8a1fabc7d
+	queryGroup: ECL
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression 'New GL Account (APAC: development)' = ```
+		let
+		    Query = 
+		    "
+		 SELECT
+		      to_date(DocumentDate, 'yyyyMMdd') AS `Document Date`,
+		      to_date(ClearingDate, 'yyyyMMdd') AS Clearing_Date,
+		      to_date(LastDunnedDate, 'yyyyMMdd') AS `Date of last dunning notice`,
+		      to_date(NetDueDate, 'yyyyMMdd') AS Net_Due_Date,
+		      to_timestamp(ReportingKeyDate, 'yyyyMMdd') AS Key_Date,
+		      to_timestamp(last_day(to_date(ReportingKeyDate, 'yyyyMMdd'))) as Key_Month_Last_Date,
+		      date_trunc('MONTH', to_date(ReportingKeyDate, 'yyyyMMdd')) as Key_Month_Date,
+		      to_date(ExceededDate, 'yyyyMMdd') AS ExceededDate2,
+		      COALESCE(to_date(PlanningDate, 'yyyyMMdd'), NULL) AS Planning_Date,
+		      COALESCE(to_date(ReferenceDueDate, 'yyyyMMdd'), NULL) AS Reference_Due_Date,
+		      COALESCE(to_date(BaselineDate, 'yyyyMMdd'), NULL) AS Baseline_Date,
+		      date_trunc('DAY', ModifiedTimestamp) AS Incremental_Date,
+		      to_date(
+		        concat(substring(FiscalPeriod, 1, 4), '-', substring(FiscalPeriod, 6, 2), '-01')
+		      ) AS Fiscal_Period,
+		      cast(
+		        to_date(ClearingDate, 'yyyyMMdd') - to_date(NetDueDate, 'yyyyMMdd') AS INT
+		      ) AS Payment_Ageing,
+		      
+		      cast(
+		          to_date (ReportingKeyDate, 'yyyyMMdd') - (
+		              CASE
+		                  WHEN CountryKey = 'GR' THEN COALESCE(
+		                      to_date (ReferenceDueDate, 'yyyyMMdd'),
+		                      to_date (PlanningDate, 'yyyyMMdd'),
+		                      to_date (NetDueDate, 'yyyyMMdd'),
+		                      to_date (BaselineDate, 'yyyyMMdd')
+		                  )
+		
+		                  WHEN CountryKey <> 'GR' AND Region_AR = 'E&A' THEN COALESCE(
+		                  to_date(NetDueDate, 'yyyyMMdd'),
+		                  to_date(BaselineDate, 'yyyyMMdd')
+		
+		                  )
+		                  ELSE COALESCE(
+		                  to_date(NetDueDate, 'yyyyMMdd'),
+		                  to_date(DocumentDate, 'yyyyMMdd'),
+		                  to_date(BaselineDate, 'yyyyMMdd')
+		                  )
+		              END
+		          ) AS INT
+		      ) AS Receivables_ageing,
+		
+		
+		
+		      CASE 
+		        WHEN CountryKey = 'ID' THEN AmountinLC * 100
+		        ELSE AmountinLC
+		      END AS AmountinLC,
+		
+		      CASE 
+		        WHEN CountryKey = 'ID' THEN AmountinDC * 100
+		        ELSE AmountinDC
+		      END AS AmountinDC,
+		
+		      lpad(trim(ProfitCenter), 10, 0) AS ProfitCenter2,
+		      AR_TABLE.* EXCEPT (
+		        AmountinLC,
+		        AmountinDC,
+		        DocumentDate,
+		        ClearingDate,
+		        LastDunnedDate,
+		        NetDueDate,
+		        ExceededDate,
+		        PlanningDate,
+		        ReferenceDueDate,
+		        BaselineDate
+		      )
+		
+		-- REGIONAL TABLE
+		    FROM (
+		    -- APAC
+		      SELECT
+		        AccountingClerk,
+		        AccountingClerkDesc,
+		        AccountType,
+		        AmountinDC,
+		        AmountinLC,
+		        Assignment,
+		        BaselineDate,
+		        BlockedIndicator,
+		        CashDiscinDC,
+		        CashDiscinLC,
+		        ClearingDate,
+		        ClearingDocumentNo,
+		        CompanyCode,
+		        CompanyDesc,
+		        CountryDesc,
+		        CountryKey,
+		        CreditAmtinDC,
+		        CreditAmtinLC,
+		        CreditControlArea,
+		        CustCreditlimit,
+		        Customer,
+		        CustomerGrouping,
+		        CustomerGroupingCode,
+		        CustomerName,
+		        DCIndicator,
+		        DebitAmtinDC,
+		        DebitAmtinLC,
+		        DocumentCurrency,
+		        DocumentDate,
+		        DocumentHeaderText,
+		        DocumentNo,
+		        DocumentType,
+		        EntryDate,
+		        ExceededDate,
+		        FiscalPeriod,
+		        GL_Account,
+		        GLAccount,
+		        GLAccountTrimmed,
+		        Industry,
+		        IndustryKey,
+		        ingestion_time,
+		        InvoiceNo,
+		        LastDunnedDate,
+		        LastPymentAmt,
+		        LastPymentDate,
+		        LineItem,
+		        LocalCurrency,
+		        ModifiedTimestamp,
+		        NetDueDate,
+		        PaymentMethod,
+		        PaymentRefInvoiceNo,
+		        PaymentTerms,
+		        PlanningDate,
+		        PostingDate,
+		        PreviousAccountNo,
+		        ProfitCenter,
+		        RecCreditLimit,
+		        RefDocumentNo,
+		        ReferenceDueDate,
+		        ReportingKeyDate,
+		        SalesDocumentNo,
+		        SpclGLInd,
+		        srcCountry,
+		        TransactionType,
+		        'APAC' as Region_AR
+		      FROM  development.global_financial_temp.apac_ar_line_items
+		    WHERE NOT(CountryKey = 'ID' and DocumentType = 'WP')
+		      UNION ALL
+		
+		
+		    -- ANX
+		     SELECT
+		        AccountingClerk,
+		        AccountingClerkDesc,
+		        AccountType,
+		        AmountinDC,
+		        AmountinLC,
+		        Assignment,
+		        BaselineDate,
+		        BlockedIndicator,
+		        CashDiscinDC,
+		        CashDiscinLC,
+		        ClearingDate,
+		        ClearingDocumentNo,
+		        CompanyCode,
+		        CompanyDesc,
+		        CountryDesc,
+		        CountryKey,
+		        CreditAmtinDC,
+		        CreditAmtinLC,
+		        CreditControlArea,
+		        CustCreditlimit,
+		        Customer,
+		        CustomerGrouping,
+		        CustomerGroupingCode,
+		        CustomerName,
+		        DCIndicator,
+		        DebitAmtinDC,
+		        DebitAmtinLC,
+		        DocumentCurrency,
+		        DocumentDate,
+		        DocumentHeaderText,
+		        DocumentNo,
+		        DocumentType,
+		        EntryDate,
+		        ExceededDate,
+		        FiscalPeriod,
+		        GL_Account,
+		        GLAccount,
+		        GLAccountTrimmed,
+		        Industry,
+		        IndustryKey,
+		        ingestion_time,
+		        InvoiceNo,
+		        LastDunnedDate,
+		        LastPymentAmt,
+		        LastPymentDate,
+		        LineItem,
+		        LocalCurrency,
+		        ModifiedTimestamp,
+		        NetDueDate,
+		        PaymentMethod,
+		        PaymentRefInvoiceNo,
+		        PaymentTerms,
+		        PlanningDate,
+		        PostingDate,
+		        PreviousAccountNo,
+		        ProfitCenter,
+		        RecCreditLimit,
+		        RefDocumentNo,
+		        ReferenceDueDate,
+		        ReportingKeyDate,
+		        SalesDocumentNo,
+		        SpclGLInd,
+		        srcCountry,
+		        TransactionType,
+		        'APAC' as Region_AR
+		      FROM  production.global_financial.apac_ar_anx_line_items
+		        UNION ALL
+		
+		  
+		  -- INDO JLM
+		     SELECT
+		        AccountingClerk,
+		        AccountingClerkDesc,
+		        AccountType,
+		        AmountinDC,
+		        AmountinLC,
+		        Assignment,
+		        BaselineDate,
+		        BlockedIndicator,
+		        CashDiscinDC,
+		        CashDiscinLC,
+		        ClearingDate,
+		        ClearingDocumentNo,
+		        CompanyCode,
+		        CompanyDesc,
+		        CountryDesc,
+		        CountryKey,
+		        CreditAmtinDC,
+		        CreditAmtinLC,
+		        CreditControlArea,
+		        CustCreditlimit,
+		        Customer,
+		        CustomerGrouping,
+		        CustomerGroupingCode,
+		        CustomerName,
+		        DCIndicator,
+		        DebitAmtinDC,
+		        DebitAmtinLC,
+		        DocumentCurrency,
+		        DocumentDate,
+		        DocumentHeaderText,
+		        DocumentNo,
+		        DocumentType,
+		        EntryDate,
+		        ExceededDate,
+		        FiscalPeriod,
+		        GL_Account,
+		        GLAccount,
+		        GLAccountTrimmed,
+		        Industry,
+		        IndustryKey,
+		        ingestion_time,
+		        InvoiceNo,
+		        LastDunnedDate,
+		        LastPymentAmt,
+		        LastPymentDate,
+		        LineItem,
+		        LocalCurrency,
+		        ModifiedTimestamp,
+		        NetDueDate,
+		        PaymentMethod,
+		        PaymentRefInvoiceNo,
+		        PaymentTerms,
+		        PlanningDate,
+		        PostingDate,
+		        PreviousAccountNo,
+		        ProfitCenter,
+		        RecCreditLimit,
+		        RefDocumentNo,
+		        ReferenceDueDate,
+		        ReportingKeyDate,
+		        SalesDocumentNo,
+		        SpclGLInd,
+		        srcCountry,
+		        TransactionType,
+		        'APAC' as Region_AR
+		      FROM  reporting_dev.apac_fi_reporting.indonesia_nonsap_ar_line_items
+		        UNION ALL
+		      
+		
+		    -- E&A
+		      SELECT
+		        null AS AccountingClerk,
+		        null AS AccountingClerkDesc,
+		        AccountType,
+		        AmountinDC,
+		        AmountinLC,
+		        Assignment,
+		        BaselineDate,
+		        BlockedIndicator,
+		        CashDiscinDC,
+		        CashDiscinLC,
+		        ClearingDate,
+		        ClearingDocumentNo,
+		        CompanyCode,
+		        CompanyDesc,
+		        CountryDesc,
+		        CountryKey,
+		        CreditAmtinDC,
+		        CreditAmtinLC,
+		        CreditControlArea,
+		        CustCreditlimit,
+		        Customer,
+		        null AS CustomerGrouping,
+		        null AS CustomerGroupingCode,
+		        CustomerName,
+		        null AS DCIndicator,
+		        DebitAmtinDC,
+		        DebitAmtinLC,
+		        null AS DocumentCurrency,
+		        DocumentDate,
+		        null AS DocumentHeaderText,
+		        DocumentNo,
+		        DocumentType,
+		        EntryDate,
+		        ExceededDate,
+		        FiscalPeriod,
+		        GL_Account,
+		        GLAccount,
+		        GLAccountTrimmed,
+		        Industry,
+		        IndustryKey,
+		        NULL AS ingestion_time,
+		        InvoiceNo,
+		        LastDunnedDate,
+		        LastPymentAmt,
+		        LastPymentDate,
+		        LineItem,
+		        null AS LocalCurrency,
+		        ModifiedTimestamp,
+		        NetDueDate,
+		        PaymentMethod,
+		        PaymentRefInvoiceNo,
+		        null AS PaymentTerms,
+		        PlanningDate,
+		        PostingDate,
+		        null AS PreviousAccountNo,
+		        ProfitCenter,
+		        RecCreditLimit,
+		        RefDocumentNo,
+		        ReferenceDueDate,
+		        ReportingKeyDate,
+		        SalesDocumentNo,
+		        SpclGLInd,
+		        srcCountry,
+		        TransactionType,
+		        'E&A' as Region_AR
+		      FROM
+		        production.global_financial.emea_ar_line_items_v2
+		        
+		    ) AS AR_TABLE
+		 ",    
+		    Source = Value.NativeQuery(Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog="development", Database=null, EnableAutomaticProxyDiscovery=null]){[Name="development",Kind="Database"]}[Data], Query, null, [EnableFolding=true]),
+		    #"Filtered Rows2" = Table.SelectRows(Source, each [Key_Date] > Max_Key_Date_6_Months_Ago),
+		    #"Filtered Rows1" = Table.SelectRows(#"Filtered Rows2", each [Key_Date] >= RangeStart and [Key_Date] < RangeEnd),
+		    #"Added custom" = Table.AddColumn(#"Filtered Rows1", "Flag", each if [Key_Date] = [Key_Month_Last_Date] then 1 
+		else if [Key_Date] >=Date.StartOfMonth(Max_Key_Date) then 
+		     if Date.Day(Max_Key_Date) >= 1 and Date.Day(Max_Key_Date) <= 10 and [Key_Date] <= Max_Key_Date then 1
+		     else if [Key_Date] > Date.AddDays(Max_Key_Date, -10) then 1
+		     else 0
+		else 0),
+		    #"Filtered Rows" = Table.SelectRows(#"Added custom", each [Flag] = 1),
+		    #"Renamed Columns" = Table.RenameColumns(#"Filtered Rows",{
+		        {"GL_Account", "GL_Account_Reconciliation"}, {"GLAccount", "GL_Account"}, 
+		        {"ProfitCenter2", "Profit_Center"}, {"PaymentRefInvoiceNo", "BIlling Document No"}}),
+		    #"Filter Region: APAC" = Table.SelectRows(#"Renamed Columns", each ([Region_AR] = "APAC") and ([GL_Account] = "0000221198" or [GL_Account] = "0000229598"))
+		in
+		    #"Filter Region: APAC"
+		```
+	lineageTag: 2f2a67d7-0bcc-4169-a8f5-8a7afc1c2445
+	queryGroup: ECL
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression 'NEW GL Account v2' =
+		let
+		    Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog=null, Database=null, EnableAutomaticProxyDiscovery=null]),
+			development_Database = Source{[Name="development",Kind="Database"]}[Data],
+			global_financial_temp_Schema = development_Database{[Name="global_financial_temp",Kind="Schema"]}[Data],
+		    apac_ar_line_items_View = global_financial_temp_Schema{[Name="apac_ar_line_items",Kind="View"]}[Data],
+		    #"Filtered Rows" = Table.SelectRows(apac_ar_line_items_View, each ([GLAccount] = "0000221198" or [GLAccount] = "0000229598"))
+		in
+		    #"Filtered Rows"
+	lineageTag: c9df065d-4fd4-4e1f-b8e6-a6c65ca2139b
+	queryGroup: ECL
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression 'Estonia Missing Invoice No' = ```
+		let
+		    Query = 
+		    "
+		 SELECT
+		      to_date(DocumentDate, 'yyyyMMdd') AS `Document Date`,
+		      to_date(ClearingDate, 'yyyyMMdd') AS Clearing_Date,
+		      to_date(LastDunnedDate, 'yyyyMMdd') AS `Date of last dunning notice`,
+		      to_date(NetDueDate, 'yyyyMMdd') AS Net_Due_Date,
+		      to_timestamp(ReportingKeyDate, 'yyyyMMdd') AS Key_Date,
+		      to_timestamp(last_day(to_date(ReportingKeyDate, 'yyyyMMdd'))) as Key_Month_Last_Date,
+		      date_trunc('MONTH', to_date(ReportingKeyDate, 'yyyyMMdd')) as Key_Month_Date,
+		      to_date(ExceededDate, 'yyyyMMdd') AS ExceededDate2,
+		      COALESCE(to_date(PlanningDate, 'yyyyMMdd'), NULL) AS Planning_Date,
+		      COALESCE(to_date(ReferenceDueDate, 'yyyyMMdd'), NULL) AS Reference_Due_Date,
+		      COALESCE(to_date(BaselineDate, 'yyyyMMdd'), NULL) AS Baseline_Date,
+		      date_trunc('DAY', ModifiedTimestamp) AS Incremental_Date,
+		      to_date(
+		        concat(substring(FiscalPeriod, 1, 4), '-', substring(FiscalPeriod, 6, 2), '-01')
+		      ) AS Fiscal_Period,
+		      cast(
+		        to_date(ClearingDate, 'yyyyMMdd') - to_date(NetDueDate, 'yyyyMMdd') AS INT
+		      ) AS Payment_Ageing,
+		      
+		      cast(
+		          to_date (ReportingKeyDate, 'yyyyMMdd') - (
+		              CASE
+		                  WHEN CountryKey = 'GR' THEN COALESCE(
+		                      to_date (ReferenceDueDate, 'yyyyMMdd'),
+		                      to_date (PlanningDate, 'yyyyMMdd'),
+		                      to_date (NetDueDate, 'yyyyMMdd'),
+		                      to_date (BaselineDate, 'yyyyMMdd')
+		                  )
+		
+		                  WHEN CountryKey <> 'GR' AND Region_AR = 'E&A' THEN COALESCE(
+		                  to_date(NetDueDate, 'yyyyMMdd'),
+		                  to_date(BaselineDate, 'yyyyMMdd')
+		
+		                  )
+		                  ELSE COALESCE(
+		                  to_date(NetDueDate, 'yyyyMMdd'),
+		                  to_date(DocumentDate, 'yyyyMMdd'),
+		                  to_date(BaselineDate, 'yyyyMMdd')
+		                  )
+		              END
+		          ) AS INT
+		      ) AS Receivables_ageing,
+		
+		
+		
+		      CASE 
+		        WHEN CountryKey = 'ID' THEN AmountinLC * 100
+		        ELSE AmountinLC
+		      END AS AmountinLC,
+		
+		      CASE 
+		        WHEN CountryKey = 'ID' THEN AmountinDC * 100
+		        ELSE AmountinDC
+		      END AS AmountinDC,
+		
+		      lpad(trim(ProfitCenter), 10, 0) AS ProfitCenter2,
+		      AR_TABLE.* EXCEPT (
+		        AmountinLC,
+		        AmountinDC,
+		        DocumentDate,
+		        ClearingDate,
+		        LastDunnedDate,
+		        NetDueDate,
+		        ExceededDate,
+		        PlanningDate,
+		        ReferenceDueDate,
+		        BaselineDate
+		      )
+		
+		-- REGIONAL TABLE
+		    FROM (
+		 /*   -- APAC
+		      SELECT
+		        AccountingClerk,
+		        AccountingClerkDesc,
+		        AccountType,
+		        AmountinDC,
+		        AmountinLC,
+		        Assignment,
+		        BaselineDate,
+		        BlockedIndicator,
+		        CashDiscinDC,
+		        CashDiscinLC,
+		        ClearingDate,
+		        ClearingDocumentNo,
+		        CompanyCode,
+		        CompanyDesc,
+		        CountryDesc,
+		        CountryKey,
+		        CreditAmtinDC,
+		        CreditAmtinLC,
+		        CreditControlArea,
+		        CustCreditlimit,
+		        Customer,
+		        CustomerGrouping,
+		        CustomerGroupingCode,
+		        CustomerName,
+		        DCIndicator,
+		        DebitAmtinDC,
+		        DebitAmtinLC,
+		        DocumentCurrency,
+		        DocumentDate,
+		        DocumentHeaderText,
+		        DocumentNo,
+		        DocumentType,
+		        EntryDate,
+		        ExceededDate,
+		        FiscalPeriod,
+		        GL_Account,
+		        GLAccount,
+		        GLAccountTrimmed,
+		        Industry,
+		        IndustryKey,
+		        ingestion_time,
+		        InvoiceNo,
+		        LastDunnedDate,
+		        LastPymentAmt,
+		        LastPymentDate,
+		        LineItem,
+		        LocalCurrency,
+		        ModifiedTimestamp,
+		        NetDueDate,
+		        PaymentMethod,
+		        PaymentRefInvoiceNo,
+		        PaymentTerms,
+		        PlanningDate,
+		        PostingDate,
+		        PreviousAccountNo,
+		        ProfitCenter,
+		        RecCreditLimit,
+		        RefDocumentNo,
+		        ReferenceDueDate,
+		        ReportingKeyDate,
+		        SalesDocumentNo,
+		        SpclGLInd,
+		        srcCountry,
+		        TransactionType,
+		        'APAC' as Region_AR
+		      FROM  production.global_financial.apac_ar_line_items
+		    WHERE NOT(CountryKey = 'ID' and DocumentType = 'WP')
+		      UNION ALL
+		
+		
+		    -- ANX
+		     SELECT
+		        AccountingClerk,
+		        AccountingClerkDesc,
+		        AccountType,
+		        AmountinDC,
+		        AmountinLC,
+		        Assignment,
+		        BaselineDate,
+		        BlockedIndicator,
+		        CashDiscinDC,
+		        CashDiscinLC,
+		        ClearingDate,
+		        ClearingDocumentNo,
+		        CompanyCode,
+		        CompanyDesc,
+		        CountryDesc,
+		        CountryKey,
+		        CreditAmtinDC,
+		        CreditAmtinLC,
+		        CreditControlArea,
+		        CustCreditlimit,
+		        Customer,
+		        CustomerGrouping,
+		        CustomerGroupingCode,
+		        CustomerName,
+		        DCIndicator,
+		        DebitAmtinDC,
+		        DebitAmtinLC,
+		        DocumentCurrency,
+		        DocumentDate,
+		        DocumentHeaderText,
+		        DocumentNo,
+		        DocumentType,
+		        EntryDate,
+		        ExceededDate,
+		        FiscalPeriod,
+		        GL_Account,
+		        GLAccount,
+		        GLAccountTrimmed,
+		        Industry,
+		        IndustryKey,
+		        ingestion_time,
+		        InvoiceNo,
+		        LastDunnedDate,
+		        LastPymentAmt,
+		        LastPymentDate,
+		        LineItem,
+		        LocalCurrency,
+		        ModifiedTimestamp,
+		        NetDueDate,
+		        PaymentMethod,
+		        PaymentRefInvoiceNo,
+		        PaymentTerms,
+		        PlanningDate,
+		        PostingDate,
+		        PreviousAccountNo,
+		        ProfitCenter,
+		        RecCreditLimit,
+		        RefDocumentNo,
+		        ReferenceDueDate,
+		        ReportingKeyDate,
+		        SalesDocumentNo,
+		        SpclGLInd,
+		        srcCountry,
+		        TransactionType,
+		        'APAC' as Region_AR
+		      FROM  production.global_financial.apac_ar_anx_line_items
+		        UNION ALL
+		  */
+		      
+		  -- INDO JLM
+		     SELECT
+		        AccountingClerk,
+		        AccountingClerkDesc,
+		        AccountType,
+		        AmountinDC,
+		        AmountinLC,
+		        Assignment,
+		        BaselineDate,
+		        BlockedIndicator,
+		        CashDiscinDC,
+		        CashDiscinLC,
+		        ClearingDate,
+		        ClearingDocumentNo,
+		        CompanyCode,
+		        CompanyDesc,
+		        CountryDesc,
+		        CountryKey,
+		        CreditAmtinDC,
+		        CreditAmtinLC,
+		        CreditControlArea,
+		        CustCreditlimit,
+		        Customer,
+		        CustomerGrouping,
+		        CustomerGroupingCode,
+		        CustomerName,
+		        DCIndicator,
+		        DebitAmtinDC,
+		        DebitAmtinLC,
+		        DocumentCurrency,
+		        DocumentDate,
+		        DocumentHeaderText,
+		        DocumentNo,
+		        DocumentType,
+		        EntryDate,
+		        ExceededDate,
+		        FiscalPeriod,
+		        GL_Account,
+		        GLAccount,
+		        GLAccountTrimmed,
+		        Industry,
+		        IndustryKey,
+		        ingestion_time,
+		        InvoiceNo,
+		        LastDunnedDate,
+		        LastPymentAmt,
+		        LastPymentDate,
+		        LineItem,
+		        LocalCurrency,
+		        ModifiedTimestamp,
+		        NetDueDate,
+		        PaymentMethod,
+		        PaymentRefInvoiceNo,
+		        PaymentTerms,
+		        PlanningDate,
+		        PostingDate,
+		        PreviousAccountNo,
+		        ProfitCenter,
+		        RecCreditLimit,
+		        RefDocumentNo,
+		        ReferenceDueDate,
+		        ReportingKeyDate,
+		        SalesDocumentNo,
+		        SpclGLInd,
+		        srcCountry,
+		        TransactionType,
+		        'APAC' as Region_AR
+		      FROM  reporting_dev.apac_fi_reporting.indonesia_nonsap_ar_line_items
+		        UNION ALL
+		      
+		
+		    -- E&A
+		      SELECT
+		        null AS AccountingClerk,
+		        null AS AccountingClerkDesc,
+		        AccountType,
+		        AmountinDC,
+		        AmountinLC,
+		        Assignment,
+		        BaselineDate,
+		        BlockedIndicator,
+		        CashDiscinDC,
+		        CashDiscinLC,
+		        ClearingDate,
+		        ClearingDocumentNo,
+		        CompanyCode,
+		        CompanyDesc,
+		        CountryDesc,
+		        CountryKey,
+		        CreditAmtinDC,
+		        CreditAmtinLC,
+		        CreditControlArea,
+		        CustCreditlimit,
+		        Customer,
+		        null AS CustomerGrouping,
+		        null AS CustomerGroupingCode,
+		        CustomerName,
+		        null AS DCIndicator,
+		        DebitAmtinDC,
+		        DebitAmtinLC,
+		        null AS DocumentCurrency,
+		        DocumentDate,
+		        null AS DocumentHeaderText,
+		        DocumentNo,
+		        DocumentType,
+		        EntryDate,
+		        ExceededDate,
+		        FiscalPeriod,
+		        GL_Account,
+		        GLAccount,
+		        GLAccountTrimmed,
+		        Industry,
+		        IndustryKey,
+		        NULL AS ingestion_time,
+		        InvoiceNo,
+		        LastDunnedDate,
+		        LastPymentAmt,
+		        LastPymentDate,
+		        LineItem,
+		        null AS LocalCurrency,
+		        ModifiedTimestamp,
+		        NetDueDate,
+		        PaymentMethod,
+		        PaymentRefInvoiceNo,
+		        null AS PaymentTerms,
+		        PlanningDate,
+		        PostingDate,
+		        null AS PreviousAccountNo,
+		        ProfitCenter,
+		        RecCreditLimit,
+		        RefDocumentNo,
+		        ReferenceDueDate,
+		        ReportingKeyDate,
+		        SalesDocumentNo,
+		        SpclGLInd,
+		        srcCountry,
+		        TransactionType,
+		        'E&A' as Region_AR
+		      FROM
+		        production.global_financial.emea_ar_line_items_v2
+		        
+		    ) AS AR_TABLE
+		 ",    
+		    Source = Value.NativeQuery(Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog="development", Database=null, EnableAutomaticProxyDiscovery=null]){[Name="development",Kind="Database"]}[Data], Query, null, [EnableFolding=true]),
+		    #"Filtered Rows2" = Table.SelectRows(Source, each [Key_Date] > Max_Key_Date_6_Months_Ago),
+		    #"Filtered Rows1" = Table.SelectRows(#"Filtered Rows2", each [Key_Date] >= RangeStart and [Key_Date] < RangeEnd),
+		    #"Added custom" = Table.AddColumn(#"Filtered Rows1", "Flag", each if [Key_Date] = [Key_Month_Last_Date] then 1 
+		else if [Key_Date] >=Date.StartOfMonth(Max_Key_Date) then 
+		     if Date.Day(Max_Key_Date) >= 1 and Date.Day(Max_Key_Date) <= 10 and [Key_Date] <= Max_Key_Date then 1
+		     else if [Key_Date] > Date.AddDays(Max_Key_Date, -10) then 1
+		     else 0
+		else 0),
+		    #"Filtered Rows" = Table.SelectRows(#"Added custom", each [Flag] = 1),
+		    #"Renamed Columns" = Table.RenameColumns(#"Filtered Rows",{{"GLAccount", "GL_Account_Reconciliation"}, {"ProfitCenter2", "Profit_Center"}, {"PaymentRefInvoiceNo", "BIlling Document No"}}),
+		    #"Filter Region: E&A" = Table.SelectRows(#"Renamed Columns", each ([Region_AR] = "E&A") and ([Customer] = "0010043395") and ([DocumentNo] = "2618000145"))
+		  in
+		    #"Filter Region: E&A"
+		```
+	lineageTag: d7be0c09-883f-43fc-9956-f38bfd24b42f
+	queryGroup: ECL
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

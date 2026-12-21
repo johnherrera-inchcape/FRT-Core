@@ -1,0 +1,83 @@
+table SpecialGLIndicator
+	lineageTag: 59feb10f-b1bc-4176-976b-32d3c260c4f2
+
+	measure 'Slicer Disable' = ```
+			
+			VAR _MARKET = SELECTEDVALUE('Country Key Table'[CountryKey])
+			VAR _REGION = SELECTEDVALUE('Country Key Table'[Region Friendly])
+			VAR _INDICATOR = SELECTEDVALUE(SpecialGLIndicator[Friendly Name])
+			RETURN 
+			SWITCH(TRUE(),
+			    
+			    _MARKET IN {"BG"}, 0,
+			    _REGION = "APAC", 1,
+			    _REGION = "EMEA" && _INDICATOR IN {"Downpayments"}, 0,
+			    1
+			    
+			)
+			
+			```
+		formatString: 0
+		lineageTag: 8d3f6bbf-7913-41ea-a97b-8b7876b87326
+
+	column SpGLI
+		dataType: string
+		lineageTag: 3e5a23b2-4914-4a3f-a6ac-2eca9ba21806
+		summarizeBy: none
+		sourceColumn: SpGLI
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Friendly Name'
+		dataType: string
+		lineageTag: 93fee443-cbfa-4826-ac4f-363fc8b77cc2
+		summarizeBy: none
+		sourceColumn: Friendly Name
+		sortByColumn: INDEX2
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'SAP Description' = IF(SpecialGLIndicator[SpGLI] = "H", "Payments", "Receivables")
+		lineageTag: 3292efb8-d566-4bdf-9073-d97c12b4f400
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Index
+		dataType: int64
+		formatString: 0
+		lineageTag: b91b52b0-9a8a-41e6-a620-67b56b445e06
+		summarizeBy: none
+		sourceColumn: Index
+
+		annotation SummarizationSetBy = Automatic
+
+	column INDEX2 = SpecialGLIndicator[Index]
+		formatString: 0
+		lineageTag: 88c948c1-c788-46f6-9141-241123c5f168
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Friendly Name 2' = IF(SpecialGLIndicator[Friendly Name] = "Prepayments", "Credit Line Item", SpecialGLIndicator[Friendly Name])
+		lineageTag: ebdb8c1c-bd68-4655-bdfe-f6dd3b566cd9
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition SpecialGLIndicator = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45W8lDSUQooSi1IrMxNzSspBvIMlWJ1opWCgayg1OTUzLLEpJxUkLgBWNwRyHLJL89D0mAElnDDKhELAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [SpGLI = _t, #"Friendly Name" = _t, Index = _t]),
+				    #"Changed Type1" = Table.TransformColumnTypes(Source,{{"Index", Int64.Type}}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Changed Type1",{{"SpGLI", type text}, {"Friendly Name", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

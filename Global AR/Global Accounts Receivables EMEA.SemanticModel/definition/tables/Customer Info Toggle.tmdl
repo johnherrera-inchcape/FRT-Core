@@ -1,0 +1,48 @@
+table 'Customer Info Toggle'
+	lineageTag: 6785de1d-cc86-4723-9ff3-475061b0000c
+
+	column 'Customer Info Toggle'
+		lineageTag: 8797842f-4355-43ae-ab1b-002d0483d304
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Customer Info Toggle Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Customer Info Toggle Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Customer Info Toggle Fields'
+		isHidden
+		lineageTag: bfd42703-5cf2-4f07-8408-614462464ac2
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Customer Info Toggle Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Customer Info Toggle Order'
+		isHidden
+		formatString: 0
+		lineageTag: 3c762874-811d-4930-86ce-3cdc1268bf0d
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Customer Info Toggle' = calculated
+		mode: import
+		source =
+				{
+				    ("Cust ID", NAMEOF('Country Key Table'[Customer]), 0),
+				    ("Cust Name", NAMEOF('Country Key Table'[Customer Desc]), 1)
+				}
+
+	annotation PBI_Id = ca9166bcd7d74ac3b7df28956839ef4a
+

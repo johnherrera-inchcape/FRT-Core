@@ -1,0 +1,48 @@
+table Parameter_H3
+	lineageTag: 5f201605-44dd-4d54-85d4-03ab5a124727
+
+	column H3
+		lineageTag: aadf1369-b513-4c39-97a3-35a6de153b4d
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'H3 Order'
+
+		relatedColumnDetails
+			groupByColumn: 'H3 Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'H3 Fields'
+		isHidden
+		lineageTag: 8a9045bd-9e95-4e17-a440-9557815ebde2
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'H3 Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'H3 Order'
+		isHidden
+		formatString: 0
+		lineageTag: 5b9e2c64-a3e3-42ba-8d5e-baa70fc4078e
+		summarizeBy: none
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Parameter_H3 = calculated
+		mode: import
+		source =
+				{
+				    ("Child3", NAMEOF('PL Group'[Level3]), 2),
+				    ("Child2", NAMEOF('PL Group'[Level2]), 1)
+				}
+
+	annotation PBI_Id = 45b33f1d18e14f7985ae128de428766c
+

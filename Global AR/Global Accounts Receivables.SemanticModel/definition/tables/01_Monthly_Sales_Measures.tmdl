@@ -1,0 +1,70 @@
+/// Measure table for monthly sales data
+table 01_Monthly_Sales_Measures
+	lineageTag: e6dbda7b-ba92-4c0a-9c6a-cd13c3008ae9
+
+	measure 'Average Monthly Sales' =
+			
+			//VAR _SCALE = SELECTEDVALUE(Scale[Factor])
+			VAR _NUM = CALCULATE(AVERAGEX(VALUES('Calendar'[Month Name]), [Monthly Sales]), ALL('Calendar'[Month Name], 'Calendar'[Month Index])) //, USERELATIONSHIP(emea_ar_monthly_sales[FiscalPeriod2], '01_Calendar_Table'[Date]))
+			//VAR _DEN = COUNTX(VALUES('01_Calendar_Table'[Month Name]), CALCULATE([Monthly Sales], REMOVEFILTERS('01_Calendar_Table'[Month Name], '01_Calendar_Table'[Month Index])))
+			
+			
+			RETURN
+			ROUND(_NUM, 2)
+		formatString: #,0
+		lineageTag: 0f6829f3-1e01-4306-a7cf-76b06798877b
+
+	measure 'Monthly Sales' = ```
+			
+			VAR _SCALE = SELECTEDVALUE(Scale[Factor])
+			VAR _CURRENCY = SELECTEDVALUE('Currency'[Currency])
+			VAR _NUM = 
+			SWITCH(_CURRENCY,
+			    "GBP", CALCULATE(SUM(ar_monthly_sales[SalesAmount GBP]), USERELATIONSHIP(ar_monthly_sales[FiscalPeriod2], 'Calendar'[Date])), //CALCULATE(SUM(emea_ar_line_items_vw[Amount in GBP])),
+			    "LC", CALCULATE(SUM(ar_monthly_sales[SalesAmount ABS]),USERELATIONSHIP(ar_monthly_sales[FiscalPeriod2], 'Calendar'[Date])), //CALCULATE(SUM(emea_ar_line_items_vw[AmountinLC])),
+			    "USD", CALCULATE(SUM(ar_monthly_sales[SalesAmount GBP]), USERELATIONSHIP(ar_monthly_sales[FiscalPeriod2], 'Calendar'[Date])) * LOOKUPVALUE(rates_cube[S_SDATA], rates_cube[CurrencyKey], "USD", rates_cube[YEAR(+1)], [Max Key Date Year]),
+			    "EUR", CALCULATE(SUM(ar_monthly_sales[SalesAmount GBP]), USERELATIONSHIP(ar_monthly_sales[FiscalPeriod2], 'Calendar'[Date])) * LOOKUPVALUE(rates_cube[S_SDATA], rates_cube[CurrencyKey], "EUR", rates_cube[YEAR(+1)], [Max Key Date Year])
+			)
+			VAR _DEN = _SCALE
+			//RETURN 
+			
+			//VAR _NUM = CALCULATE(SUM(emea_ar_monthly_sales[SalesAmount ABS]),   USERELATIONSHIP(emea_ar_monthly_sales[FiscalPeriod2], '01_Calendar_Table'[Date]))
+			
+			RETURN
+			
+			ROUND(DIVIDE(_NUM, _DEN), 2)
+			```
+		formatString: #,0.00
+		lineageTag: aa843f29-83de-4ae9-96bf-1a4cb8b57c48
+
+	measure 'Monthly Sales Filter' = ```
+			
+			VAR _COUNTRY = FILTER(VALUES('Country Key Table'[Friendly Country Name]), 'Country Key Table'[Friendly Country Name] IN {"Australia", "New Zealand"})
+			VAR _HASAUorNZ = 
+			    CALCULATE(
+			        COUNTROWS(_COUNTRY)
+			    )
+			
+			RETURN
+			IF(
+			    _HASAUorNZ > 0, BLANK(), 1
+			)
+			
+			//IF(SELECTEDVALUE('Country Key Table'[Friendly Country Name]) IN { "Australia", "New Zealand"}, [Monthly Sales] = BLANK(), 1)
+			```
+		lineageTag: 08f5296f-bd4c-431f-b51f-c746f12d6586
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 01_Monthly_Sales_Measures = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Changed Type",{"Column1"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_ResultType = Table
+

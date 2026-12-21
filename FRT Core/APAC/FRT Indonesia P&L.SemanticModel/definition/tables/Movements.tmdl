@@ -1,0 +1,663 @@
+table Movements
+	lineageTag: 423d5c7b-cf41-48e4-9ca3-c13b60415c0b
+
+	refreshPolicy
+		policyType: basic
+		rollingWindowGranularity: year
+		rollingWindowPeriods: 11
+		incrementalGranularity: month
+		incrementalPeriods: 3
+		pollingExpression = let MaxModifiedTimestamp = List.Max(Movements[ModifiedTimestamp]), accountForNull = if MaxModifiedTimestamp = null then #datetime(1901, 01, 01, 00, 00, 00) else MaxModifiedTimestamp in accountForNull
+		sourceExpression = ```
+			let
+			    Query = 
+			    "#(lf)    select#(lf)        AccountType,#(lf)        AccountingClerk,#(lf)        AccountingDocNo,#(lf)        AmountinDC,#(lf)        AmountinLC,#(lf)        AmountinLC2,#(lf)        Assignment,#(lf)        BillingDocument,#(lf)        BPC_Account,#(lf)        BPC_Account_Desc,#(lf)        BusinessUnitCode,#(lf)        ChangedDate,#(lf)        Comments,#(lf)        CompanyCode,#(lf)        CostCenter,#(lf)        Country,#(lf)        CountryKey,#(lf)        CAST(CreatedDate AS INTEGER) AS CreatedDate,#(lf)        CustomerCode,#(lf)        DocumentCurrency,#(lf)        DocumentDate,#(lf)        DocumentHeaderText,#(lf)        DocumentNumber,#(lf)        DocumentType,#(lf)        DocumentcurrencyKey,#(lf)        EntryDate,#(lf)        FiscalPeriod,#(lf)        FiscalPeriod3,#(lf)        FiscalYear,#(lf)        ForecastVersion,#(lf)        #(lf)        CASE#(lf)            WHEN SourceTag = 'FCST Template' THEN ForecastVersion#(lf)            ELSE 'Actual'#(lf)        END AS ForecastVersion2,#(lf)#(lf)        CASE#(lf)            WHEN SourceTag = 'FCST Template' THEN#(lf)                DENSE_RANK() OVER (ORDER BY ForecastVersion)#(lf)            ELSE -1#(lf)        END AS ForecastVersion2_Index,#(lf)#(lf)        GLAccount,#(lf)        GLAccountTrimmed,#(lf)        GLAccountType,#(lf)        HeaderText,#(lf)        CASE#(lf)            WHEN SourceTag = 'FCST Template' THEN CAST(date_format(ModifiedTimestamp, 'yyyyMMdd') AS INT)#(lf)            ELSE CAST(PostingDate AS INT)#(lf)        END AS IncrementalDate,#(lf)        IndustryCode,#(lf)        ItemText,#(lf)        LineItem,#(lf)        LineItemText,#(lf)        LocalCurrency,#(lf)        LogicalSystem,#(lf)        Material,#(lf)        ModifiedTimestamp,#(lf)        PaymentTerms,#(lf)        Plant,#(lf)        CAST(PostingDate AS INTEGER) AS PostingDate,#(lf)        PreviousAccountNo,#(lf)        ProfitCenter,#(lf)        PurchasingDocNo,#(lf)        ReferenceDocNo,#(lf)        ReferenceKey1,#(lf)        ReferenceKey2,#(lf)        ReferenceKey3,#(lf)        SourceTag,#(lf)        ThirdCode,#(lf)        Username,#(lf)        VendorCode#(lf)    from#(lf)        reporting.apac_fi_reporting.apac_movements_pl_vw#(lf)    ",
+			    Source = Value.NativeQuery(Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/endpoints/56331f81eb9c80ef", [Catalog="reporting_dev", Database=null, EnableAutomaticProxyDiscovery=null]){[Name="reporting_dev",Kind="Database"]}[Data], Query, null, [EnableFolding=true]),
+			    #"Filtered Rows1" = Table.SelectRows(Source, each true),
+			    #"Country filter" = Table.SelectRows(#"Filtered Rows1", each (List.Contains(Company_Code_List, [CompanyCode]))),
+			    #"Filtered Rows2" = Table.SelectRows(#"Country filter", each true),
+			    #"Filtered Rows" = Table.SelectRows(#"Filtered Rows2", each ([IncrementalDate] >= DateKey(RangeStart) and [IncrementalDate] < DateKey(RangeEnd)) ),
+			    #"Added Custom" = Table.AddColumn(#"Filtered Rows", "Country_BusinessUnitCode", each [Country]&"_"&[BusinessUnitCode]),
+			    #"Added Custom2" = Table.AddColumn(#"Added Custom", "Country_GL_Account", each [Country]&"_"&[GLAccountTrimmed]),
+			    #"Renamed Columns" = Table.RenameColumns(#"Added Custom2",{{"ForecastVersion2", "Value/Forecast"}})
+			in
+			    #"Renamed Columns"
+			
+			
+			//         GetMetadata = Value.Metadata(#"MY LAST STEP"),
+			//     QueryFolding = GetMetadata[QueryFolding]
+			// in
+			//     QueryFolding
+			```
+
+	measure 'Last Record Timestamp 1' =
+			
+			MAXX(
+			    FILTER(
+			        Movements,
+			        Movements[ModifiedTimestamp] <= TODAY()
+			    ),
+			    Movements[ModifiedTimestamp]
+			)
+		formatString: General Date
+		lineageTag: 442a7ea7-3430-4587-ad90-8d08fba76a70
+
+	column Value = ```
+			Movements[AmountinLC]
+			//DIVIDE(
+			 //   Movements[VALUE_LC],
+			 //   1
+			//)
+			    
+			//if(And(Right(Movimientos[AOPYear],3)<>"AOP",Movimientos[YCSRCCC]<>"8390"),Movimientos[VALUE_LC]*100, Movimientos[VALUE_LC]))
+			```
+		lineageTag: 6fc4f521-00c6-403f-b3ed-1aba1dcc44a7
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column DateMov = ```
+			date(left(Movements[PostingDate],4),MID(Movements[PostingDate],5,2),RIGHT(Movements[PostingDate],2)) 
+			```
+		formatString: Short Date
+		lineageTag: 7d1ca1a1-cdd9-40f4-941a-5d1e8f2977a7
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Country
+		dataType: string
+		lineageTag: 2a0b1e8f-ffd9-4bbe-9894-dff24ef65368
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column LocaltoGBP = DIVIDE(Movements[Value],RELATED(cmp_rates_cube[S_SDATA]))
+		lineageTag: 46d8ecd5-52eb-4ce0-80ed-244e4dd2dc41
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column YearVSAOP =
+			
+			var Year = CONVERT(LEFT(Movements[FiscalYear],4),INTEGER)
+			var YearFis = if(Year= YEAR(TODAY()),Year)
+			return
+			VALUE(Movements[FiscalYear])
+		formatString: 0
+		lineageTag: b25943fd-a82a-48ba-b8f4-f15d418b9460
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column BusinessUnitCode
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 14c7e3e0-7b34-4a77-862d-682b82296163
+		summarizeBy: none
+		sourceColumn: BusinessUnitCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column ThirdCode
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 1dea678a-4dd9-4914-979e-604f6922725a
+		summarizeBy: none
+		sourceColumn: ThirdCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column Target_Name =
+			
+			var _year = LEN(Movements[ForecastVersion])
+			var _length = LEN(Movements[ForecastVersion])
+			var _search = SEARCH("_",Movements[ForecastVersion],1)
+			return
+			//IF(_year = 4, blank(), RIGHT(Movements[ForecastVersion],(_length - _search)))
+			BLANK()
+		formatString: 0
+		lineageTag: 50cd40fa-cef7-4377-9bd9-bf9fe4d8cd3b
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column Material
+		dataType: string
+		lineageTag: 62e8a183-eebb-49cb-a57a-c184d95ede6e
+		summarizeBy: none
+		sourceColumn: Material
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country_BusinessUnitCode
+		dataType: string
+		lineageTag: 6336325b-df60-4c6b-8e24-d05137f69ba3
+		summarizeBy: none
+		sourceColumn: Country_BusinessUnitCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country_GL_Account
+		dataType: string
+		lineageTag: 5cc43aac-e8d7-4a60-8510-1d392255e47f
+		summarizeBy: none
+		sourceColumn: Country_GL_Account
+
+		annotation SummarizationSetBy = Automatic
+
+	column CountryKey
+		dataType: string
+		lineageTag: c5343c34-9ed6-47c1-a955-187961ad374e
+		summarizeBy: none
+		sourceColumn: CountryKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column BPC_Account
+		dataType: string
+		lineageTag: fe70200d-b615-47ab-9202-c6a0ce37b208
+		summarizeBy: none
+		sourceColumn: BPC_Account
+
+		annotation SummarizationSetBy = Automatic
+
+	column BPC_Account_Desc
+		dataType: string
+		lineageTag: da009923-93b6-4cb3-91ed-a06bd81d0f29
+		summarizeBy: none
+		sourceColumn: BPC_Account_Desc
+
+		annotation SummarizationSetBy = Automatic
+
+	column ModifiedTimestamp
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: e65d4f4d-348b-4b02-82f5-1b72938d7a56
+		summarizeBy: none
+		sourceColumn: ModifiedTimestamp
+
+		annotation SummarizationSetBy = Automatic
+
+	column Currency_YM = "IDR"&LEFT(Movements[PostingDate], 4)
+		lineageTag: e44b3fe6-f7c4-45f0-8e26-2ca0ad13ea8a
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column LineItemText
+		dataType: string
+		lineageTag: 2f0093f7-403b-457f-a57f-c7b3172600a8
+		summarizeBy: none
+		sourceColumn: LineItemText
+
+		annotation SummarizationSetBy = Automatic
+
+	column Assignment
+		dataType: string
+		lineageTag: ca4cbfb5-a5f4-49bc-bbe2-d913e6167fe6
+		summarizeBy: none
+		sourceColumn: Assignment
+
+		annotation SummarizationSetBy = Automatic
+
+	column EntryDate
+		dataType: string
+		lineageTag: 51e7c75a-df79-482d-9327-6a13df86d264
+		summarizeBy: none
+		sourceColumn: EntryDate
+
+		annotation SummarizationSetBy = Automatic
+
+	column ReferenceKey1
+		dataType: string
+		lineageTag: 969d6432-32e2-4ae9-87c7-5ea3da2a9ae2
+		summarizeBy: none
+		sourceColumn: ReferenceKey1
+
+		annotation SummarizationSetBy = Automatic
+
+	column ReferenceKey2
+		dataType: string
+		lineageTag: 5ed0f318-eaff-4c5e-a8e3-de5f84c31a1c
+		summarizeBy: none
+		sourceColumn: ReferenceKey2
+
+		annotation SummarizationSetBy = Automatic
+
+	column ReferenceKey3
+		dataType: string
+		lineageTag: 790265de-d3c5-4591-88d8-de05921ebc86
+		summarizeBy: none
+		sourceColumn: ReferenceKey3
+
+		annotation SummarizationSetBy = Automatic
+
+	column PreviousAccountNo
+		dataType: string
+		lineageTag: 08ab87f0-17a9-4a6f-ac01-c408aae40585
+		summarizeBy: none
+		sourceColumn: PreviousAccountNo
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country_BU_CC = ```
+			
+			var bu = SWITCH(TRUE(),
+			Movements[CostCenter] ="" && Movements[ProfitCenter] = "",Movements[BusinessUnitCode],
+			Movements[CostCenter] = ""  , Movements[ProfitCenter],
+			Movements[CostCenter])
+			var bucc = 
+			Movements[CompanyCode]&bu
+			
+			return bucc
+			```
+		lineageTag: adb70e52-4eb1-4f3a-8184-26ddd60f87d8
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column AccountType
+		dataType: string
+		lineageTag: ee751b66-cf6d-4c5e-ae08-b9b79406228d
+		summarizeBy: none
+		sourceColumn: AccountType
+
+		annotation SummarizationSetBy = Automatic
+
+	column AccountingClerk
+		dataType: string
+		lineageTag: 77106d2b-8a8c-4842-aca8-77988c1eb2c2
+		summarizeBy: none
+		sourceColumn: AccountingClerk
+
+		annotation SummarizationSetBy = Automatic
+
+	column AccountingDocNo
+		dataType: string
+		lineageTag: 1673d024-0e1f-48bb-b117-21dbbede2c7a
+		summarizeBy: none
+		sourceColumn: AccountingDocNo
+
+		annotation SummarizationSetBy = Automatic
+
+	column AmountinDC
+		dataType: string
+		lineageTag: 22c46a68-58a4-40f7-b73e-73659116803d
+		summarizeBy: none
+		sourceColumn: AmountinDC
+
+		annotation SummarizationSetBy = Automatic
+
+	column AmountinLC
+		dataType: double
+		lineageTag: 2d4319f4-25c6-4860-9997-6824500090b9
+		summarizeBy: sum
+		sourceColumn: AmountinLC
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column AmountinLC2
+		dataType: double
+		lineageTag: 5506864a-6cf8-408c-9b01-66ef1f2ed5d0
+		summarizeBy: sum
+		sourceColumn: AmountinLC2
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column BillingDocument
+		dataType: string
+		lineageTag: 2fb70098-10e0-4b64-8d90-05af75381f5d
+		summarizeBy: none
+		sourceColumn: BillingDocument
+
+		annotation SummarizationSetBy = Automatic
+
+	column ChangedDate
+		dataType: string
+		lineageTag: eab5fa5a-93ba-439e-bf8e-73fab8983ba7
+		summarizeBy: none
+		sourceColumn: ChangedDate
+
+		annotation SummarizationSetBy = Automatic
+
+	column Comments
+		dataType: string
+		lineageTag: 0eae678c-9d75-443c-ab55-cd39efe552c1
+		summarizeBy: none
+		sourceColumn: Comments
+
+		annotation SummarizationSetBy = Automatic
+
+	column CompanyCode
+		dataType: string
+		lineageTag: e4a4a425-119d-415d-bd47-007bcbc3cd0f
+		summarizeBy: none
+		sourceColumn: CompanyCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column CostCenter
+		dataType: string
+		lineageTag: 4659ea13-b62c-49be-bf77-e3e63d0c09f5
+		summarizeBy: none
+		sourceColumn: CostCenter
+
+		annotation SummarizationSetBy = Automatic
+
+	column CreatedDate
+		dataType: int64
+		formatString: 0
+		lineageTag: 9f64f9f4-3bd9-4467-970c-b4843fea6b29
+		summarizeBy: sum
+		sourceColumn: CreatedDate
+
+		annotation SummarizationSetBy = Automatic
+
+	column CustomerCode
+		dataType: string
+		lineageTag: b06714c1-c735-4579-8e78-7b1f0e617585
+		summarizeBy: none
+		sourceColumn: CustomerCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column DocumentCurrency
+		dataType: string
+		lineageTag: 82b162db-c006-447d-b0cc-daa9c33a5927
+		summarizeBy: none
+		sourceColumn: DocumentCurrency
+
+		annotation SummarizationSetBy = Automatic
+
+	column DocumentDate
+		dataType: string
+		lineageTag: 806b5cc2-7c90-4d2d-844e-15c3bd4b4fc8
+		summarizeBy: none
+		sourceColumn: DocumentDate
+
+		annotation SummarizationSetBy = Automatic
+
+	column DocumentHeaderText
+		dataType: string
+		lineageTag: 9d01974c-d8d1-4c66-b451-face963923b7
+		summarizeBy: none
+		sourceColumn: DocumentHeaderText
+
+		annotation SummarizationSetBy = Automatic
+
+	column DocumentNumber
+		dataType: string
+		lineageTag: 76f406e3-6489-4557-8c52-8da1776bbda0
+		summarizeBy: none
+		sourceColumn: DocumentNumber
+
+		annotation SummarizationSetBy = Automatic
+
+	column DocumentType
+		dataType: string
+		lineageTag: da8deb77-4521-447e-83bd-2e01445dc4ca
+		summarizeBy: none
+		sourceColumn: DocumentType
+
+		annotation SummarizationSetBy = Automatic
+
+	column DocumentcurrencyKey
+		dataType: string
+		lineageTag: 129a6176-e409-4199-99fa-16603ce23c6b
+		summarizeBy: none
+		sourceColumn: DocumentcurrencyKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column FiscalPeriod
+		dataType: string
+		lineageTag: a60d86c2-7418-47a1-b6fb-1367f7decd12
+		summarizeBy: none
+		sourceColumn: FiscalPeriod
+
+		annotation SummarizationSetBy = Automatic
+
+	column FiscalPeriod3
+		dataType: string
+		lineageTag: e764e328-8524-4fb1-a564-7f943e57cc01
+		summarizeBy: none
+		sourceColumn: FiscalPeriod3
+
+		annotation SummarizationSetBy = Automatic
+
+	column FiscalYear
+		dataType: string
+		lineageTag: 5f831e23-67f7-49ec-b757-aa64d6c720b7
+		summarizeBy: none
+		sourceColumn: FiscalYear
+
+		annotation SummarizationSetBy = Automatic
+
+	column ForecastVersion
+		dataType: string
+		lineageTag: a8728f0d-38f5-4462-a4d4-7a811f491e09
+		summarizeBy: none
+		sourceColumn: ForecastVersion
+
+		annotation SummarizationSetBy = Automatic
+
+	column GLAccount
+		dataType: string
+		lineageTag: 358f3467-1c96-48a9-86bc-67018bd76e1b
+		summarizeBy: none
+		sourceColumn: GLAccount
+
+		annotation SummarizationSetBy = Automatic
+
+	column GLAccountTrimmed
+		dataType: string
+		lineageTag: b5733f2e-13ef-4282-81dd-8f988b75a744
+		summarizeBy: none
+		sourceColumn: GLAccountTrimmed
+
+		annotation SummarizationSetBy = Automatic
+
+	column GLAccountType
+		dataType: string
+		lineageTag: 7d602c70-2fba-4f5f-bcec-264d41114e75
+		summarizeBy: none
+		sourceColumn: GLAccountType
+
+		annotation SummarizationSetBy = Automatic
+
+	column HeaderText
+		dataType: string
+		lineageTag: 5f3c0dbf-9e45-40ae-9c9b-2f6d774bca30
+		summarizeBy: none
+		sourceColumn: HeaderText
+
+		annotation SummarizationSetBy = Automatic
+
+	column IndustryCode
+		dataType: string
+		lineageTag: 97b01b94-3ec0-4651-919e-d5c27a1d1464
+		summarizeBy: none
+		sourceColumn: IndustryCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column ItemText
+		dataType: string
+		lineageTag: 07737870-271e-4c4c-8992-e97ed7ad200c
+		summarizeBy: none
+		sourceColumn: ItemText
+
+		annotation SummarizationSetBy = Automatic
+
+	column LineItem
+		dataType: string
+		lineageTag: 9d31a5bf-6a1a-45fe-ae9c-1abfaa440443
+		summarizeBy: none
+		sourceColumn: LineItem
+
+		annotation SummarizationSetBy = Automatic
+
+	column LocalCurrency
+		dataType: string
+		lineageTag: bfb221b8-2f14-4836-b1ce-fbbca5c6bae0
+		summarizeBy: none
+		sourceColumn: LocalCurrency
+
+		annotation SummarizationSetBy = Automatic
+
+	column LogicalSystem
+		dataType: string
+		lineageTag: 804c8dbe-41f1-42f2-9cc5-ca18ecb228dc
+		summarizeBy: none
+		sourceColumn: LogicalSystem
+
+		annotation SummarizationSetBy = Automatic
+
+	column PaymentTerms
+		dataType: string
+		lineageTag: c34bc367-4621-4cfe-895c-8e6c237cf3f9
+		summarizeBy: none
+		sourceColumn: PaymentTerms
+
+		annotation SummarizationSetBy = Automatic
+
+	column Plant
+		dataType: string
+		lineageTag: 291322dd-907e-4264-9e20-a2ccabe1d4ed
+		summarizeBy: none
+		sourceColumn: Plant
+
+		annotation SummarizationSetBy = Automatic
+
+	column PostingDate
+		dataType: int64
+		formatString: 0
+		lineageTag: 3581e854-e6b2-442b-b5f4-b26c6c1627eb
+		summarizeBy: sum
+		sourceColumn: PostingDate
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProfitCenter
+		dataType: string
+		lineageTag: 0b321164-ac94-45f2-b87a-14dba455fad4
+		summarizeBy: none
+		sourceColumn: ProfitCenter
+
+		annotation SummarizationSetBy = Automatic
+
+	column PurchasingDocNo
+		dataType: string
+		lineageTag: bde46960-1718-4df8-8cb9-30e7120b3f29
+		summarizeBy: none
+		sourceColumn: PurchasingDocNo
+
+		annotation SummarizationSetBy = Automatic
+
+	column ReferenceDocNo
+		dataType: string
+		lineageTag: 658459a6-a283-4eec-8e9c-605e2bfb5d97
+		summarizeBy: none
+		sourceColumn: ReferenceDocNo
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceTag
+		dataType: string
+		lineageTag: fecd7acb-89fd-41ff-b712-604739668118
+		summarizeBy: none
+		sourceColumn: SourceTag
+
+		annotation SummarizationSetBy = Automatic
+
+	column Username
+		dataType: string
+		lineageTag: 2d726025-7341-4574-bc47-3006f910d4e4
+		summarizeBy: none
+		sourceColumn: Username
+
+		annotation SummarizationSetBy = Automatic
+
+	column VendorCode
+		dataType: string
+		lineageTag: 3c4d7103-c882-44de-915e-8eafa7cdb807
+		summarizeBy: none
+		sourceColumn: VendorCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column COMPCODE_GLACCOUNT = Movements[CompanyCode]&Movements[GLAccount]
+		lineageTag: d685cd76-006f-4b4f-9805-1b630cf16b3a
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Value/Forecast
+		dataType: string
+		lineageTag: afad39c5-22bc-4bd8-a163-365f2b331692
+		summarizeBy: none
+		sourceColumn: Value/Forecast
+		sortByColumn: ForecastVersion2_Index
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column ForecastVersion2_Index
+		dataType: int64
+		formatString: 0
+		lineageTag: 97fafe8d-0f88-47a1-99ad-d80a9cc006bd
+		summarizeBy: sum
+		sourceColumn: ForecastVersion2_Index
+
+		annotation SummarizationSetBy = Automatic
+
+	column IncrementalDate
+		dataType: int64
+		formatString: 0
+		lineageTag: 9a05aea1-f594-433b-8d8e-de7d59d9f4cd
+		summarizeBy: sum
+		sourceColumn: IncrementalDate
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Movements = m
+		mode: import
+		source = ```
+				let
+				    Query = 
+				    "#(lf)    select#(lf)        AccountType,#(lf)        AccountingClerk,#(lf)        AccountingDocNo,#(lf)        AmountinDC,#(lf)        AmountinLC,#(lf)        AmountinLC2,#(lf)        Assignment,#(lf)        BillingDocument,#(lf)        BPC_Account,#(lf)        BPC_Account_Desc,#(lf)        BusinessUnitCode,#(lf)        ChangedDate,#(lf)        Comments,#(lf)        CompanyCode,#(lf)        CostCenter,#(lf)        Country,#(lf)        CountryKey,#(lf)        CAST(CreatedDate AS INTEGER) AS CreatedDate,#(lf)        CustomerCode,#(lf)        DocumentCurrency,#(lf)        DocumentDate,#(lf)        DocumentHeaderText,#(lf)        DocumentNumber,#(lf)        DocumentType,#(lf)        DocumentcurrencyKey,#(lf)        EntryDate,#(lf)        FiscalPeriod,#(lf)        FiscalPeriod3,#(lf)        FiscalYear,#(lf)        ForecastVersion,#(lf)        #(lf)        CASE#(lf)            WHEN SourceTag = 'FCST Template' THEN ForecastVersion#(lf)            ELSE 'Actual'#(lf)        END AS ForecastVersion2,#(lf)#(lf)        CASE#(lf)            WHEN SourceTag = 'FCST Template' THEN#(lf)                DENSE_RANK() OVER (ORDER BY ForecastVersion)#(lf)            ELSE -1#(lf)        END AS ForecastVersion2_Index,#(lf)#(lf)        GLAccount,#(lf)        GLAccountTrimmed,#(lf)        GLAccountType,#(lf)        HeaderText,#(lf)        CASE#(lf)            WHEN SourceTag = 'FCST Template' THEN CAST(date_format(ModifiedTimestamp, 'yyyyMMdd') AS INT)#(lf)            ELSE CAST(PostingDate AS INT)#(lf)        END AS IncrementalDate,#(lf)        IndustryCode,#(lf)        ItemText,#(lf)        LineItem,#(lf)        LineItemText,#(lf)        LocalCurrency,#(lf)        LogicalSystem,#(lf)        Material,#(lf)        ModifiedTimestamp,#(lf)        PaymentTerms,#(lf)        Plant,#(lf)        CAST(PostingDate AS INTEGER) AS PostingDate,#(lf)        PreviousAccountNo,#(lf)        ProfitCenter,#(lf)        PurchasingDocNo,#(lf)        ReferenceDocNo,#(lf)        ReferenceKey1,#(lf)        ReferenceKey2,#(lf)        ReferenceKey3,#(lf)        SourceTag,#(lf)        ThirdCode,#(lf)        Username,#(lf)        VendorCode#(lf)    from#(lf)        reporting.apac_fi_reporting.apac_movements_pl_vw#(lf)    ",
+				    Source = Value.NativeQuery(Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/endpoints/56331f81eb9c80ef", [Catalog="reporting_dev", Database=null, EnableAutomaticProxyDiscovery=null]){[Name="reporting_dev",Kind="Database"]}[Data], Query, null, [EnableFolding=true]),
+				    #"Filtered Rows1" = Table.SelectRows(Source, each true),
+				    #"Country filter" = Table.SelectRows(#"Filtered Rows1", each (List.Contains(Company_Code_List, [CompanyCode]))),
+				    #"Filtered Rows2" = Table.SelectRows(#"Country filter", each true),
+				    #"Filtered Rows" = Table.SelectRows(#"Filtered Rows2", each ([IncrementalDate] >= DateKey(RangeStart) and [IncrementalDate] < DateKey(RangeEnd)) ),
+				    #"Added Custom" = Table.AddColumn(#"Filtered Rows", "Country_BusinessUnitCode", each [Country]&"_"&[BusinessUnitCode]),
+				    #"Added Custom2" = Table.AddColumn(#"Added Custom", "Country_GL_Account", each [Country]&"_"&[GLAccountTrimmed]),
+				    #"Renamed Columns" = Table.RenameColumns(#"Added Custom2",{{"ForecastVersion2", "Value/Forecast"}})
+				in
+				    #"Renamed Columns"
+				
+				
+				//         GetMetadata = Value.Metadata(#"MY LAST STEP"),
+				//     QueryFolding = GetMetadata[QueryFolding]
+				// in
+				//     QueryFolding
+				```
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_IsMQueryFoldable = True
+

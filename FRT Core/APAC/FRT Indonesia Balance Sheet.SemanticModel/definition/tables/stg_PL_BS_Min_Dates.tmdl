@@ -1,0 +1,43 @@
+table stg_PL_BS_Min_Dates
+	lineageTag: ace0771d-af6a-4c13-9570-58c7281a8ee1
+
+	column stg_PL_BS_Min_Dates
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: a2ae7e50-bb3d-4dfd-9951-1d0630a93cac
+		summarizeBy: none
+		sourceColumn: stg_PL_BS_Min_Dates
+
+		variation Variation
+			isDefault
+			relationship: 00c94239-8f9c-4edd-b8e5-be0152270744
+			defaultHierarchy: LocalDateTable_0456f619-d2c3-48f0-a052-e6fccd3d3d50.'Date Hierarchy'
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition stg_PL_BS_Min_Dates = m
+		mode: import
+		queryGroup: Dataflows
+		source =
+				let
+				    Source = PowerPlatform.Dataflows(null),
+				    Workspaces = Source{[Id="Workspaces"]}[Data],
+				    WSID = Workspaces{[workspaceId="15620b26-8f27-4f67-a7a7-022c78561548"]}[Data],
+				    DFID = WSID{[dataflowId="8604cb4c-d7eb-4ef9-b536-bc4cd53871e9"]}[Data],
+				    stg_PL_BS_Min_Dates_ = DFID{[entity="stg_APAC2_PL_BS_Min_Dates",version=""]}[Data],
+				    #"Filtered Rows" = Table.SelectRows(stg_PL_BS_Min_Dates_, each (List.Contains(Company_Code_List, [CompanyCode])) and ([TableType] = "bs")),
+				    #"Removed Other Columns" = Table.SelectColumns(#"Filtered Rows",{"MinDate"}),
+				    MinDate = List.Min(#"Removed Other Columns"[MinDate])
+				in
+				    MinDate
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Date
+

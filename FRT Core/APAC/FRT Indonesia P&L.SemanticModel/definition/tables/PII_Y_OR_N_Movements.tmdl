@@ -1,0 +1,48 @@
+table PII_Y_OR_N_Movements
+	lineageTag: d84d5e7c-15bd-4b5a-951b-7e87f7411e8c
+
+	column PII_Y_OR_N
+		lineageTag: e32fcdb8-eab5-4642-b9df-ee2d32fd716e
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'PII_Y_OR_N Order'
+
+		relatedColumnDetails
+			groupByColumn: 'PII_Y_OR_N Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'PII_Y_OR_N Fields'
+		isHidden
+		lineageTag: 9e4f1f51-2ef9-439e-b42e-93a3db4f19f8
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'PII_Y_OR_N Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'PII_Y_OR_N Order'
+		isHidden
+		formatString: 0
+		lineageTag: baa7f223-7d67-426c-8ccc-5a4e98b2263b
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition PII_Y_OR_N_Movements = calculated
+		mode: import
+		source =
+				{
+				    ("DocumentHeaderText", NAMEOF('Movements'[DocumentHeaderText]), 0),
+				    ("LineItemText", NAMEOF('Movements'[LineItemText]), 1)
+				}
+
+	annotation PBI_Id = ab4142d4a22f43aab192855c988a0c49
+

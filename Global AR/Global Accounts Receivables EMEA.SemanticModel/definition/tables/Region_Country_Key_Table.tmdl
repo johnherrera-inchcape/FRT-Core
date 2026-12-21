@@ -1,0 +1,54 @@
+table Region_Country_Key_Table
+	isHidden
+	lineageTag: 93e27f7a-d6e6-4e1d-8971-4ed39cc86474
+
+	column Region
+		isHidden
+		lineageTag: 3912ec3e-d1d3-49f3-9635-10428d53ff67
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: ar_line_items_vw[Region]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Country Group' = LOOKUPVALUE('Country Key Table'[CountryDesc], 'Country Key Table'[CompanyDesc], Region_Country_Key_Table[Country 2], "-")
+		isHidden
+		lineageTag: 52757e0c-4488-4394-9d89-75a31d4f09c3
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Key = Region_Country_Key_Table[Region] & Region_Country_Key_Table[Country 2]
+		isHidden
+		lineageTag: b4dbbbea-d1a9-4dbe-ba4f-f3612a8df79b
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Region2 = ```
+			
+			SWITCH(TRUE(),
+			    Region_Country_Key_Table[Region] = "bel", "EMEA", 
+			    Region_Country_Key_Table[Region] = "DERCO", "Americas", 
+			    Region_Country_Key_Table[Region])
+			```
+		isHidden
+		lineageTag: 50a6abd2-b211-445c-b85d-a82ff34d2fd8
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Country 2'
+		isHidden
+		lineageTag: f28e08ac-92e3-45f2-87f8-01c8ab3f373d
+		summarizeBy: none
+		sourceColumn: ar_line_items_vw[CompanyDesc]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Region_Country_Key_Table = calculated
+		mode: import
+		source = GROUPBY(ar_line_items_vw, ar_line_items_vw[Region], ar_line_items_vw[CompanyDesc])
+
+	annotation PBI_Id = 58b33b40d8fa4bf5bcd9202600d10b0c
+

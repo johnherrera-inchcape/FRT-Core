@@ -1,0 +1,68 @@
+/// Table to display GL information especially GL account description
+table AccountData
+	isHidden
+	lineageTag: 434f88b8-a867-4190-81e4-faeb4dbebef9
+
+	column AccountName
+		dataType: string
+		isHidden
+		lineageTag: f66a6d92-563c-4553-b8b4-bd7ad9e9f312
+		summarizeBy: none
+		sourceColumn: AccountName
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column GL_Account
+		dataType: string
+		isHidden
+		lineageTag: 16219120-cf78-4784-a8d0-ebf604ba0d63
+		summarizeBy: none
+		sourceColumn: GL_Account
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country
+		dataType: string
+		isHidden
+		lineageTag: 8a17165e-47d6-4f56-91b6-37435397a4f5
+		summarizeBy: none
+		sourceColumn: Country
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column GL_Account10Dig
+		dataType: string
+		isHidden
+		lineageTag: 8a03048b-d39c-4398-bebe-11adde87b584
+		summarizeBy: none
+		sourceColumn: GL_Account10Dig
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition AccountData = m
+		mode: import
+		queryGroup: 'Supplemental Tables'
+		source =
+				let
+				    Source = PowerPlatform.Dataflows(null),
+				    Workspaces = Source{[Id="Workspaces"]}[Data],
+				    #"15620b26-8f27-4f67-a7a7-022c78561548" = Workspaces{[workspaceId="15620b26-8f27-4f67-a7a7-022c78561548"]}[Data],
+				    #"3dffc951-7afc-436d-8f5c-56f580908e09" = #"15620b26-8f27-4f67-a7a7-022c78561548"{[dataflowId="3dffc951-7afc-436d-8f5c-56f580908e09"]}[Data],
+				    cmp_AR_shrpt_global_flatfile_account_master_data_ = #"3dffc951-7afc-436d-8f5c-56f580908e09"{[entity="cmp_AR_shrpt_global_flatfile_account_master_data",version=""]}[Data]
+				in
+				    cmp_AR_shrpt_global_flatfile_account_master_data_
+
+	changedProperty = IsHidden
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

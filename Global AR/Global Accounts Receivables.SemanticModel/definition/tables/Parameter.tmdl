@@ -1,0 +1,56 @@
+table Parameter
+	lineageTag: 88d9f63a-d8a3-4c3a-ad14-0cd01fd91f6c
+
+	column Parameter
+		lineageTag: 7dc9a3e6-9b9e-48fb-9d6e-2ecb11129cb0
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Parameter Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Parameter Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Parameter Fields'
+		isHidden
+		lineageTag: 3bc08fa1-1662-495a-8dd8-8e5ab87a75df
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Parameter Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Parameter Order'
+		isHidden
+		formatString: 0
+		lineageTag: 9d68274e-b3b6-47b3-94dc-68ec1bae94d7
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Value4
+		lineageTag: 386021fa-ca42-4a54-897c-01b7ffe52501
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Value4]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Parameter = calculated
+		mode: import
+		source =
+				{
+				    ("Daily", NAMEOF('KeyDatesTable'[Key Date Formatted]), 0, "Daily"),
+				    ("Monthly", NAMEOF('KeyDatesTable'[Key Date Formatted 2]), 1, "Monthly")
+				}
+
+	annotation PBI_Id = 80359519294d46c392cd83d9b22f8158
+

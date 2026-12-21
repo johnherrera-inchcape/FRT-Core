@@ -1,0 +1,43 @@
+/// Supllementary table to toggle between local (LC) currency and great british pound (GBP)
+table Currency
+	lineageTag: d46e003a-e584-4eb9-b86d-ca909e0c239e
+
+	column Currency
+		dataType: string
+		lineageTag: 0d454929-34c0-4594-9537-540dff3adcc3
+		summarizeBy: none
+		sourceColumn: Currency
+		sortByColumn: Index
+
+		changedProperty = IsHidden
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column Index
+		dataType: string
+		lineageTag: 8e57c86c-c8b8-4870-80d2-20e03a7921db
+		summarizeBy: none
+		sourceColumn: Index
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Currency = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45W8nFW0lEyVIrViVZyATGNwEx3pwAg21gpNhYA", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Currency = _t, Index = _t]),
+				    #"Changed Type1" = Table.TransformColumnTypes(Source,{{"Index", Int64.Type}}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Changed Type1",{{"Currency", type text}, {"Index", type text}})
+				in
+				    #"Changed Type"
+
+	changedProperty = IsHidden
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

@@ -1,0 +1,254 @@
+/// Measure table for tooltips and titles
+table 'Titles and Tooltips'
+	lineageTag: 4837c0ca-d7fd-408a-b73d-c595bb0cfdf0
+
+	measure 'Summary Title' = "Accounts Receivables APAC"
+		lineageTag: 1f1736dc-fa53-49de-89c7-fa4ab60f9d73
+
+	measure Details = "Total Accounts Receivables Detailed"
+		lineageTag: e7b4cd46-76f9-4e93-af10-62285a28fa5e
+
+	measure 'Selected Year' = "YEAR : " & FORMAT(SELECTEDVALUE('Calendar'[Year]), "####")
+		lineageTag: 89e6f419-639f-4875-8177-35214e730f43
+
+	measure 'Credit Limits Control' = "Credit Limits Control"
+		lineageTag: d702d165-6e6c-40b1-8b57-109b2dd3f38c
+
+	measure 'Credit limits (SAP vs. Teams)' = "Credit limit SAP vs. Teams"
+		lineageTag: 139ea1f2-87be-49f5-ab87-f1b108d4a741
+
+	measure 'Temp Credit Limits' = "Temp Credit Limits"
+		lineageTag: 2950dc46-0586-49fd-8c81-2cc5d8ea6c76
+
+	measure ECL = "Expected Credit Losses"
+		lineageTag: 4d268405-bf2b-462a-8287-63ffcd8ffc42
+
+	measure 'Monthly Sales and Payment History' = "Monthly Sales and Payment History"
+		lineageTag: eceffbcd-82db-4943-afbd-43144db97b23
+
+	measure 'Monthly Sales  (excl. credit notes)' = ```
+			
+			VAR _SPACE = REPT(UNICHAR(127), 25)
+			
+			RETURN
+			 "💡Average Monthly Sales: " & 
+			FORMAT([Ammount in LC by Month], "#,0")
+			```
+		lineageTag: 82e738da-cf57-4dbc-88c4-670edf0790e5
+
+	measure TEST =
+			
+			SELECTEDVALUE('Country Key Table'[Region.1])
+		lineageTag: d6a35c61-5ac6-4aa5-adec-77d19f452691
+
+	measure 'Conversion Rate GBP' = "Conversion Rate to GBP"
+		lineageTag: 58f00be0-7bc8-455e-bd63-de9be2360882
+
+	measure 'Refresh Date' = ```
+			
+			
+			// VAR _REGION = SELECTEDVALUE('Country Key Table'[Region.1], "-")
+			// VAR _IsAPAC = _REGION = "APAC"
+			// VAR _Suffix = IF(_IsAPAC, " UTC+8", " UTC")
+			
+			// VAR _LATESTKEYDATE = CALCULATE(MAX(ar_line_items_vw[Key_Date]), ALL(ar_line_items_vw))
+			// VAR _LASTMODIFIED = CALCULATE(MAX(ar_line_items_vw[ModifiedTimestamp]), ALL(ar_line_items_vw), ar_line_items_vw[Key_Date] = _LATESTKEYDATE)
+			
+			// VAR _AdjustedDate = IF(_IsAPAC, _LASTMODIFIED, _LASTMODIFIED - TIME(8,0,0))
+			
+			// RETURN
+			// "Data Last Modified: " & FORMAT(_AdjustedDate, BLANK(), USERCULTURE()) & _Suffix
+			
+			VAR _REGION = SELECTEDVALUE('Country Key Table'[SubRegion], "-")
+			VAR _Country = SELECTEDVALUE('Country Key Table'[Friendly Country Name], "-")
+			VAR _IsAPAC = _REGION = "Asia"
+			VAR _IsAU = _Country = "Australia"
+			VAR _isNZ = _Country = "New Zealand"
+			
+			
+			VAR _LATESTKEYDATE = CALCULATE(MAX(ar_line_items_vw[Key_Date]), ALL(ar_line_items_vw))
+			VAR _LASTMODIFIED = CALCULATE(MAX(ar_line_items_vw[ingestion_time]), ALL(ar_line_items_vw), ar_line_items_vw[Key_Date] = _LATESTKEYDATE)
+			VAR _LASTMODIFIED2 = CALCULATE(MAX(ar_line_items_vw[ModifiedTimestamp]), ALL(ar_line_items_vw), ar_line_items_vw[Key_Date] = _LATESTKEYDATE)
+			
+			VAR _Suffix = 
+			SWITCH(TRUE(),
+			    _IsAPAC, " UTC+8",
+			    _IsAU, " UTC+10",
+			    _isNZ, " UTC+12",
+			    " UTC"
+			)
+			//IF(_IsAPAC, " UTC+8", " UTC")
+			
+			VAR _AdjustedDate = 
+			SWITCH(TRUE(),
+			    _IsAPAC, _LASTMODIFIED,
+			    _IsAU, _LASTMODIFIED + TIME(2, 0, 0),
+			    _isNZ, _LASTMODIFIED + TIME(4, 0, 0),
+			    _LASTMODIFIED2 - TIME(8,0,0)
+			)
+			//IF(_IsAPAC, _LASTMODIFIED, _LASTMODIFIED - TIME(8,0,0))
+			
+			RETURN
+			"Data Last Modified: " & FORMAT(_AdjustedDate, BLANK(), USERCULTURE()) & _Suffix
+			```
+		lineageTag: 098d22f3-a335-46f4-b91a-c5c0cdb2640d
+
+	measure 'Document Date' = ```
+			
+			
+			VAR _FROM = FORMAT(CALCULATE(MIN(ar_line_items_vw[Posting Date 2])), BLANK(), USERCULTURE()) 
+			VAR _TO =  FORMAT(CALCULATE(MAX(ar_line_items_vw[Posting Date 2])), BLANK(), USERCULTURE())
+			
+			RETURN 
+			"Posting Date: " & 
+			IF(_FROM = BLANK() || _TO = BLANK(), "N/A", _FROM & " to " & _TO)
+			
+			//"Posting Date: " & FORMAT(CALCULATE(MIN(ar_line_items_vw[Posting Date 2])), BLANK(), USERCULTURE()) & " to " & FORMAT(CALCULATE(MAX(ar_line_items_vw[Posting Date 2])), BLANK(), USERCULTURE())
+			```
+		lineageTag: 17c44c62-e9f1-4026-baaa-27474c796b7d
+
+	measure 'Key Date' =
+			
+			VAR _LATESTKD = UPPER(FORMAT(CALCULATE(MAX(ar_line_items_vw[Key_Date]), ALL(ar_line_items_vw)), BLANK(), [UserCulter]))
+			// VAR _KD = UPPER(FORMAT(CALCULATE(MAX(ar_line_items_vw[Key_Date])), BLANK(), [UserCulter]))
+			// VAR _SELECTEDKD = SELECTEDVALUE(ar_line_items_vw[Key_Date 2])
+			
+			RETURN
+			// IF(
+			//     _SELECTEDKD = "Latest key date",
+			//         "Latest Key Date" & UNICHAR(10) & _LATESTKD,
+			//         "Key Date" & UNICHAR(10) & _KD
+			// )
+			
+			_LATESTKD
+		lineageTag: 334d1cae-afcf-41a4-80e7-aa376b98e967
+
+	measure 'Average Monthly Sales Title' = ```
+			
+			VAR _SCALE = SELECTEDVALUE(Scale[Scale])
+			VAR _VAL = FORMAT([Average Monthly Sales], "#,0")
+			// VAR _FIGURES = LEN(QUOTIENT(ABS(_VAL),1))
+			// VAR _UNITS = //QUOTIENT(_FIGURES, 3)
+			//     SWITCH(TRUE(),
+			//         _FIGURES <= 4, 1,
+			//         _FIGURES <= 6, 1000,
+			//         _FIGURES <= 9 , POWER(1000, 2),
+			//         _FIGURES <= 12 , POWER(1000, 3),
+			//         _FIGURES <= 13 , POWER(1000, 4)
+			//     )
+			// VAR _VAL2 = ROUND(DIVIDE(_VAL, _UNITS), 2)
+			// VAR _OUT = 
+			//     SWITCH(TRUE(),
+			//         _FIGURES <= 4, FORMAT(_VAL, "#,0"),
+			//         _FIGURES <= 6, _VAL2 & "k",
+			//         _FIGURES <= 9, _VAL2 & "M",
+			//         _FIGURES <= 12, _VAL2 & "bn",
+			//         _FIGURES >= 13, _VAL2 & "tn"
+			//     )
+			VAR _OUT = 
+			    SWITCH(_SCALE,
+			        "Millions", _VAL & "M",
+			        "Thousands", _VAL & "k",
+			        "None", _VAL
+			        )
+			RETURN
+			 "💡Average Monthly Sales: " & 
+			_OUT
+			```
+		lineageTag: 9617b6e5-e72a-4f17-bcbf-9a441226317f
+
+	measure 'Working Capital Breakdown' =
+			
+			VAR _SCALE = SELECTEDVALUE(Scale[Scale])
+			
+			RETURN
+			"Working Capital Breakdown" & IF(_SCALE = "None", BLANK(),  " (" & _SCALE & ")")
+		lineageTag: 46afceb4-6055-46e6-a8b3-093088df0a66
+
+	measure 'Receivables by Age Category' =
+			
+			VAR _SCALE = SELECTEDVALUE(Scale[Scale])
+			
+			RETURN
+			"Receivables by Age Category" & IF(_SCALE = "None", BLANK(),  " (" & _SCALE & ")")
+		lineageTag: 4aa7d823-209b-408d-b274-98dbfa9af942
+
+	measure 'Aged Receivables Trend' =
+			
+			VAR _SCALE = SELECTEDVALUE(Scale[Scale])
+			
+			RETURN
+			"Due Receivables Trend " & IF(_SCALE = "None", " and % of Total",  " (" & _SCALE & " and % of Total)")
+		lineageTag: 9d121ce5-a932-47a6-80fc-32352e567eed
+
+	measure 'Customers by Aged Receivables' =
+			
+			VAR _SCALE = SELECTEDVALUE(Scale[Scale])
+			
+			RETURN
+			"Due Receivables by Customer" & IF(_SCALE = "None", BLANK(),  " (" & _SCALE & ")")
+		lineageTag: 55f29da1-9068-4ed4-a92b-f4dc06539460
+
+	measure 'Receivables by Customer ExecDetails' =
+			
+			VAR _SCALE = SELECTEDVALUE(Scale[Scale])
+			
+			RETURN
+			"Aged Receivables by Customer" & IF(_SCALE = "None", BLANK(),  " (" & _SCALE & ")")
+		lineageTag: 824f17c0-2a65-4194-81ba-d8e19dd04c8c
+
+	measure 'Scale Format' = ```
+			
+			VAR _SCALE = SELECTEDVALUE(Scale[Scale])
+			RETURN
+			IF(_SCALE = "None", "⠀", "(" & _SCALE & ")")
+			
+			```
+		lineageTag: 3b854560-ce68-4f05-a539-0e5be5b2eba6
+
+	measure 'Trend Selector Tooltip' = ```
+			
+			"If the keydate selected is the latest month, the trend can switch betweeen:" & UNICHAR(10) &
+			"Daily- shows the last 14 key dates from the selected keydate); and" & UNICHAR(10) & 
+			"Monthly - shows the monthly trend of key dates but only considering the selected key date of the current month"
+			```
+		lineageTag: 55e1cec5-71c6-44a0-a414-f8f0dd04c248
+
+	measure 'ACR Mapping' = "ACR Mapping (Local Currency to GBP) - Year " & [Max Key Date Year]
+		lineageTag: 439a010b-bd87-47eb-9099-e704fc03031d
+
+	measure '% of Total' = "(% of total)"
+		lineageTag: 15047324-0d55-4b4d-889e-d5c6e65a5e2c
+
+	measure '% of Aged Receivables' = "(% of due receivables)"
+		lineageTag: f2702d9a-0d8d-4e72-82d7-35b5f47ff704
+
+	measure '% of WC' = "(% of working capital)"
+		lineageTag: 27045005-216b-42df-8cad-4ae1f2d3081b
+
+	measure 'ECL Reporting Date' = ```
+			
+			VAR _DATE = CALCULATE(MAX(ecl_credit_sales_vw[ModifiedTimestamp]), ALL(ecl_credit_sales_vw))
+			
+			RETURN 
+			"ECL Reporting Date: " & FORMAT(_DATE, BLANK(), USERCULTURE())
+			```
+		lineageTag: 88fa48f2-3c4f-42d2-997c-296a1652c194
+
+	measure 'Expected Credit Loss' = "Expected Credit Loss"
+		lineageTag: 6ecf4c7f-ee6d-4f2f-83c5-25c8a1ae46c7
+
+	partition 'Titles and Tooltips' = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WCskvUDA0UHAuLS7Jz00tKlZwTE/NzEtXitUBymWW5KQqGCnFxgIA", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Titles = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Titles", type text}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Changed Type",{"Titles"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

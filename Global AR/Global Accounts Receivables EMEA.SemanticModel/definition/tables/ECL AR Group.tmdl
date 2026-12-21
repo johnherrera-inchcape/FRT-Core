@@ -1,0 +1,58 @@
+table 'ECL AR Group'
+	lineageTag: 0b2cea70-5817-4c50-b5c9-2ee638871f47
+
+	column 'GROUP Key'
+		dataType: string
+		lineageTag: 7fead4e3-a2d7-4f1e-9e44-5b837e25d657
+		summarizeBy: none
+		sourceColumn: GROUP Key
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'ECL Index'
+		dataType: int64
+		formatString: 0
+		lineageTag: 7d4af7de-e89e-4430-995e-48f448f19752
+		summarizeBy: sum
+		sourceColumn: ECL Index
+
+		annotation SummarizationSetBy = Automatic
+
+	column ECL_Group2
+		dataType: string
+		lineageTag: 57fa3663-bafc-4e27-a519-c39810d10c5c
+		summarizeBy: none
+		sourceColumn: ECL_Group2
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'ECL Group 3'
+		dataType: string
+		lineageTag: 2d79703d-5791-4e46-9123-cc2cf28b6899
+		summarizeBy: none
+		sourceColumn: ECL Group 3
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'ECL Group 4'
+		dataType: string
+		lineageTag: 4270e69e-97c5-44de-ab78-3facd5c87406
+		summarizeBy: none
+		sourceColumn: ECL Group 4
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'ECL AR Group' = m
+		mode: import
+		queryGroup: ECL
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("nc1BC4IwGAbgv/Kxs4PNpekxtGsGFRHmQXBCF4s5g/5936aOvCzw8IK+43m/siSH4gz5ZU8CwjEMmvrTw/MtVTNILI51ryG3n9mglOw0qYKScCoY5LvbCfvQWPNv6csArxWcxg4LE1t49HgN362POU2d32DGwuOni/NAyikP3UKE8fPp4Mx5iD5yPv7r7wNjQi4mIpxI3MR2xcTYwM9KsmLlqh5ayw6KtjUaQzHLlpKq+gI=", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [#"GROUP Key" = _t, #"ECL Index" = _t, ECL_Group2 = _t, #"ECL Group 3" = _t, #"ECL Group 4" = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"ECL Index", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,47 @@
+table Parameter_Comparative_YTD_VAL2
+	lineageTag: 4cc904ad-c690-4381-9ded-07206fd39f1a
+
+	column 'YTD Value2'
+		lineageTag: d7649200-6a1f-43d1-af84-bc90cab5f378
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Parameter_Comparative_YTD_VAL2 Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Parameter_Comparative_YTD_VAL2 Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Parameter_Comparative_YTD_VAL2 Fields'
+		isHidden
+		lineageTag: f5d8b98e-3e64-4490-8e6b-aa71eff94358
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Parameter_Comparative_YTD_VAL2 Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Parameter_Comparative_YTD_VAL2 Order'
+		isHidden
+		formatString: 0
+		lineageTag: 8975faff-cf50-419c-bd22-10c1cbdc21dd
+		summarizeBy: none
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Parameter_Comparative_YTD_VAL2 = calculated
+		mode: import
+		source =
+				{
+				    ("AOP YTD", NAMEOF('Calculations'[AOP_YTD]), 2)
+				}
+
+	annotation PBI_Id = 679d39e19ea04bb08960c11c53169ba0
+

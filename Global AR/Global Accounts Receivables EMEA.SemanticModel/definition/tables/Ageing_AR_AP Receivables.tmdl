@@ -1,0 +1,72 @@
+/// Ageing bracket for receivables
+table 'Ageing_AR_AP Receivables'
+	lineageTag: 535e80a7-6cfe-4511-bfa8-3bcf7bed8a31
+
+	column Group1
+		dataType: string
+		lineageTag: bdfb44a3-93fd-499e-b3bf-c0a1769a53d4
+		summarizeBy: none
+		sourceColumn: Group1
+		sortByColumn: Index
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column Index
+		dataType: int64
+		formatString: 0
+		lineageTag: aefafb55-9e8d-4434-9f4a-3fb9cb5b014f
+		summarizeBy: sum
+		sourceColumn: Index
+
+		annotation SummarizationSetBy = Automatic
+
+	column Group2
+		dataType: string
+		lineageTag: b73a1304-77d7-4b4e-83ba-13d2b65fd3bc
+		summarizeBy: none
+		sourceColumn: Group2
+		sortByColumn: Index2
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column Index2
+		dataType: int64
+		formatString: 0
+		lineageTag: af8b5d1b-32b2-417d-a3e0-2c80abf69bd6
+		summarizeBy: sum
+		sourceColumn: Index2
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Ageing Super Group'
+		dataType: string
+		lineageTag: ac83e069-fb43-4ed6-ab72-e96dac1a69f8
+		summarizeBy: none
+		sourceColumn: Ageing Super Group
+
+		annotation SummarizationSetBy = Automatic
+
+	column Group3 = IF('Ageing_AR_AP Receivables'[Index2] > 1, "Due", "Not Due")
+		lineageTag: fba5a81e-1b3c-41d6-9726-71d893d1b6f8
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Ageing_AR_AP Receivables' = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("jc89D8IgEIDhv0KYaiwJBwXL2KQ6auLHYLCDiUSNm+jgv/cq5mqdGG64e3kGvOfL1Za1uzkvOeCMt8U9xAvvSs9BaMnaZr/Bq+rr3z681CAsJY3TPNj6Gm+swOKwHF9xMk4fZ1NNrsp3DgQogqav53BihZMC6oFV35B+oxAZQjYPGUgxoVkWOjyl1IH9uJocHqekDKnuDQ==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [GROUP = _t, Index = _t, Group2 = _t, Index2 = _t, #"Ageing Super Group" = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"GROUP", type text}, {"Index", Int64.Type}, {"Index2", Int64.Type}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Changed Type",{{"GROUP", "Group1"}})
+				in
+				    #"Renamed Columns"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

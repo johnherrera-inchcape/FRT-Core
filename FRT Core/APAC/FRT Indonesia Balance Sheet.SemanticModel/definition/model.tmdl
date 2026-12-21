@@ -1,0 +1,82 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-GB
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+queryGroup Databricks
+
+	annotation PBI_QueryGroupOrder = 2
+
+queryGroup 'Supplemental Tables'
+
+	annotation PBI_QueryGroupOrder = 5
+
+queryGroup Dataflows
+
+	annotation PBI_QueryGroupOrder = 3
+
+queryGroup 'Need to Filter\Parameters'
+
+	annotation PBI_QueryGroupOrder = 0
+
+queryGroup 'Need to Filter'
+
+	annotation PBI_QueryGroupOrder = 0
+
+annotation PBI_QueryOrder = ["Company","Movements","Selector_Bal_Var","Calculations","ComElimination","Currency Conversion","dim_refresh","DateKey","RangeStart","RangeEnd","Source","Tooltip","Account Plan","Business Unit Code Description","BS WC Group","BS Group","Calendar","cmp_amd_mapping_status_esp","cmp_rates_cube","Combined","Period","GL_Group_Header","stg_PL_BS_Min_Dates","Country_Curr_Ref","Company_Code_List","Country_list","LC_List","CK_List","Scaling","Target2","Period Selector","UnmappedGLs"]
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation __TEdtr = 1
+
+ref table DateTableTemplate_60a2f8fe-4295-4870-8b33-f399592c5c35
+ref table Calculations
+ref table 'Account Plan'
+ref table Combined
+ref table Company
+ref table 'Currency Conversion'
+ref table Movements
+ref table Calendar
+ref table Source
+ref table cmp_amd_mapping_status_esp
+ref table cmp_rates_cube
+ref table LocalDateTable_3b3f7060-5f18-4ad1-b9c7-4414f46b29c0
+ref table Tooltip
+ref table LocalDateTable_3090c5be-5be2-426c-a931-9993cfba25b9
+ref table dim_refresh
+ref table LocalDateTable_0822afc6-e477-4ba6-9769-6bef2cb38576
+ref table 'Business Unit Code Description'
+ref table 'BS Group'
+ref table GL_Group_Header
+ref table stg_PL_BS_Min_Dates
+ref table LocalDateTable_0456f619-d2c3-48f0-a052-e6fccd3d3d50
+ref table LocalDateTable_7ef97e0b-35dd-48f3-99d5-b5b200353b05
+ref table Parameter_Bal_Var
+ref table Selector_Bal_Var
+ref table 'BS WC Group'
+ref table Country_Curr_Ref
+ref table Scaling
+ref table Target2
+ref table 'Period Selector'
+ref table Parameter_Period
+ref table Target
+ref table 'Source 2'
+ref table UnmappedGLs
+ref table LocalDateTable_32da8377-9f73-40f6-919f-0cd012127432
+ref table PII_Y_OR_N_Combined
+
+ref role TotalAccess
+ref role Distribution
+ref role MB
+ref role Retail
+ref role PII_N
+ref role PII_Y
+
+ref perspective 'BS View'
+ref perspective 'Working Capital'
+
+ref cultureInfo en-US
+

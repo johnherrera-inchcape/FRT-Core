@@ -1,0 +1,47 @@
+table PII_Y_OR_N_Combined
+	lineageTag: c9ec7539-e75e-4ad0-9c2b-144c29bf9d62
+
+	column PII_Y_OR_N_Combined
+		lineageTag: a8743038-ec84-47b5-9c72-0e461b47901f
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'PII_Y_OR_N_Combined Order'
+
+		relatedColumnDetails
+			groupByColumn: 'PII_Y_OR_N_Combined Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'PII_Y_OR_N_Combined Fields'
+		isHidden
+		lineageTag: 62ae996f-510a-49e8-bbfb-eabb2d525c2f
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'PII_Y_OR_N_Combined Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'PII_Y_OR_N_Combined Order'
+		isHidden
+		formatString: 0
+		lineageTag: ecd6ca59-da60-45a7-95b5-228940bd411c
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition PII_Y_OR_N_Combined = calculated
+		mode: import
+		source =
+				{
+				    ("ThirdPartyName", NAMEOF('Combined'[Vendor]), 0)
+				}
+
+	annotation PBI_Id = 33803ca221004526ac2cd049a4cf4c83
+

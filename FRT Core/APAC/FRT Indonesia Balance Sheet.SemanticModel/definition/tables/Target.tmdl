@@ -1,0 +1,44 @@
+table Target
+	lineageTag: 6d7d7390-558c-42c1-9b89-2efb901d16cc
+
+	column Index
+		formatString: 0
+		lineageTag: 9dff9dd2-c7c2-4980-a74a-f7a67ea5065d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Index]
+
+		annotation SummarizationSetBy = Automatic
+
+	column ActualForecast2
+		lineageTag: 1fe390ae-2a24-455c-9045-cb3880cf094a
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: Movements[ActualForecast2]
+		sortByColumn: Index
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Target = calculated
+		mode: import
+		source = ```
+				
+				VAR _TBL = SUMMARIZE(Movements, Movements[ActualForecast2])
+				VAR _SRCTAG = "Actual"
+				VAR _OUT = 
+				    ADDCOLUMNS(
+				        _TBL,
+				        "Index",
+				            IF(
+				                [ActualForecast2] = _SRCTAG, 
+				                0,
+				                RANKX(FILTER(_TBL, [ActualForecast2] <> _SRCTAG), [ActualForecast2], , ASC, Dense)
+				            )
+				    )
+				
+				RETURN
+				_OUT
+				```
+
+	annotation PBI_Id = 21da804df1f04071862c079f2ac3e01b
+

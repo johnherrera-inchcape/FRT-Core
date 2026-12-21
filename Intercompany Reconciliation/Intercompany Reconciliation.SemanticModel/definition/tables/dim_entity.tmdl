@@ -1,0 +1,24 @@
+table dim_entity
+	lineageTag: d8f24889-e2cc-4da4-9079-5688efa488ca
+
+	column Entity
+		lineageTag: 69b4b1aa-c58b-496a-bc6d-1174e9519f26
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Entity]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_entity = calculated
+		mode: import
+		source =
+				
+				DISTINCT(
+				    UNION(
+				        SELECTCOLUMNS(open_items_summary, "Entity", open_items_summary[Legal Entity Concat]),
+				        SELECTCOLUMNS(open_items_summary, "Entity", open_items_summary[Counter Party Concat])
+				    )
+				)
+
+	annotation PBI_Id = f2b96a9aacf8424db625b8fabb03ec72
+

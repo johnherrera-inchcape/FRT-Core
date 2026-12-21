@@ -1,0 +1,47 @@
+table Parameter_Comparative_YTD_VAR2
+	lineageTag: e204995c-1725-49de-a6fc-563b0359e88e
+
+	column 'YTD Variance2'
+		lineageTag: 5bcbb441-3e33-4753-812d-6049d642a66a
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Parameter_Comparative_YTD_VAR2 Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Parameter_Comparative_YTD_VAR2 Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Parameter_Comparative_YTD_VAR2 Fields'
+		isHidden
+		lineageTag: ec28a568-7533-4302-9ed9-3d89c4f6bb12
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Parameter_Comparative_YTD_VAR2 Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Parameter_Comparative_YTD_VAR2 Order'
+		isHidden
+		formatString: 0
+		lineageTag: 7527f9bb-5486-4caf-944e-b25a6797782e
+		summarizeBy: none
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Parameter_Comparative_YTD_VAR2 = calculated
+		mode: import
+		source =
+				{
+				    ("Variance AOP YTD %", NAMEOF('Calculations'[Variance AOP YTD %]), 2)
+				}
+
+	annotation PBI_Id = ce61b027cc43494ba62160a760a56239
+

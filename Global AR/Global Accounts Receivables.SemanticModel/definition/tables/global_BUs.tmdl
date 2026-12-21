@@ -1,0 +1,168 @@
+/// Display information for Site and Department Description
+table global_BUs
+	lineageTag: 0a91ac0b-8be7-469d-a7ec-1801fb74fbc0
+
+	column Country
+		dataType: string
+		lineageTag: e242f8a8-bcb4-4aee-ad59-5caa1777921b
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column BusinessUnitCode
+		dataType: string
+		lineageTag: 7c1b9ab5-81b9-45f1-a75e-c0a22808ece0
+		summarizeBy: none
+		sourceColumn: BusinessUnitCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column CompanyCode
+		dataType: string
+		lineageTag: 57f70ec3-1cff-4526-a50c-4b6c24decc98
+		summarizeBy: none
+		sourceColumn: CompanyCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column BranchCode
+		dataType: string
+		lineageTag: 1680e6f1-3be6-48ec-a395-5ff223af81f0
+		summarizeBy: none
+		sourceColumn: BranchCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column BrandCode
+		dataType: string
+		lineageTag: 0f161773-5c9e-4b1d-ac12-88f628acf68e
+		summarizeBy: none
+		sourceColumn: BrandCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column BusinessAreaCode
+		dataType: string
+		lineageTag: 0e23c2a3-b882-4d32-9847-eca8906f134f
+		summarizeBy: none
+		sourceColumn: BusinessAreaCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column BusinessLineCode
+		dataType: string
+		lineageTag: e229fe75-cfc9-45a1-a0cb-a982863f8e88
+		summarizeBy: none
+		sourceColumn: BusinessLineCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column BUCode2
+		dataType: string
+		lineageTag: 30baea39-03ba-443a-9fb7-b5549d962545
+		summarizeBy: none
+		sourceColumn: BUCode2
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Site Description' =
+			
+			
+			VAR _COND1 = LOOKUPVALUE(stg_FRTV1_Branch_Office[BranchOffice], stg_FRTV1_Branch_Office[Code], global_BUs[BranchCode],  stg_FRTV1_Branch_Office[Country], global_BUs[Country])
+			// VAR _COND2 = LOOKUPVALUE('BU Description'[Description], 'BU Description'[Category], "Regionales", 'BU Description'[Code], global_BUs[BranchCode], 'BU Description'[Country], global_BUs[Country])
+			// VAR _COND3 = LOOKUPVALUE('BU Description'[Description], 'BU Description'[Category], "Branch Office / Site", 'BU Description'[Code], global_BUs[BranchCode], 'BU Description'[Country], global_BUs[Country])
+			// VAR _COND4 = LOOKUPVALUE('BU Description'[Description], 'BU Description'[Category], "Branch Office", 'BU Description'[Code], global_BUs[BranchCode], 'BU Description'[Country], global_BUs[Country])
+			RETURN
+			_COND1
+			// SWITCH(TRUE(),
+			//     _COND1 <> BLANK(), _COND1,
+			//     _COND2 <> BLANK(), _COND2,
+			//     _COND3 <> BLANK(), _COND3,
+			//     _COND4 <> BLANK(), _COND4
+			// )
+		lineageTag: b4782346-c2dd-42f7-b9ad-9acf8b094aa3
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Department Description' = ```
+			
+			VAR _COND1 = LOOKUPVALUE(stg_FRTV1_Business_Area_Business_Line[Items], stg_FRTV1_Business_Area_Business_Line[Code], global_BUs[BusinessAreaCode],  stg_FRTV1_Business_Area_Business_Line[Country], global_BUs[Country])
+			// VAR _COND2 = LOOKUPVALUE('BU Description'[Description], 'BU Description'[Category], "Value Driver", 'BU Description'[Code], global_BUs[BusinessAreaCode], 'BU Description'[Country], global_BUs[Country]) //"-")
+			        
+			// VAR _COND3 = LOOKUPVALUE('BU Description'[Description], 'BU Description'[Category], "Value Driver Cebe", 'BU Description'[Code], global_BUs[BusinessAreaCode], 'BU Description'[Country], global_BUs[Country])
+			//VAR _COND4 = LOOKUPVALUE('BU Description'[Description], 'BU Description'[Category], "Branch Office", 'BU Description'[Code], global_BUs[BusinessAreaCode], 'BU Description'[Country], global_BUs[Country])
+			RETURN
+			_COND1
+			// SWITCH(TRUE(),
+			//     _COND1 <> BLANK(), _COND1,
+			//     _COND2 <> BLANK(), _COND2,
+			//     _COND3 <> BLANK(), _COND3
+			//     // _COND4 <> BLANK(), _COND4
+			// )
+			```
+		lineageTag: 67b9b60d-930c-4f1e-8c84-f16b2597d4c5
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Len = LEN(global_BUs[BUCode2])
+		formatString: 0
+		lineageTag: 76140894-e980-4b4b-8d49-fb3f181ad11b
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	partition global_BUs = m
+		mode: import
+		queryGroup: 'Supplemental Tables'
+		source =
+				// let
+				//     query =
+				//     "
+				//     WITH BU_TABLE AS (
+				//     SELECT
+				//         CASE
+				//             WHEN Country = 'Australia Subaru' THEN 'Subaru Australia'
+				//             ELSE Country
+				//         END as Country,
+				//         lpad(trim(BU_TABLE.BusinessUnitCode), 10, 0) as BUCode2,
+				//         BU_TABLE.* EXCEPT (Country)
+				//     FROM
+				//         (
+				//         SELECT
+				//             *
+				//         FROM
+				//             global_financial_temp.global_businessunit_bs_vw
+				//         UNION ALL
+				//         SELECT
+				//             *
+				//         FROM
+				//             global_financial_temp.global_businessunit_pl_vw
+				//         ) AS BU_TABLE
+				//     )
+				
+				//     SELECT
+				//     DISTINCT *
+				
+				//     FROM
+				//     BU_TABLE
+				//     ",
+				//     Source = Value.NativeQuery(Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog="hive_metastore", Database=null, EnableAutomaticProxyDiscovery=null]){[Name="hive_metastore",Kind="Database"]}[Data], query, null, [EnableFolding=true])
+				// in
+				//     Source
+				
+				let
+				    Source = PowerPlatform.Dataflows(null),
+				    Workspaces = Source{[Id="Workspaces"]}[Data],
+				    #"15620b26-8f27-4f67-a7a7-022c78561548" = Workspaces{[workspaceId="15620b26-8f27-4f67-a7a7-022c78561548"]}[Data],
+				    #"2d6e749c-58be-4aeb-91a8-37cae3057c52" = #"15620b26-8f27-4f67-a7a7-022c78561548"{[dataflowId="2d6e749c-58be-4aeb-91a8-37cae3057c52"]}[Data],
+				    cmp_AR_global_financial_business_units_ = #"2d6e749c-58be-4aeb-91a8-37cae3057c52"{[entity="cmp_AR_global_financial_business_units",version=""]}[Data]
+				in
+				    cmp_AR_global_financial_business_units_
+
+	annotation PBI_ResultType = Exception
+
+	annotation PBI_NavigationStepName = Navigation
+
