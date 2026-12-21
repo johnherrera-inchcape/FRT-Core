@@ -1,0 +1,26 @@
+table dim_var_threshold
+	lineageTag: 9f39cb0e-ef98-4ea8-a80d-a67dd03df26e
+
+	measure 'dim_var_threshold Value' = SELECTEDVALUE('dim_var_threshold'[dim_var_threshold])
+		formatString: 0
+		lineageTag: 6c36c22e-f277-4346-a38f-f603c2c79d6c
+
+	column dim_var_threshold
+		formatString: #,0
+		lineageTag: ef0b804f-3d1c-4ccb-9f02-e8cbcb9066b3
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+		annotation SummarizationSetBy = User
+
+	partition dim_var_threshold = calculated
+		mode: import
+		source = GENERATESERIES(0, 100, 1)
+
+	annotation PBI_Id = 98dc62dec7964ebfa1a99111b164c0df
+

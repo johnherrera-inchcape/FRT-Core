@@ -1,0 +1,47 @@
+table dim_refresh
+	lineageTag: fc7cb36a-36fa-44eb-a777-6b5d5055166f
+
+	measure 'Refresh Date' =
+			
+			VAR _RefreshDate = MAX(dim_refresh[Date Of Refresh])
+			VAR _TodayDate = TODAY()
+			VAR _CurrentTimeUTC = NOW()
+			VAR _FinlandNoonUTC = DATE(YEAR(_TodayDate), MONTH(_TodayDate), DAY(_TodayDate)) + TIME(10, 0, 0) // 12:00 noon Finland time in UTC
+			VAR _DaysDifference = DATEDIFF(_RefreshDate, _TodayDate, DAY)
+			RETURN
+			SWITCH(
+			    TRUE(),
+			    _DaysDifference = 0, // Refresh date is today, no warning
+			        "Last Refresh Date: " & FORMAT(_RefreshDate, "DD.MM.YYYY HH:NN AM/PM") & " UTC",
+			    _DaysDifference = 1 && _CurrentTimeUTC >= _FinlandNoonUTC, // Delay is exactly 1 day and time is past 12:00 noon Finland
+			        "Warning - Data is last updated " & FORMAT(_RefreshDate, "DD.MM.YYYY HH:NN AM/PM") & " UTC",
+			    _DaysDifference > 1, // Delay is more than 1 day
+			        "Warning - Data is last updated " & FORMAT(_RefreshDate, "DD.MM.YYYY HH:NN AM/PM") & " UTC",
+			    "Last Refresh Date: " & FORMAT(_RefreshDate, "DD.MM.YYYY HH:NN AM/PM") & " UTC"
+			)
+		lineageTag: 6ea4c080-04b8-4d2d-8e90-ef28e53371dc
+
+	column 'Date Of Refresh'
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 3e234bf4-b31a-4b64-b0f2-3eb2b12ee163
+		summarizeBy: none
+		sourceColumn: Date Of Refresh
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_refresh = m
+		mode: import
+		source =
+				let
+				    Source = DateTime.LocalNow(),
+				    #"Converted to Table" = #table(1, {{Source}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Converted to Table",{{"Column1", "Date Of Refresh"}}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Renamed Columns",{{"Date Of Refresh", type datetime}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
