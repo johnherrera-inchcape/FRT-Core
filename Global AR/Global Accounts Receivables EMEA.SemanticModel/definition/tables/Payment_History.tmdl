@@ -1,0 +1,325 @@
+table Payment_History
+	lineageTag: 2147c7a1-ae25-4b34-8006-6cae8849c4ca
+
+	column PAYMENT_AGING_GROUP
+		dataType: string
+		lineageTag: 2468100c-f306-4e32-8958-3606afd70ccd
+		summarizeBy: none
+		sourceColumn: PAYMENT_AGING_GROUP
+
+		annotation SummarizationSetBy = Automatic
+
+	column PAYMENT_AGING
+		dataType: int64
+		formatString: 0
+		lineageTag: d9bcc723-da61-45f4-82a8-8241d87426ff
+		summarizeBy: sum
+		sourceColumn: PAYMENT_AGING
+
+		annotation SummarizationSetBy = Automatic
+
+	column COMP_CODE
+		dataType: string
+		lineageTag: 6d3ecdfc-e8a8-43e3-8820-330adc4dda14
+		summarizeBy: none
+		sourceColumn: COMP_CODE
+
+		annotation SummarizationSetBy = Automatic
+
+	column FISCYEAR
+		dataType: int64
+		formatString: 0
+		lineageTag: fa29ef70-9466-4279-8d10-b184be5b72d3
+		summarizeBy: sum
+		sourceColumn: FISCYEAR
+
+		annotation SummarizationSetBy = Automatic
+
+	column PSTNG_DATE
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 8c865e56-942a-4fe6-aceb-611b9dd413c8
+		summarizeBy: none
+		sourceColumn: PSTNG_DATE
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column YC_DEBIT
+		dataType: string
+		lineageTag: 66007686-346f-4bb2-8d1f-f9dfdcd7b50e
+		summarizeBy: none
+		sourceColumn: YC_DEBIT
+
+		annotation SummarizationSetBy = Automatic
+
+	column VALUE_LC
+		dataType: double
+		lineageTag: d81384f5-4087-415d-b302-d202cd91cca0
+		summarizeBy: sum
+		sourceColumn: VALUE_LC
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Payment_History_Key =
+			
+			VAR _LEN = LEN(Payment_History[PROFIT_CTR])
+			RETURN
+			Payment_History[COMP_CODE] & Payment_History[YC_DEBIT] & REPT("0",10 - _LEN) & Payment_History[PROFIT_CTR]
+		lineageTag: 76038138-26e8-4b2c-a167-6b7cae1df59e
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column LOC_CURRCY
+		dataType: string
+		lineageTag: 036265e7-9a8b-45cc-9491-f11134b46171
+		summarizeBy: none
+		sourceColumn: LOC_CURRCY
+
+		annotation SummarizationSetBy = Automatic
+
+	column ACCT_TYPE
+		dataType: string
+		lineageTag: 5660c967-4317-409b-9273-86e35eafb0cf
+		summarizeBy: none
+		sourceColumn: ACCT_TYPE
+
+		annotation SummarizationSetBy = Automatic
+
+	column VALUE_GBP = ```
+			
+			VAR _CURR = LOOKUPVALUE('Country Key Table'[Local Currency], 'Country Key Table'[CompanyCode], Payment_History[COMP_CODE])
+			VAR _XR = LOOKUPVALUE('Annual Rates'[S_SDATA], 'Annual Rates'[CurrencyKey], _CURR, 'Annual Rates'[Year(+1)], [Max Key Date Year]) //YEAR(ar_line_items_vw[Key_Date]))
+			
+			RETURN 
+			DIVIDE(Payment_History[VALUE_LC], _XR)
+			```
+		lineageTag: eeab40db-5343-43bd-89c8-db9bd2d81c0c
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column DOC_TYPE
+		dataType: string
+		lineageTag: 5c9fe7ac-d704-4f51-af54-1b33cd2bace8
+		summarizeBy: none
+		sourceColumn: DOC_TYPE
+
+		annotation SummarizationSetBy = Automatic
+
+	column INCREMENTAL_DATE
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 4d059545-937b-469a-9363-62962b86102d
+		summarizeBy: none
+		sourceColumn: INCREMENTAL_DATE
+
+		annotation SummarizationSetBy = Automatic
+
+	column VALUE_USD = ```
+			
+			VAR _YEAR = [Max Key Date Year]
+			VAR _DJFtoGBP = CALCULATE(MAX('Annual Rates'[S_SDATA]), 'Annual Rates'[CurrencyKey] = "DJF", 'Annual Rates'[Year(+1)] = _YEAR)
+			VAR _USDtoGBP = CALCULATE(MAX('Annual Rates'[S_SDATA]), 'Annual Rates'[CurrencyKey] = "USD", 'Annual Rates'[Year(+1)] = _YEAR)
+			 VAR _USDtoDJF = DIVIDE(_DJFtoGBP, _USDtoGBP)
+			RETURN
+			IF(Payment_History[LOC_CURRCY] = "DJF", 
+			    DIVIDE(Payment_History[VALUE_LC], _USDtoDJF), //1 USD = 178 DJF,
+			    Payment_History[VALUE_GBP] * LOOKUPVALUE(rates_cube[S_SDATA], rates_cube[CurrencyKey], "USD", rates_cube[YEAR(+1)], [Max Key Date Year])
+			)
+			```
+		lineageTag: 38c5173e-ea2c-4f14-b86c-d79ac4213249
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column DOC_GROUP = RIGHT(Payment_History[DOC_TYPE], 1)
+		lineageTag: d780fd8c-4cfe-4aa3-a6b6-1edfe29166a5
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column PROFIT_CTR
+		dataType: string
+		lineageTag: aadf4f86-304e-40ef-9598-289f6b88c251
+		summarizeBy: none
+		sourceColumn: PROFIT_CTR
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Credit Notes' =
+			
+			
+			VAR _OUT = LOOKUPVALUE(Company_Code_Credit_Notes[Credit Notes], Company_Code_Credit_Notes[Company Code], Payment_History[COMP_CODE], Company_Code_Credit_Notes[Credit Notes], Payment_History[DOC_TYPE], "-")
+			
+			RETURN
+			IF(_OUT = "-", "-", "CreditNote")
+		lineageTag: a820c3d9-55b0-40f1-9f26-09639b22efc0
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProfitCtr2 = FORMAT(Payment_History[PROFIT_CTR], "0000000000")
+		lineageTag: 9eeef628-8d9c-49fa-9e8f-78d80c678599
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Payment_History = m
+		mode: import
+		queryGroup: 'AR Tables'
+		source = ```
+				let
+				    Query = 
+				    "
+				SELECT
+				  CASE
+				    WHEN PAYMENT_AGING <= 0 THEN 'NOT DUE'
+				    WHEN PAYMENT_AGING <= 30
+				    AND PAYMENT_AGING > 0 THEN '1-30 DAYS'
+				    WHEN PAYMENT_AGING <= 60
+				    AND PAYMENT_AGING >= 31 THEN '31-60 DAYS'
+				    WHEN PAYMENT_AGING <= 90
+				    AND PAYMENT_AGING >= 61 THEN '61-90 DAYS'
+				    WHEN PAYMENT_AGING <= 120
+				    AND PAYMENT_AGING >= 91 THEN '91-120 DAYS'
+				    WHEN PAYMENT_AGING <= 150
+				    AND PAYMENT_AGING >= 121 THEN '121-150 DAYS'
+				    WHEN PAYMENT_AGING <= 180
+				    AND PAYMENT_AGING >= 151 THEN '151-180 DAYS'
+				    WHEN PAYMENT_AGING > 180 THEN '> 180 DAYS'
+				  END AS PAYMENT_AGING_GROUP,
+				  
+				  CASE
+				    WHEN LOC_CURRCY = 'IDR' THEN SUM(VALUE_LC) * 100
+				    ELSE SUM(VALUE_LC)
+				  END as VALUE_LC,
+				  
+				  CALC_TABLE.*
+				EXCEPT
+				(
+				  BLINE_DATE,
+				  YCNETDATE,
+				  CLEAR_DATE,
+				  POSTXT,
+				  VALUE_LC
+				)
+				FROM
+				  (
+				    SELECT
+				      cast(
+				        CLEAR_DATE - coalesce(YCNETDATE, BLINE_DATE) as int
+				      ) as PAYMENT_AGING,
+				      PAYMENT_TABLE.*
+				    FROM
+				      (
+				        SELECT
+				          *
+				        FROM
+				          (
+				            SELECT
+				              COMP_CODE,
+				              cast(FISCYEAR as int) as FISCYEAR,
+				              to_date (PSTNG_DATE, 'yyyyMMdd') as PSTNG_DATE,
+				              to_date (BLINE_DATE, 'yyyyMMdd') as BLINE_DATE,
+				              to_date (YCNETDATE, 'yyyyMMdd') as YCNETDATE,
+				              to_date (CLEAR_DATE, 'yyyyMMdd') as CLEAR_DATE,
+				              PROFIT_CTR,
+				              trim(YC_DEBIT) as YC_DEBIT,
+				              trim(LOC_CURRCY) as LOC_CURRCY,
+				              POSTXT,
+				              VALUE_LC,
+				              ACCT_TYPE,
+				              YCACDOCTY AS DOC_TYPE,
+				              date_trunc ('DAY', ingested_timestamp) as INCREMENTAL_DATE
+				            FROM
+				              production.sap.bic_yfia20doh_new_gl_line_itm_leadig_ledeur_dist_open_hub
+				            UNION ALL
+				            SELECT
+				              COMP_CODE,
+				              cast(FISCYEAR as int) as FISCYEAR,
+				              to_date (PSTNG_DATE, 'yyyyMMdd') as PSTNG_DATE,
+				              to_date (BLINE_DATE, 'yyyyMMdd') as BLINE_DATE,
+				              to_date (YCNETDATE, 'yyyyMMdd') as YCNETDATE,
+				              to_date (CLEAR_DATE, 'yyyyMMdd') as CLEAR_DATE,
+				              PROFIT_CTR,
+				              trim(YC_DEBIT) as YC_DEBIT,
+				              trim(LOC_CURRCY) as LOC_CURRCY,
+				              POSTXT,
+				              VALUE_LC,
+				              ACCT_TYPE,
+				              AC_DOC_TYP as DOC_TYPE,
+				              date_trunc ('DAY', ingested_timestamp) as INCREMENTAL_DATE
+				            FROM
+				              production.sap.bic_yfi_a96oh_new_gl_line_item_leading_ledger_open_hub
+				            UNION ALL
+				            
+				           -- Australia ANX '4601'     
+				            SELECT
+				              COMP_CODE,
+				              cast(FISCYEAR as int) as FISCYEAR,
+				              to_date (PSTNG_DATE, 'yyyyMMdd') as PSTNG_DATE,
+				              to_date (BLINE_DATE, 'yyyyMMdd') as BLINE_DATE,
+				              to_date (YCNETDATE, 'yyyyMMdd') as YCNETDATE,
+				              to_date (CLEAR_DATE, 'yyyyMMdd') as CLEAR_DATE,
+				              YCPROFCTR as PROFIT_CTR,
+				              trim(YC_DEBIT) as YC_DEBIT,
+				              trim(LOC_CURRCY) as LOC_CURRCY,
+				              POSTXT,
+				              VALUE_LC,
+				              ACCT_TYPE,
+				              YCACDOCTY as DOC_TYPE,
+				              date_trunc ('DAY', ingested_timestamp) as INCREMENTAL_DATE
+				            FROM
+				              production.sap.bic_yfi_a05oh_new_gl_line_item_leading_ledger_open_hub
+				            UNION ALL
+				
+				            SELECT
+				              YCSRCCC as COMP_CODE,
+				              cast(FISCYEAR as int) as FISCYEAR,
+				              to_date (PSTNG_DATE, 'yyyyMMdd') as PSTNG_DATE,
+				              to_date (BLINE_DATE, 'yyyyMMdd') as BLINE_DATE,
+				              to_date (YCNETDATE, 'yyyyMMdd') as YCNETDATE,
+				              to_date (CLEAR_DATE, 'yyyyMMdd') as CLEAR_DATE,
+				              PROFIT_CTR,
+				              trim(YC_DEBIT) as YC_DEBIT,
+				              trim(LOC_CURRCY) as LOC_CURRCY,
+				              POSTXT,
+				              VALUE_LC,
+				              ACCT_TYPE,
+				              YCACDOCTY AS DOC_TYPE,
+				              date_trunc ('DAY', ingested_timestamp) as INCREMENTAL_DATE
+				            FROM
+				              production.latam_finance.bic_yfi_a54oh_latam_gl_line_items_open_hub
+				          ) as TBL_ZERO
+				        WHERE
+				          CLEAR_DATE IS NOT null
+				          AND ACCT_TYPE = 'D'
+				      ) AS PAYMENT_TABLE
+				    WHERE
+				      YC_DEBIT <> ''
+				  ) AS CALC_TABLE
+				GROUP BY ALL
+				
+				
+				 ",    
+				    Source = Value.NativeQuery(Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog="production", Database=null, EnableAutomaticProxyDiscovery=null]){[Name="production",Kind="Database"]}[Data], Query, null, [EnableFolding=true]),
+				    #"Filtered Rows" = Table.SelectRows(Source, each [INCREMENTAL_DATE] >= RangeStart and [INCREMENTAL_DATE] < RangeEnd)
+				in
+				    #"Filtered Rows"
+				```
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_IsMQueryFoldable = True
+

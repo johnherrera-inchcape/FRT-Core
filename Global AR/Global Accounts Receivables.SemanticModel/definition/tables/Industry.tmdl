@@ -1,0 +1,53 @@
+table Industry
+	lineageTag: 30901131-ca41-4e4d-859b-a33879a70f43
+
+	column Customer
+		lineageTag: 1ba1e677-f179-442f-a49b-fb1abd101100
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: ar_line_items_vw[Customer]
+
+		annotation SummarizationSetBy = Automatic
+
+	column IndustryKey
+		lineageTag: 04c63c8e-097b-44f2-8fe7-02902d0bd4b7
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: ar_line_items_vw[IndustryKey]
+
+		annotation SummarizationSetBy = Automatic
+
+	column CompanyCode
+		lineageTag: d0546442-61f0-42c3-84e1-65a6fb8c4b46
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: ar_line_items_vw[CompanyCode]
+
+		annotation SummarizationSetBy = Automatic
+
+	column CustomerCompany
+		lineageTag: 864cbc48-973b-42e4-88fd-5a8ef25f41ee
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [CustomerCompany]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Industry = calculated
+		mode: import
+		source = ```
+				
+				VAR _TBL =
+				SUMMARIZE(ar_line_items_vw, ar_line_items_vw[Customer], ar_line_items_vw[IndustryKey], ar_line_items_vw[CompanyCode])
+				VAR _OUT = 
+				ADDCOLUMNS(
+				    _TBL,
+				    "CustomerCompany", [Customer]&[CompanyCode]
+				)
+				
+				RETURN
+				_OUT
+				```
+
+	annotation PBI_Id = 344f7ad5b3f74a7dbbbcee842d5b317d
+

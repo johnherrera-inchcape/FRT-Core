@@ -1,0 +1,1863 @@
+/// Base Measure table
+table 'Base Calculations'
+	lineageTag: 6a478d39-2b91-41cc-951d-fccc7c4ed876
+
+	measure 'Amount (M)' =
+			
+			// VAR _CURRENCY = SELECTEDVALUE('Currency'[Currency])
+			// RETURN
+			// SWITCH(_CURRENCY,
+			//     "GBP", CALCULATE(SUM(emea_ar_line_items_vw[Amount in GBP])),
+			//     "LC", CALCULATE(SUM(emea_ar_line_items_vw[AmountinLC]))
+			// )
+			
+			DIVIDE([Receivables Base], 1)
+		formatString: #,0
+		displayFolder: ZZ_Others
+		lineageTag: 6967b6f5-804b-4690-a2b7-d0a0fc74199c
+
+	measure Balance = CALCULATE([Receivables Scaled]) // ISBLANK(emea_ar_line_items_vw[Clearing date - Settled]))
+		displayFolder: ZZ_Others
+		lineageTag: 49358637-9fc7-42ce-b41d-e9ce8522c5ab
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Amount in LC by Posting Date' = CALCULATE([Amount (M)], USERELATIONSHIP(ar_line_items_vw[Posting Date 2], 'Calendar'[Date]))
+		formatString: #,0.00
+		displayFolder: ZZ_Others
+		lineageTag: f4dff284-9a2a-4a33-9877-dc38be90e28e
+
+	measure 'Width Setter' = REPT(1, 20)
+		displayFolder: ZZ_Others
+		lineageTag: 4ae30144-b558-4c0b-b6ef-8dd9880d726c
+
+	measure 'Cust Credit Limit' = ```
+			
+			VAR _CURRENCY = SELECTEDVALUE('Currency'[Currency])
+			VAR _NUMLC = CALCULATE(MAX(ar_line_items_vw[CustCreditlimit]))
+			VAR _NUMGBP = CALCULATE(MAX(ar_line_items_vw[CustCreditLimitGBP]))
+			
+			VAR _NUM = 
+			SWITCH(_CURRENCY,
+			    "GBP", _NUMGBP,
+			    "LC", _NUMLC
+			)
+			VAR _DEN = 1000
+			RETURN
+			TRUNC(DIVIDE(_NUM, _DEN), 2)
+			
+			```
+		formatString: #,0.00
+		displayFolder: ZZ_Others
+		lineageTag: 23594466-da55-4567-97cb-ac27aaa91aeb
+
+	measure 'CL Consumption' =
+			
+			DIVIDE([Balance], [Cust Credit Limit])
+		displayFolder: ZZ_Others
+		lineageTag: 4f119031-ebbe-4e5c-8929-5d778c7eb55a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Max de Customer''s credit limit moins Balance' =
+			
+			//[Cust Credit Limit] - [Balance]
+			//VAR _OUT = [knkk_CreditLimit] - [AR Receivables]
+			//RETURN
+			// SWITCH(TRUE(),
+			//     //priority condition: if balance and credit limit is both 0
+			//     AND([AR Receivables] = 0, [knkk_CreditLimit] = 0), 0,
+			//     // if difference of _OUT is greater than or equal to 0
+			//     _OUT >= 0, 1,
+			//     // else
+			//     _OUT < 0, 2
+			// )
+			1
+		displayFolder: ZZ_Others
+		lineageTag: 7d84feaf-8346-4108-af2e-517b72b964f3
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '% Amount in LC by Posting Date' = ```
+			
+			VAR _NUM = [Amount Payments]
+			VAR _DEN = CALCULATE([Amount Payments], ALL('Ageing_AR_AP Payment')) //, 'Ageing_AR_AP Payment'[GROUP] <> BLANK(),  USERELATIONSHIP(ar_line_items_vw[Posting Date 2], '01_Calendar_Table'[Date]))
+			
+			RETURN
+			DIVIDE(_NUM, _DEN, BLANK())
+			//_NUM
+			
+			
+			```
+		formatString: 0%;-0%;0%
+		displayFolder: ZZ_Others
+		lineageTag: 9e5305aa-40c2-403c-a461-ec10d5704133
+
+	measure 'Balance YTD' = CALCULATE([Balance], DATESYTD('Calendar'[Date], "12/31")) //, ALL('Calendar'))
+		displayFolder: ZZ_Others
+		lineageTag: 3dbb99bc-9402-4d07-87e6-8f1cf4f402b7
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Balance vs PY Growth' = ```
+			
+			VAR _NUM = [Balance YTD]
+			VAR _DEN = CALCULATE([Balance YTD], SAMEPERIODLASTYEAR('Calendar'[Date]))
+			RETURN 
+			if(ISBLANK(_NUM), 
+			    BLANK(),
+			    DIVIDE(_NUM, _DEN, BLANK()) - 1
+			)
+			```
+		formatString: #,0%;-#,0%;#,0%
+		displayFolder: ZZ_Others
+		lineageTag: bb3baef3-3f3d-4f4b-83c4-358cce0fee8b
+
+	measure 'Latest Date Year' = YEAR(CALCULATE(LASTDATE(ar_line_items_vw[Document Date]), ALL(ar_line_items_vw)))
+		formatString: 0
+		displayFolder: ZZ_Others
+		lineageTag: e07dfc61-4eef-4e8e-a2c0-146915d7e0fa
+
+	measure 'Amount in LC > 365' =
+			
+			ROUND(
+			    CALCULATE([Amount in LC by Posting Date], ar_line_items_vw[Ageing AR_AP 2] = ">365", ALL('Ageing AR_AP 2'), ALL(ar_line_items_vw[GL_Account_Reconciliation])),
+			    0
+			)
+		formatString: #,0
+		displayFolder: ZZ_Others
+		lineageTag: 377c6ac1-7f85-4018-b1f2-2f7f9bcf0f5d
+
+	measure 'Sales that reach the aging grouping' =
+			
+			VAR _INDEX = SELECTEDVALUE('Ageing AR_AP 2'[Index], 0)
+			VAR _PREVINDEX = _INDEX -1
+			VAR _PREVAMOUNT  = CALCULATE([Amount (M)],  'Ageing AR_AP 2'[Index] >=2, 'Ageing AR_AP 2'[Index] <= _PREVINDEX, ALL('Ageing AR_AP 2'), ALL(ar_line_items_vw[GL_Account_Reconciliation]))
+			VAR _AMOUNTWRITTENOFF = CALCULATE([Amount (M)],  'Ageing AR_AP 2'[Index] >=2, 'Ageing AR_AP 2'[Index] <= _PREVINDEX-1, ALL('Ageing AR_AP 2'), ALL(ar_line_items_vw[GL_Account_Reconciliation]))
+			VAR _TOTAL = CALCULATE([Amount (M)], ALL('Ageing AR_AP 2'), ALL(ar_line_items_vw[GL_Account_Reconciliation]), NOT('Ageing AR_AP 2'[Index] IN {1,8}))
+			VAR _3 = _TOTAL - _PREVAMOUNT
+			VAR _4 = _3
+			
+			RETURN
+			ROUND(
+			    SWITCH(TRUE(),
+			        _PREVINDEX = -1, BLANK(),
+			        _INDEX = 2, _TOTAL,
+			        _INDEX = 7, BLANK(),
+			        _INDEX = 8, _TOTAL - _AMOUNTWRITTENOFF,
+			        _TOTAL - _PREVAMOUNT
+			
+			    ),
+			    0
+			)
+		formatString: #,0
+		displayFolder: ZZ_Others
+		lineageTag: f67d0541-f3a6-4dd4-89dd-98c4b58c7eb8
+
+	measure 'Amount Received' =
+			
+			VAR _INDEX = SELECTEDVALUE('Ageing AR_AP 2'[Index], 0)
+			
+			RETURN
+			IF(_INDEX IN {7, 8}, BLANK(), ROUND(CALCULATE([Amount (M)], ALL(ar_line_items_vw[GL_Account_Reconciliation])), 0))
+		formatString: #,0
+		displayFolder: ZZ_Others
+		lineageTag: d1db2d42-5d1d-4e5d-bdf8-2fcff9a55459
+
+	measure 'Amount Outstanding' = ```
+			
+			 VAR _INDEX = SELECTEDVALUE('Ageing AR_AP 2'[Index],0)
+			 
+			 RETURN
+			 IF(_INDEX = 8, BLANK(), ROUND([Sales that reach the aging grouping] - [Amount Received], 0))
+			```
+		formatString: #,0
+		displayFolder: ZZ_Others
+		lineageTag: f149d3dc-2316-4068-905b-75c76aebddee
+
+	measure 'Historical Loss Rate (%)' =
+			
+			VAR _NUM = [Amount in LC > 365]
+			VAR _DEN = [Sales that reach the aging grouping]
+			
+			RETURN
+			ROUND(DIVIDE(_NUM, _DEN, BLANK()),4)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: ZZ_Others
+		lineageTag: 20fa9a64-8e34-4360-b626-ae3378327fc7
+
+	measure 'Credit Loss Experience * Forecast' = ROUND([Amount in LC > 365] * (1 + DIVIDE(Forecast[Forecast Value],100,0)), 0)
+		formatString: #,0
+		displayFolder: ZZ_Others
+		lineageTag: 9118a576-acdd-47a8-9592-e77b0c816b4a
+
+	measure 'Historical Loss Rate Increased (%)' =
+			
+			VAR _NUM = [Credit Loss Experience * Forecast]
+			VAR _DEN = [Sales that reach the aging grouping]
+			
+			RETURN
+			ROUND(DIVIDE(_NUM, _DEN, BLANK()), 4)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: ZZ_Others
+		lineageTag: a68ff422-4dfa-4f91-ab38-1b3e60e3a110
+
+	measure 'Amount Received by GL_ACCOUNT' =
+			
+			VAR _INDEX = SELECTEDVALUE('Ageing AR_AP 2'[Index], 0)
+			
+			RETURN
+			ROUND(
+			    IF(_INDEX IN {7, 8}, BLANK(), [Amount in LC by Posting Date]),
+			    0
+			)
+		formatString: #,0
+		displayFolder: ECL
+		lineageTag: 07e4defc-16f8-4d05-b5ae-9658701bab3c
+
+	measure 'Total amount of sales on credit terms made during the period' = CALCULATE([Amount (M)], ALL(ar_line_items_vw[GL_Account_Reconciliation]))
+		displayFolder: ZZ_Others
+		lineageTag: ab7ffe25-2e32-4909-8dc9-d243aa401ec5
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Expected credit loss allowance' = ```
+			
+			ROUND(
+			    SUMX(VALUES('Ageing AR_AP 2'[Group]), [Amount Received by GL_ACCOUNT] * [Historical Loss Rate Increased (%)]),
+			    0
+			)
+			
+			```
+		formatString: #,0
+		displayFolder: ZZ_Others
+		lineageTag: 3a5b1630-8cef-4214-aa6a-8a7a5022e31d
+
+	measure 'Ammount in LC by Month' = ```
+			
+			VAR _NUM = SUMX(VALUES('Calendar'[Month Name]), [Amount in LC by Posting Date])
+			VAR _DEN = COUNTX(VALUES('Calendar'[Month Name]), [Amount in LC by Posting Date])
+			VAR _VAL =
+			    IF(
+			        ISBLANK(_NUM) && ISBLANK(_DEN), 
+			        0, 
+			        DIVIDE(_NUM, _DEN, 0)
+			    )
+			VAR _FIGURES = LEN(QUOTIENT(ABS(_VAL),1))
+			VAR _UNITS = //QUOTIENT(_FIGURES, 3)
+			    SWITCH(TRUE(),
+			        _FIGURES <= 4, 1,
+			        _FIGURES <= 6, 1000,
+			        _FIGURES <= 9 , POWER(1000, 2),
+			        _FIGURES <= 12 , POWER(1000, 3),
+			        _FIGURES <= 13 , POWER(1000, 4)
+			    )
+			VAR _VAL2 = ROUND(DIVIDE(_VAL, _UNITS), 2)
+			VAR _OUT = 
+			    SWITCH(TRUE(),
+			        _FIGURES <= 4, FORMAT(_VAL, "#,0"),
+			        _FIGURES <= 6, _VAL2 & "k",
+			        _FIGURES <= 9, _VAL2 & "M",
+			        _FIGURES <= 12, _VAL2 & "bn",
+			        _FIGURES >= 13, _VAL2 & "tn"
+			    )
+			
+			RETURN
+			_OUT
+			```
+		displayFolder: ZZ_Others
+		lineageTag: 8e89e337-9d08-4834-b1db-0ca05acfa4f2
+
+	measure 'Average Sales' = ```
+			
+			VAR _NUM = CALCULATE(AVERAGEX(VALUES('Calendar'[Month Name]), [Amount in LC by Posting Date]), ALL('Calendar'[Month Name], 'Calendar'[Month Index]))
+			VAR _DEN = COUNTX(VALUES('Calendar'[Month Name]), CALCULATE([Amount in LC by Posting Date], REMOVEFILTERS('Calendar'[Month Name], 'Calendar'[Month Index])))
+			RETURN
+			    // IF(
+			    //     ISBLANK(_NUM) && ISBLANK(_DEN), 
+			    //     0, 
+			    //     DIVIDE(_NUM, _DEN, 0)
+			    // )
+			    _NUM
+			```
+		formatString: #,0.00
+		displayFolder: ZZ_Others
+		lineageTag: 6a0bb330-5ce7-423c-9016-cdc50aaded0f
+
+	measure 'Profile Fresh' =
+			
+			VAR _NUM = CALCULATE([Balance], 'Ageing_AR_AP Receivables'[Index] IN {1, 2})
+			VAR _DEN = CALCULATE([Balance], ALL('Ageing_AR_AP Receivables'))
+			
+			RETURN
+			IF([Balance YTD] = BLANK(), BLANK(), DIVIDE(_NUM, _DEN, 0) + 0)
+		formatString: 0%;-0%;0%
+		displayFolder: ZZ_Others
+		lineageTag: 569be250-078c-4d28-8bba-eda52648cd0e
+
+	measure 'Profile At Risk' =
+			
+			VAR _NUM = CALCULATE([Balance], 'Ageing_AR_AP Receivables'[Index] IN {3, 4})
+			VAR _DEN = CALCULATE([Balance], ALL('Ageing_AR_AP Receivables'))
+			
+			RETURN
+			IF([Balance YTD] = BLANK(), BLANK(), DIVIDE(_NUM, _DEN, 0) + 0)
+		formatString: 0%;-0%;0%
+		displayFolder: ZZ_Others
+		lineageTag: 9afb4f0a-8fcd-4802-8701-7ff580cb3f4c
+
+	measure 'Profile Aged' =
+			
+			VAR _NUM = CALCULATE([Balance], 'Ageing_AR_AP Receivables'[Index] IN {5, 6, 7, 8})
+			VAR _DEN = CALCULATE([Balance], ALL('Ageing_AR_AP Receivables'))
+			
+			RETURN
+			IF([Balance YTD] = BLANK(), BLANK() ,DIVIDE(_NUM, _DEN, 0) + 0)
+		formatString: 0%;-0%;0%
+		displayFolder: ZZ_Others
+		lineageTag: f26e6783-bbbd-449b-872f-c6b6429e5c1d
+
+	measure Profile = ```
+			
+			
+			VAR _FRESH = CALCULATE([Balance], 'Ageing_AR_AP Receivables'[Index] = 2) + 0
+			VAR _ATRISK = CALCULATE([Balance], 'Ageing_AR_AP Receivables'[Index] IN {3,4}) + 0
+			VAR _AGED = CALCULATE([Balance], 'Ageing_AR_AP Receivables'[Index] IN {5,6,7}) + 0
+			VAR _TOTAL = CALCULATE([Balance], ALL('Ageing_AR_AP Receivables')) + 0
+			
+			RETURN
+			"<u><b>YTD Balance Profile </b></u><br>" & 
+			//#95A319, #94EA5F
+			"<span style='color:#94EA5F'><b>Fresh: </b>" &  FORMAT(_FRESH, "#,0") & "</span> <br>" & 
+			//#DB901B , #EAE679
+			"<span style='color:#EAE679'><b>At Risk: </b>" &  FORMAT(_ATRISK, "#,0") & "</span><br>" &
+			"<span style='color:#EAA8A7'><b>Aged: </b>" &  FORMAT(_AGED, "#,0") & "</span><br>" &
+			"<b>Total: </b>" & FORMAT(_TOTAL, "#,0")
+			```
+		displayFolder: ZZ_Others
+		lineageTag: 6e6ecc0e-d545-46ca-a4f1-47b14041c906
+
+	measure Constant = "?"
+		displayFolder: ZZ_Others
+		lineageTag: f28b5bd3-6121-4dbf-a94f-9ad3709054f9
+
+	measure 'Receivables Base' =
+			
+			VAR _CURRENCY = SELECTEDVALUE('Currency'[Currency])
+			VAR _GBP = SUMX(ar_line_items_vw, (ar_line_items_vw[Amount in GBP]))
+			VAR _LC = SUMX(ar_line_items_vw, (ar_line_items_vw[AmountinLC]))
+			VAR _DC = SUMX(ar_line_items_vw, ar_line_items_vw[AmountinDC])
+			//VAR _USD = SUMX(ar_line_items_vw, (ar_line_items_vw[Amount in USD]))
+			VAR _OUT =
+			SWITCH(_CURRENCY,
+			    "GBP", _GBP, //CALCULATE(SUM(emea_ar_line_items_vw[Amount in GBP])),
+			    "LC", _LC, //CALCULATE(SUM(emea_ar_line_items_vw[AmountinLC])),
+			    "DC", _DC
+			    // "USD", _USD, //_GBP * LOOKUPVALUE(rates_cube[S_SDATA], rates_cube[CurrencyKey], "USD"),
+			    // "EUR", _GBP * LOOKUPVALUE(rates_cube[S_SDATA], rates_cube[CurrencyKey], "EUR")
+			)
+			
+			RETURN
+			_OUT
+		displayFolder: Base
+		lineageTag: da1f5dac-8bb6-4a4e-838c-791130e18d5a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Receivables Scaled' =
+			
+			VAR _SCALE = SELECTEDVALUE(Scale[Factor])
+			RETURN
+			DIVIDE([Receivables Base], _SCALE)
+		formatString: #,0.00
+		displayFolder: Base
+		lineageTag: 1685b206-d0ff-45d3-8101-ea73dc999d96
+
+	measure Measure = 99
+		formatString: 0
+		displayFolder: ZZ_Others
+		lineageTag: a6b7f7e0-50fc-400d-b9b7-40c7dce640b4
+
+	measure 'Amount (M) Positive' =
+			
+			ABS([Amount (M)])
+		displayFolder: ZZ_Others
+		lineageTag: 7bf33cdd-f3e6-4dd5-8631-0fd75ea0bd56
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Aged Receivables % of Total' =
+			
+			VAR _NUM = [Aged Receivables]
+			VAR _DEN = [Total Receivables] //CALCULATE([Amount (MM) S_SpclGL], ALL('Ageing_AR_AP Receivables'[Group2]), ALL('Country Key Table'[Customer ID and Desc]), ar_line_items_vw[SpclGLInd] <> "H")
+			RETURN
+			DIVIDE(_NUM, _DEN)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Base
+		lineageTag: 6eaa6c78-53fd-4f71-b553-f734a8810652
+
+	measure 'Aged Receivables' = ```
+			
+			VAR _AGE = [Due Tag Value] 
+			
+			RETURN
+			//CALCULATE([Amount (MM) S_SpclGL], 'Ageing_AR_AP Receivables'[Index2] IN {4,5})
+			CALCULATE([Amount (MM) S_SpclGL], ar_line_items_vw[Receivables_ageing] > _AGE)
+			```
+		formatString: #,0
+		displayFolder: Base
+		lineageTag: 568a2101-aa45-4026-9b4d-7faf1465f3c2
+
+	measure 'Amount (MM) Unaged Receivables' = ```
+			
+			CALCULATE([Receivables Scaled], NOT('Ageing_AR_AP Receivables'[Index2] IN {4,5}))
+			
+			```
+		formatString: #,0.00
+		displayFolder: ZZ_Others
+		lineageTag: 12f83dc1-c1b4-4af8-b1c3-4025be0d79cd
+
+	measure 'Due Rec Top 10 Customers (% of Aged)' =
+			
+			VAR _CURRENCY = SELECTEDVALUE('Currency'[Currency])
+			VAR _NUM = [Due Rec Top 10 Customers]
+			
+			RETURN
+			
+			DIVIDE(
+			    _NUM,
+			    [Aged Receivables]
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Top10Customers
+		lineageTag: 655f2e3d-8b98-4bca-ad0b-da522d8771b4
+
+	measure 'Amount (MM) Aged Receivables (% of WC)' = if([Aged Receivables] = BLANK(), BLANK(), "-")
+		displayFolder: ZZ_Others
+		lineageTag: 991d0988-af7c-42b5-9305-bb05a0d6900b
+
+	measure 'Amount YoY' = ```
+			
+			VAR _KEYDATE = SELECTEDVALUE(ar_line_items_vw[Key_Date])
+			//VAR _FILTERDATE = DATE(YEAR(_KEYDATE), MONTH(_KEYDATE), DAY(_KEYDATE) -1) //EDATE(_KEYDATE, -12)
+			VAR _FILTERDATE = EOMONTH(_KEYDATE, -12)
+			VAR _DEN = CALCULATE([Receivables Scaled], ar_line_items_vw[Key_Date] = _FILTERDATE, ALL(ar_line_items_vw))
+			VAR _OUT = 
+			IF(_DEN = BLANK(), "N/A",
+			    DIVIDE(
+			        [Receivables Scaled],
+			        _DEN
+			    ) -1
+			)
+			RETURN
+			_OUT
+			```
+		formatString: "  (+#,0% YoY);(-#,0% YoY);(#,0% YoY)"
+		displayFolder: YoY
+		lineageTag: a92c2870-22f5-439f-903c-2948133d06d2
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Due Receivables YoY' = ```
+			
+			VAR _KEYDATE = SELECTEDVALUE(ar_line_items_vw[Key_Date])
+			//VAR _FILTERDATE = DATE(YEAR(_KEYDATE), MONTH(_KEYDATE), DAY(_KEYDATE) -1) //EDATE(_KEYDATE, -12)
+			VAR _FILTERDATE = EOMONTH(_KEYDATE, -12)
+			VAR _DEN = CALCULATE([Aged Receivables], ar_line_items_vw[Key_Date] = _FILTERDATE, ALL(ar_line_items_vw))
+			VAR _OUT = 
+			IF(_DEN = BLANK(), "N/A",
+			    DIVIDE(
+			        [Aged Receivables],
+			        _DEN
+			    ) - 1
+			)
+			RETURN
+			_OUT
+			```
+		formatString: "  (+#,0% YoY);(-#,0% YoY);(#,0% YoY)"
+		displayFolder: YoY
+		lineageTag: 6d99983a-3ec0-4004-8157-9f6b679c1075
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Due % of Total YoY' = ```
+			
+			VAR _KEYDATE = SELECTEDVALUE(ar_line_items_vw[Key_Date])
+			//VAR _FILTERDATE = DATE(YEAR(_KEYDATE), MONTH(_KEYDATE), DAY(_KEYDATE) -1) //EDATE(_KEYDATE, -12)
+			VAR _FILTERDATE = EOMONTH(_KEYDATE, -12)
+			VAR _DEN = CALCULATE([Aged Receivables % of Total], ar_line_items_vw[Key_Date] = _FILTERDATE, ALL(ar_line_items_vw))
+			VAR _OUT = 
+			IF(_DEN = BLANK(), "N/A",
+			        [Aged Receivables % of Total] - _DEN
+			)
+			RETURN
+			_OUT
+			```
+		formatString: "  (+#,0% YoY);(-#,0% YoY);(#,0% YoY)"
+		displayFolder: YoY
+		lineageTag: 6186271b-a675-49af-b578-c4b70df1fc10
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Amount (MM) Previous Period' =
+			
+			VAR _KEYDATE = SELECTEDVALUE(ar_line_items_vw[Key_Date])
+			VAR _FILTERDATE = DATE(YEAR(_KEYDATE), MONTH(_KEYDATE), DAY(_KEYDATE) -1) //EDATE(_KEYDATE, -12)
+			//VAR _FILTERDATE = EDATE(_KEYDATE, -12)
+			VAR _DEN = CALCULATE([Receivables Scaled], ar_line_items_vw[Key_Date] = _FILTERDATE, ALL(ar_line_items_vw))
+			
+			RETURN
+			_DEN
+		displayFolder: ZZ_Others
+		lineageTag: cb5ecd18-0bba-49ca-9977-0f6527e3ef54
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Amount (MM) Aged Receivables Previous Period' =
+			
+			VAR _KEYDATE = SELECTEDVALUE(ar_line_items_vw[Key_Date])
+			VAR _FILTERDATE = DATE(YEAR(_KEYDATE), MONTH(_KEYDATE), DAY(_KEYDATE) -1) //EDATE(_KEYDATE, -12)
+			//VAR _FILTERDATE = EDATE(_KEYDATE, -12)
+			VAR _DEN = CALCULATE([Aged Receivables], ar_line_items_vw[Key_Date] = _FILTERDATE, ALL(ar_line_items_vw))
+			
+			RETURN
+			_DEN
+		displayFolder: ZZ_Others
+		lineageTag: 263571ca-532d-4be9-8848-ec186bb2c7f6
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Due Rec Top 10 Customers (% of Aged) Previous Period' =
+			
+			VAR _CURRENCY = SELECTEDVALUE('Currency'[Currency])
+			
+			VAR _TBL0 =
+			    ADDCOLUMNS(
+			        GROUPBY(
+			        'Country Key Table', 'Country Key Table'[Customer]
+			        ),
+			        "_AmtMM", [Amount (MM) S_SpclGL],
+			        "_AmtMMPP", [Amount (MM) Previous Period S_SpclGL],
+			        "_AmtAgedMMPP", [Amount (MM) Aged Receivables Previous Period]
+			    )
+			
+			VAR _TBLTOP10 =
+			    TOPN(10, _TBL0, [_AmtMM], 0)
+			
+			VAR _OUT = SUMX(_TBLTOP10, [_AmtAgedMMPP])
+			RETURN
+			// DIVIDE(
+			//     _OUT,
+			//     [Amount (MM) Aged Receivables Previous Period]
+			// )
+			_OUT
+		displayFolder: Top10Customers
+		lineageTag: 9c0696dd-3b25-4642-880b-d78d5c1abd11
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Due Rec Top 10 Customers' =
+			
+			VAR _CURRENCY = SELECTEDVALUE('Currency'[Currency])
+			
+			VAR _TBL0 =
+			    ADDCOLUMNS(
+			        GROUPBY(
+			        'Country Key Table', 'Country Key Table'[CustomerCompany]
+			        ),
+			        "_AmtAgedMM", [Aged Receivables]
+			    )
+			
+			VAR _TBLTOP10 =
+			    TOPN(10, _TBL0, [_AmtAgedMM], 0)
+			
+			VAR _OUT = SUMX(_TBLTOP10, [_AmtAgedMM])
+			
+			RETURN
+			_OUT
+		formatString: #,0.0
+		displayFolder: Top10Customers
+		lineageTag: 8259f42e-2f8b-460f-804a-11e288aa99f2
+
+	measure 'Filtered Key Date' = FORMAT(CALCULATE(LASTNONBLANK(ar_line_items_vw[Key_Date], 1)), BLANK(), [UserCulter])
+		displayFolder: ZZ_Others
+		lineageTag: 23787e83-c19a-4cd3-b5f0-53f4aa4bf43f
+
+	measure 'Latest Posting Date Year' = YEAR(CALCULATE(LASTDATE(ar_line_items_vw[Posting Date 2])))
+		formatString: 0
+		displayFolder: ZZ_Others
+		lineageTag: 2981f123-2ab4-41e0-97ab-904837b5b978
+
+	measure 'Amount (MM) Aged Receivables Total Formatted' =
+			
+			"Total: " & FORMAT([Aged Receivables], "#,0.00")
+		displayFolder: ZZ_Others
+		lineageTag: adaf80a4-bb6c-4629-9d65-254b44662ece
+
+	measure 'Amount LC' = ```
+			
+			
+			VAR _SCALE = SELECTEDVALUE(Scale[Factor])
+			VAR _VAL = DIVIDE( SUMX(ar_line_items_vw, (ar_line_items_vw[AmountinLC])), _SCALE)
+			RETURN
+			ROUND(_VAL, 2)
+			
+			
+			```
+		formatString: #,0
+		displayFolder: Base
+		lineageTag: adabcc8b-47c7-4de8-8cdf-7ffd7adb6851
+
+	measure 'Amount GBP' = ```
+			
+			VAR _SCALE = SELECTEDVALUE(Scale[Factor])
+			VAR _VAL = DIVIDE(SUMX(ar_line_items_vw, (ar_line_items_vw[Amount in GBP])), _SCALE)
+			
+			RETURN
+			ROUND(_VAL, 2)
+			
+			```
+		formatString: #,0
+		displayFolder: Base
+		lineageTag: bf735f68-4c40-46c3-a6b1-c3b96629c445
+
+	measure UserCulter = USERCULTURE()
+		displayFolder: ZZ_Others
+		lineageTag: 3b81e69b-41ad-42db-92d7-d881641824a4
+
+	measure 'Amount (MM) S_SpclGL' = CALCULATE([Receivables Scaled]) //, ar_line_items_vw[SpclGLInd] <> "H")
+		displayFolder: ZZ_Others
+		lineageTag: 9c2f9864-3f8e-49ab-ad93-72e689b8b1bd
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Amount (MM) Previous Period S_SpclGL' =
+			
+			VAR _KEYDATE = SELECTEDVALUE(ar_line_items_vw[Key_Date])
+			VAR _FILTERDATE = DATE(YEAR(_KEYDATE), MONTH(_KEYDATE), DAY(_KEYDATE) -1) //EDATE(_KEYDATE, -12)
+			//VAR _FILTERDATE = EDATE(_KEYDATE, -12)
+			VAR _DEN = CALCULATE([Amount (MM) S_SpclGL], ar_line_items_vw[Key_Date] = _FILTERDATE, ALL(ar_line_items_vw))
+			
+			RETURN
+			_DEN
+		displayFolder: ZZ_Others
+		lineageTag: 79068155-a57b-4a35-aa75-a0dc14c50e44
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Test4 =
+			
+			VAR _TEST = SELECTEDVALUE(ar_line_items_vw[Key_Date 2])
+			VAR _FORMATTED = SELECTEDVALUE(ar_line_items_vw[Key Date Formatted])
+			RETURN
+			_TEST & " " & _FORMATTED
+		displayFolder: ZZ_Others
+		lineageTag: 8e8e954f-ea18-43dc-a501-828ae70d9b28
+
+	measure 'Due Receivables % of Total Dynamic' = ```
+			
+			DIVIDE([Due Receivables], [Total Receivables Dynamic])
+			
+			// //selected keydate from keydate table
+			// VAR _KEYDATESELECTION = SELECTEDVALUE(KeyDatesTable[Key Date Formatted])
+			// //get month of selected keydate
+			// VAR _KEYDATEMONTH = SELECTEDVALUE(KeyDatesTable[Date Index 2])
+			// //get month of selected keydate from slicer
+			// VAR _KEYDATEMONTHSELECTION = DATE(YEAR(SELECTEDVALUE(ar_line_items_vw[Key_Date])), MONTH(SELECTEDVALUE(ar_line_items_vw[Key_Date])), 1)
+			// //get index of selected keydate from slicer -- latest keydate is 1, lastdate is 1+n
+			// VAR _DATEINDEX = SELECTEDVALUE(ar_line_items_vw[KeyDate Index])
+			// //get last 14 days index
+			// VAR _DATEINDEXL14 = _DATEINDEX + 13
+			// //get index of keydate from keydate table
+			// VAR _KEYDATEINDEX = SELECTEDVALUE(KeyDatesTable[DateIndex])
+			// //get selection if daily or monthly toggle
+			// VAR _TRENDVIEWSELECT = SELECTEDVALUE(ExecTrendView[Toggle], "ALL")
+			
+			// //usual calculation of value
+			// VAR _NUM = CALCULATE([Aged Receivables], ar_line_items_vw[Key Date Formatted] = _KEYDATESELECTION, ALL(ar_line_items_vw[Key_Date 2]))
+			// VAR _DEN = CALCULATE([Amount Scaled], ALL('Ageing_AR_AP Receivables'[Group2]), ALL('Country Key Table'[Customer ID and Desc]), ar_line_items_vw[SpclGLInd] <> "H", ar_line_items_vw[Key Date Formatted] = _KEYDATESELECTION, ALL(ar_line_items_vw[Key_Date 2]))
+			
+			// //for special monthly calculation
+			// VAR _NUM2 = CALCULATE([Aged Receivables], ar_line_items_vw[KeyDate Index] = _DATEINDEX, ALL(KeyDatesTable))
+			// VAR _DEN2 = CALCULATE([Amount Scaled], ALL('Ageing_AR_AP Receivables'[Group2]), ALL('Country Key Table'[Customer ID and Desc]), ar_line_items_vw[SpclGLInd] <> "H", ar_line_items_vw[KeyDate Index] = _DATEINDEX, ALL(KeyDatesTable))
+			
+			
+			// RETURN
+			// // IF(_KEYDATEINDEX <= _DATEINDEXL14 && _KEYDATEINDEX >= _DATEINDEX, 
+			// //     DIVIDE(_NUM, _DEN, BLANK()), 
+			// //     BLANK()
+			// // )
+			// //return takes into account if the latest key date selected from the slicer is the latest available month key date
+			// //if keydate selected is the latest month, the user can switch betweeen daily, which shows the daily trend of keydates, and monthly, which shows the monthly trend of key dates but only considering the latest key date of the current month
+			
+			// SWITCH(TRUE(),
+			//     _TRENDVIEWSELECT = "Daily",
+			//         IF(_KEYDATEINDEX <= _DATEINDEXL14 && _KEYDATEINDEX >= _DATEINDEX, 
+			//             DIVIDE(_NUM, _DEN, BLANK()), 
+			//             BLANK()
+			//         ),
+			//     _TRENDVIEWSELECT = "Monthly",
+			//         SWITCH(TRUE(),
+			//             _KEYDATEMONTH = _KEYDATEMONTHSELECTION, DIVIDE(_NUM2, _DEN2, BLANK()),
+			//             _KEYDATEMONTH <> _KEYDATEMONTHSELECTION, DIVIDE(_NUM, _DEN, BLANK()),
+			//             BLANK()
+			//             ),
+			//     _TRENDVIEWSELECT = "All",
+			//         IF(_KEYDATEINDEX <= _DATEINDEXL14 && _KEYDATEINDEX >= _DATEINDEX, 
+			//         DIVIDE(_NUM, _DEN, BLANK()), 
+			//         BLANK()
+			//     )
+			// )
+			
+			
+			
+			```
+		formatString: 0%;-0%;0%
+		displayFolder: Flexible Ageing Definition
+		lineageTag: 8d689aad-2746-485b-a27e-ce1a39cb9188
+
+	measure 'Aged Receivables 2' = ```
+			
+			//selected keydate from keydate table
+			VAR _KEYDATESELECTION = SELECTEDVALUE(KeyDatesTable[Key Date Formatted])
+			//get month of selected keydate
+			VAR _KEYDATEMONTH = SELECTEDVALUE(KeyDatesTable[Date Index 2])
+			//get month of selected keydate from slicer
+			VAR _KEYDATEMONTHSELECTION = DATE(YEAR(SELECTEDVALUE(ar_line_items_vw[Key_Date])), MONTH(SELECTEDVALUE(ar_line_items_vw[Key_Date])), 1)
+			//get index of selected keydate from slicer -- latest keydate is 1, lastdate is 1+n
+			VAR _DATEINDEX = SELECTEDVALUE(ar_line_items_vw[KeyDate Index])
+			//get last 14 days index
+			VAR _DATEINDEXL14 = _DATEINDEX + 13
+			
+			//get index of keydate from keydate table
+			VAR _KEYDATEINDEX = SELECTEDVALUE(KeyDatesTable[DateIndex])
+			VAR _KEYDATEINDEX2 = SELECTEDVALUE(KeyDatesTable[Date Index 2])
+			
+			//usual calculation of value
+			VAR _OUT = CALCULATE([Receivables Scaled], 'Ageing_AR_AP Receivables'[Index2] IN {4,5}, ar_line_items_vw[Key Date Formatted] = _KEYDATESELECTION, ALL(ar_line_items_vw[Key_Date 2]))
+			//for special monthly calculation
+			VAR _OUT2 = CALCULATE([Receivables Scaled], 'Ageing_AR_AP Receivables'[Index2] IN {4,5}, ar_line_items_vw[KeyDate Index] = _DATEINDEX, ALL(KeyDatesTable))
+			
+			//get selection if daily or monthly toggle
+			VAR _TRENDVIEWSELECT = SELECTEDVALUE(ExecTrendView[Toggle], "ALL")
+			RETURN
+			
+			//return takes into account if the latest key date selected from the slicer is the latest available month key date
+			//if keydate selected is the latest month, the user can switch betweeen daily, which shows the daily trend of keydates, and monthly, which shows the monthly trend of key dates but only considering the latest key date of the current month
+			SWITCH(TRUE(),
+			    _TRENDVIEWSELECT = "Daily",
+			        IF(_KEYDATEINDEX <= _DATEINDEXL14 && _KEYDATEINDEX >= _DATEINDEX, 
+			            _OUT, 
+			            BLANK()
+			        ),
+			    _TRENDVIEWSELECT = "Monthly",
+			        SWITCH(TRUE(),
+			            _KEYDATEMONTH = _KEYDATEMONTHSELECTION, _OUT2,
+			            _KEYDATEMONTH <> _KEYDATEMONTHSELECTION, _OUT,
+			            BLANK()
+			            ),
+			    _TRENDVIEWSELECT = "All",
+			        IF(_KEYDATEINDEX <= _DATEINDEXL14 && _KEYDATEINDEX >= _DATEINDEX, 
+			        _OUT, 
+			        BLANK()
+			    )
+			)
+			```
+		formatString: #,0
+		displayFolder: ZZ_Others
+		lineageTag: 3a2bfe58-5b65-4573-bce9-496f4cdada7e
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Not Due Receivables Dynamic' = ```
+			
+			// VAR _AGE = [Due Tag Value] 
+			// //selected keydate from keydate table
+			// VAR _KEYDATESELECTION = SELECTEDVALUE(KeyDatesTable[Key Date Formatted])
+			// //get month of selected keydate
+			// VAR _KEYDATEMONTH = SELECTEDVALUE(KeyDatesTable[Date Index 2])
+			// //get month of selected keydate from slicer
+			// VAR _KEYDATEMONTHSELECTION = DATE(YEAR(SELECTEDVALUE(ar_line_items_vw[Key_Date])), MONTH(SELECTEDVALUE(ar_line_items_vw[Key_Date])), 1)
+			// //get index of selected keydate from slicer -- latest keydate is 1, lastdate is 1+n
+			// VAR _DATEINDEX = SELECTEDVALUE(ar_line_items_vw[KeyDate Index])
+			// //get last 14 days index
+			// VAR _DATEINDEXL14 = _DATEINDEX + 13
+			
+			// //get index of keydate from keydate table
+			// VAR _KEYDATEINDEX = SELECTEDVALUE(KeyDatesTable[DateIndex])
+			// VAR _KEYDATEINDEX2 = SELECTEDVALUE(KeyDatesTable[Date Index 2])
+			
+			// //usual calculation of value
+			// VAR _OUT = CALCULATE([Receivables Scaled], ar_line_items_vw[Receivables_ageing] <= _AGE, ar_line_items_vw[Key Date Formatted] = _KEYDATESELECTION, ALL(ar_line_items_vw[Key_Date 2]))
+			// //for special monthly calculation
+			// VAR _OUT2 = CALCULATE([Receivables Scaled], ar_line_items_vw[Receivables_ageing] <= _AGE, ar_line_items_vw[KeyDate Index] = _DATEINDEX, ALL(KeyDatesTable))
+			
+			// //get selection if daily or monthly toggle
+			// VAR _TRENDVIEWSELECT = SELECTEDVALUE(ExecTrendView[Toggle], "ALL")
+			// RETURN
+			
+			// //return takes into account if the latest key date selected from the slicer is the latest available month key date
+			// //if keydate selected is the latest month, the user can switch betweeen daily, which shows the daily trend of keydates, and monthly, which shows the monthly trend of key dates but only considering the latest key date of the current month
+			// SWITCH(TRUE(),
+			//     _TRENDVIEWSELECT = "Daily",
+			//         IF(_KEYDATEINDEX <= _DATEINDEXL14 && _KEYDATEINDEX >= _DATEINDEX, 
+			//             _OUT, 
+			//             BLANK()
+			//         ),
+			//     _TRENDVIEWSELECT = "Monthly",
+			//         SWITCH(TRUE(),
+			//             _KEYDATEMONTH = _KEYDATEMONTHSELECTION, _OUT2,
+			//             _KEYDATEMONTH <> _KEYDATEMONTHSELECTION, _OUT,
+			//             BLANK()
+			//             ),
+			//     _TRENDVIEWSELECT = "All",
+			//         IF(_KEYDATEINDEX <= _DATEINDEXL14 && _KEYDATEINDEX >= _DATEINDEX, 
+			//         _OUT, 
+			//         BLANK()
+			//     )
+			// )
+			
+			
+			VAR _TOGGLE = SELECTEDVALUE(ExecTrendView[Toggle], "Monthly")
+			VAR _AGE = [Due Tag Value] 
+			VAR _KD_ALL = CALCULATE( MAX( ar_line_items_vw[Key_Date] ), ALL( ar_line_items_vw ) )
+			VAR _KD = CALCULATE( MAX( ar_line_items_vw[Key_Date] ) )
+			VAR _KD_LatestMonth = CALCULATE( MAX( ar_line_items_vw[Key_Month_Date] ), ALL( ar_line_items_vw ) )
+			
+			VAR _KD_LMPD =  -- get condition to check if the key date is the latest date of the latest MONTH but not the latest DAY
+			    OR(
+			        _KD_ALL = _KD, -- latest date overall
+			        _KD_LatestMonth > _KD -- previous months
+			    )
+			
+			/* For Month model
+			    - if on the latest date overall use _KD
+			    - if in the same month as the latest overall date but not the max day, BLANK
+			    - otherwise keep the current context date and use _KD
+			*/
+			
+			VAR _KDMonthly = 
+			    IF( _KD_LMPD, _KD, BLANK())
+			
+			
+			RETURN
+			// CALCULATE([Due Receivables], PARALLELPERIOD(DATESINPERIOD('Calendar'[Date], _KD, -1, MONTH), -12, MONTH), USERELATIONSHIP(ar_line_items_vw[Key_Date], 'Calendar'[Date]), ALL('Calendar'[Date]))
+			//[Aged Receivables]
+			SWITCH(_TOGGLE,
+			    "Monthly", CALCULATE([Receivables Scaled], ar_line_items_vw[Receivables_ageing] <= _AGE, ar_line_items_vw[Key_Date] = _KDMonthly),
+			    "Daily", CALCULATE( [Receivables Scaled], ar_line_items_vw[Receivables_ageing] <= _AGE))
+			```
+		formatString: #,0
+		displayFolder: Flexible Ageing Definition
+		lineageTag: 0b326779-fda1-4c16-9973-76e886d92eb6
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Amount Receivables' = ```
+			
+			// // DIVIDE([Amount (M)], 1000000)
+			// //selected keydate from keydate table
+			// VAR _KEYDATESELECTION = SELECTEDVALUE(KeyDatesTable[Key Date Formatted])
+			// //get month of selected keydate
+			// VAR _KEYDATEMONTH = SELECTEDVALUE(KeyDatesTable[Date Index 2])
+			// //get month of selected keydate from slicer
+			// VAR _KEYDATEMONTHSELECTION = DATE(YEAR(SELECTEDVALUE(ar_line_items_vw[Key_Date])), MONTH(SELECTEDVALUE(ar_line_items_vw[Key_Date])), 1)
+			// //get index of selected keydate from slicer -- latest keydate is 1, lastdate is 1+n
+			// VAR _DATEINDEX = SELECTEDVALUE(ar_line_items_vw[KeyDate Index])
+			// //get last 14 days index
+			// VAR _DATEINDEXL14 = _DATEINDEX + 13
+			// //get index of keydate from keydate table
+			// VAR _KEYDATEINDEX = SELECTEDVALUE(KeyDatesTable[DateIndex])
+			// //get selection if daily or monthly toggle
+			// VAR _TRENDVIEWSELECT = SELECTEDVALUE(ExecTrendView[Toggle], "ALL")
+			
+			// //usual calculation of value
+			// VAR _OUT = CALCULATE([Amount (MM) S_SpclGL], ar_line_items_vw[Key Date Formatted] = _KEYDATESELECTION, ALL(ar_line_items_vw[Key_Date 2]))
+			
+			// //for special monthly calculation
+			// VAR _OUT2 = CALCULATE([Amount (MM) S_SpclGL],  ar_line_items_vw[KeyDate Index] = _DATEINDEX, ALL(KeyDatesTable))
+			
+			
+			// RETURN
+			// // IF(_KEYDATEINDEX <= _DATEINDEXL14 && _KEYDATEINDEX >= _DATEINDEX, 
+			// //     DIVIDE(_OUT, 1000000), 
+			// //     BLANK()
+			// // )
+			
+			// //return takes into account if the latest key date selected from the slicer is the latest available month key date
+			// //if keydate selected is the latest month, the user can switch betweeen daily, which shows the daily trend of keydates, and monthly, which shows the monthly trend of key dates but only considering the latest key date of the current month
+			
+			// SWITCH(TRUE(),
+			//     _TRENDVIEWSELECT = "Daily",
+			//         IF(_KEYDATEINDEX <= _DATEINDEXL14 && _KEYDATEINDEX >= _DATEINDEX, 
+			//             _OUT, 
+			//             BLANK()
+			//         ),
+			//     _TRENDVIEWSELECT = "Monthly",
+			//         SWITCH(TRUE(),
+			//             _KEYDATEMONTH = _KEYDATEMONTHSELECTION, _OUT2,
+			//             _KEYDATEMONTH <> _KEYDATEMONTHSELECTION, _OUT,
+			//             BLANK()
+			//             ),
+			//     _TRENDVIEWSELECT = "All",
+			//         IF(_KEYDATEINDEX <= _DATEINDEXL14 && _KEYDATEINDEX >= _DATEINDEX, 
+			//         _OUT, 
+			//         BLANK()
+			//     )
+			// )
+			
+			
+			
+			VAR _TOGGLE = SELECTEDVALUE(ExecTrendView[Toggle], "Monthly")
+			
+			VAR _KD_ALL = CALCULATE( MAX( ar_line_items_vw[Key_Date] ), ALL( ar_line_items_vw ) )
+			VAR _KD = CALCULATE( MAX( ar_line_items_vw[Key_Date] ) )
+			VAR _KD_LatestMonth = CALCULATE( MAX( ar_line_items_vw[Key_Month_Date] ), ALL( ar_line_items_vw ) )
+			
+			VAR _KD_LMPD =  -- get condition to check if the key date is the latest date of the latest MONTH but not the latest DAY
+			    OR(
+			        _KD_ALL = _KD, -- latest date overall
+			        _KD_LatestMonth > _KD -- previous months
+			    )
+			
+			/* For Month model
+			    - if on the latest date overall use _KD
+			    - if in the same month as the latest overall date but not the max day, BLANK
+			    - otherwise keep the current context date and use _KD
+			*/
+			
+			VAR _KDMonthly = 
+			    IF( _KD_LMPD, _KD, BLANK())
+			
+			
+			RETURN
+			// CALCULATE([Due Receivables], PARALLELPERIOD(DATESINPERIOD('Calendar'[Date], _KD, -1, MONTH), -12, MONTH), USERELATIONSHIP(ar_line_items_vw[Key_Date], 'Calendar'[Date]), ALL('Calendar'[Date]))
+			//[Aged Receivables]
+			SWITCH(_TOGGLE,
+			    "Monthly", CALCULATE([Amount (MM) S_SpclGL], ar_line_items_vw[Key_Date] = _KDMonthly),
+			    "Daily", CALCULATE( [Amount (MM) S_SpclGL])
+			)
+			
+			
+			```
+		formatString: #,0
+		displayFolder: ZZ_Others
+		lineageTag: 782762ef-1900-49e9-9fb4-991511278c9a
+
+	measure 'Amount (MM) Aged Receivables Formatted' = ```
+			
+			VAR _SCALE = SELECTEDVALUE(Scale[Scale])
+			VAR _VALUE = [Aged Receivables]
+			RETURN
+			IF(_VALUE = BLANK(), BLANK(),
+			    IF(_SCALE = "Millions",
+			    FORMAT([Aged Receivables], "#,0.00"),
+			    FORMAT([Aged Receivables], "#,0")
+			    )
+			)
+			
+			```
+		displayFolder: ZZ_Others
+		lineageTag: ea89976c-7380-4335-93ab-626913ed462d
+
+	measure 'Amount USD' = ```
+			
+			VAR _SCALE = SELECTEDVALUE(Scale[Factor])
+			VAR _VAL = DIVIDE(CALCULATE(SUM(ar_line_items_vw[Amount in USD] )), _SCALE)
+			
+			RETURN
+			ROUND(_VAL, 2)
+			
+			
+			```
+		displayFolder: ZZ_Others
+		lineageTag: d7979839-fd1d-4b55-b1fe-84b47816c970
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Amount EUR' = [Amount GBP] * LOOKUPVALUE(rates_cube[S_SDATA], rates_cube[CurrencyKey], "EUR", rates_cube[YEAR(+1)], [Max Key Date Year])
+		displayFolder: Base
+		lineageTag: bfb84625-3698-403b-97bb-a43be3f6a123
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Amount Payments' = ```
+			
+			VAR _CURRENCY = SELECTEDVALUE('Currency'[Currency])
+			VAR _GBP = SUMX(Payment_History, Payment_History[VALUE_GBP])
+			VAR _LC =  SUMX(Payment_History, Payment_History[VALUE_LC])
+			VAR _USD =  SUMX(Payment_History, Payment_History[VALUE_USD])
+			VAR _OUT = 
+			SWITCH(_CURRENCY,
+			    "GBP", _GBP, //CALCULATE(SUM(emea_ar_line_items_vw[Amount in GBP])),
+			    "LC", _LC, //CALCULATE(SUM(emea_ar_line_items_vw[AmountinLC])),
+			    "USD", _USD, //_GBP * LOOKUPVALUE(rates_cube[S_SDATA], rates_cube[CurrencyKey], "USD"),
+			    "EUR", _GBP * LOOKUPVALUE(rates_cube[S_SDATA], rates_cube[CurrencyKey], "EUR", rates_cube[YEAR(+1)], [Max Key Date Year])
+			)
+			VAR _OUT1 = ROUND(_OUT, 2)
+			RETURN 
+			_OUT1
+			```
+		displayFolder: ZZ_Others
+		lineageTag: a62b206e-bc0e-4ef1-8df1-1ab6175e2af0
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Max Key Date Year' = CALCULATE(MAX(ar_line_items_vw[Key Date Year]), ALL(ar_line_items_vw))
+		formatString: 0
+		displayFolder: ZZ_Others
+		lineageTag: b095afa3-0b68-4fdb-9d56-15b51845a747
+
+	measure 'Amount DC' = ```
+			
+			
+			VAR _SCALE = SELECTEDVALUE(Scale[Factor])
+			VAR _VAL = DIVIDE( SUMX(ar_line_items_vw, (ar_line_items_vw[AmountinDC])), _SCALE)
+			RETURN
+			ROUND(_VAL, 2)
+			
+			
+			```
+		displayFolder: Base
+		lineageTag: 99107d81-783e-48b7-8fdd-9645e130bd36
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Due Receivables' = ```
+			
+			// VAR _AGE = [Due Tag Value] 
+			// //selected keydate from keydate table
+			// VAR _KEYDATESELECTION = SELECTEDVALUE(KeyDatesTable[Key Date Formatted])
+			// //get month of selected keydate
+			// VAR _KEYDATEMONTH = SELECTEDVALUE(KeyDatesTable[Date Index 2])
+			// //get month of selected keydate from slicer
+			// VAR _KEYDATEMONTHSELECTION = DATE(YEAR(SELECTEDVALUE(ar_line_items_vw[Key_Date])), MONTH(SELECTEDVALUE(ar_line_items_vw[Key_Date])), 1)
+			// //get index of selected keydate from slicer -- latest keydate is 1, lastdate is 1+n
+			// VAR _DATEINDEX = SELECTEDVALUE(ar_line_items_vw[KeyDate Index])
+			// //get last 14 days index
+			// VAR _DATEINDEXL14 = _DATEINDEX + 13
+			
+			// //get index of keydate from keydate table
+			// VAR _KEYDATEINDEX = SELECTEDVALUE(KeyDatesTable[DateIndex])
+			// VAR _KEYDATEINDEX2 = SELECTEDVALUE(KeyDatesTable[Date Index 2])
+			
+			// //usual calculation of value
+			// VAR _OUT = CALCULATE([Receivables Scaled], ar_line_items_vw[Receivables_ageing] > _AGE, ar_line_items_vw[Key Date Formatted] = _KEYDATESELECTION, ALL(ar_line_items_vw[Key_Date 2]))
+			// //for special monthly calculation
+			// VAR _OUT2 = CALCULATE([Receivables Scaled], ar_line_items_vw[Receivables_ageing] > _AGE, ar_line_items_vw[KeyDate Index] = _DATEINDEX, ALL(KeyDatesTable))
+			
+			// //get selection if daily or monthly toggle
+			// VAR _TRENDVIEWSELECT = SELECTEDVALUE(ExecTrendView[Toggle], "ALL")
+			// RETURN
+			
+			// //return takes into account if the latest key date selected from the slicer is the latest available month key date
+			// //if keydate selected is the latest month, the user can switch betweeen daily, which shows the daily trend of keydates, and monthly, which shows the monthly trend of key dates but only considering the latest key date of the current month
+			// SWITCH(TRUE(),
+			//     _TRENDVIEWSELECT = "Daily",
+			//  //       IF(_KEYDATEINDEX <= _DATEINDEXL14 && _KEYDATEINDEX >= _DATEINDEX, 
+			//         IF( _KEYDATEINDEX >= _DATEINDEX, 
+			//             _OUT, 
+			//             BLANK()
+			//         ),
+			//     _TRENDVIEWSELECT = "Monthly",
+			//         SWITCH(TRUE(),
+			//             _KEYDATEMONTH = _KEYDATEMONTHSELECTION, _OUT2,
+			//             _KEYDATEMONTH <> _KEYDATEMONTHSELECTION, _OUT,
+			//             BLANK()
+			//             ),
+			//     _TRENDVIEWSELECT = "All",
+			// //        IF(_KEYDATEINDEX <= _DATEINDEXL14 && _KEYDATEINDEX >= _DATEINDEX, 
+			//         IF( _KEYDATEINDEX >= _DATEINDEX, 
+			//         _OUT, 
+			//         BLANK()
+			//     )
+			// )
+			
+			
+			
+			VAR _TOGGLE = SELECTEDVALUE(ExecTrendView[Toggle], "Monthly")
+			
+			VAR _KD_ALL = CALCULATE( MAX( ar_line_items_vw[Key_Date] ), ALL( ar_line_items_vw ) )
+			VAR _KD = CALCULATE( MAX( ar_line_items_vw[Key_Date] ) )
+			VAR _KD_LatestMonth = CALCULATE( MAX( ar_line_items_vw[Key_Month_Date] ), ALL( ar_line_items_vw ) )
+			
+			VAR _KD_LMPD =  -- get condition to check if the key date is the latest date of the latest MONTH but not the latest DAY
+			    OR(
+			        _KD_ALL = _KD, -- latest date overall
+			        _KD_LatestMonth > _KD -- previous months
+			    )
+			
+			/* For Month model
+			    - if on the latest date overall use _KD
+			    - if in the same month as the latest overall date but not the max day, BLANK
+			    - otherwise keep the current context date and use _KD
+			*/
+			
+			VAR _KDMonthly = 
+			    IF( _KD_LMPD, _KD, BLANK())
+			
+			
+			RETURN
+			// CALCULATE([Due Receivables], PARALLELPERIOD(DATESINPERIOD('Calendar'[Date], _KD, -1, MONTH), -12, MONTH), USERELATIONSHIP(ar_line_items_vw[Key_Date], 'Calendar'[Date]), ALL('Calendar'[Date]))
+			//[Aged Receivables]
+			SWITCH(_TOGGLE,
+			    "Monthly", CALCULATE([Aged Receivables], ar_line_items_vw[Key_Date] = _KDMonthly),
+			    "Daily", CALCULATE( [Aged Receivables])
+			)
+			
+			```
+		displayFolder: Flexible Ageing Definition
+		lineageTag: e69a0729-db48-4115-a8c6-aa469bbafef1
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Receivables Dynamic' = ```
+			
+			// //selected keydate from keydate table
+			// VAR _KEYDATESELECTION = SELECTEDVALUE(KeyDatesTable[Key Date Formatted])
+			// //get month of selected keydate
+			// VAR _KEYDATEMONTH = SELECTEDVALUE(KeyDatesTable[Date Index 2])
+			// //get month of selected keydate from slicer
+			// VAR _KEYDATEMONTHSELECTION = DATE(YEAR(SELECTEDVALUE(ar_line_items_vw[Key_Date])), MONTH(SELECTEDVALUE(ar_line_items_vw[Key_Date])), 1)
+			// //get index of selected keydate from slicer -- latest keydate is 1, lastdate is 1+n
+			// VAR _DATEINDEX = SELECTEDVALUE(ar_line_items_vw[KeyDate Index])
+			// //get last 14 days index
+			// VAR _DATEINDEXL14 = _DATEINDEX + 13
+			// //get index of keydate from keydate table
+			// VAR _KEYDATEINDEX = SELECTEDVALUE(KeyDatesTable[DateIndex])
+			// //get selection if daily or monthly toggle
+			// VAR _TRENDVIEWSELECT = SELECTEDVALUE(ExecTrendView[Toggle], "ALL")
+			
+			// //usual calculation of value
+			
+			// VAR _DEN = CALCULATE([Receivables Scaled], ALL('Ageing_AR_AP Receivables'[Group2]), ALL('Country Key Table'[Customer ID and Desc]), ar_line_items_vw[Key Date Formatted] = _KEYDATESELECTION, ALL(ar_line_items_vw[Key_Date 2]))
+			
+			// //for special monthly calculation
+			
+			// VAR _DEN2 = CALCULATE([Receivables Scaled], ALL('Ageing_AR_AP Receivables'[Group2]), ALL('Country Key Table'[Customer ID and Desc]), ar_line_items_vw[KeyDate Index] = _DATEINDEX, ALL(KeyDatesTable))
+			
+			
+			// RETURN
+			// // IF(_KEYDATEINDEX <= _DATEINDEXL14 && _KEYDATEINDEX >= _DATEINDEX, 
+			// //     DIVIDE(_NUM, _DEN, BLANK()), 
+			// //     BLANK()
+			// // )
+			// //return takes into account if the latest key date selected from the slicer is the latest available month key date
+			// //if keydate selected is the latest month, the user can switch betweeen daily, which shows the daily trend of keydates, and monthly, which shows the monthly trend of key dates but only considering the latest key date of the current month
+			
+			// SWITCH(TRUE(),
+			//     _TRENDVIEWSELECT = "Daily",
+			//         IF(_KEYDATEINDEX <= _DATEINDEXL14 && _KEYDATEINDEX >= _DATEINDEX, 
+			//             _DEN, 
+			//             BLANK()
+			//         ),
+			//     _TRENDVIEWSELECT = "Monthly",
+			//         SWITCH(TRUE(),
+			//             _KEYDATEMONTH = _KEYDATEMONTHSELECTION, _DEN2,
+			//             _KEYDATEMONTH <> _KEYDATEMONTHSELECTION, _DEN,
+			//             BLANK()
+			//             ),
+			//     _TRENDVIEWSELECT = "All",
+			//         IF(_KEYDATEINDEX <= _DATEINDEXL14 && _KEYDATEINDEX >= _DATEINDEX, 
+			//         _DEN, 
+			//         BLANK()
+			//     )
+			// )
+			
+			
+			
+			
+			VAR _TOGGLE = SELECTEDVALUE(ExecTrendView[Toggle], "Monthly")
+			
+			VAR _KD_ALL = CALCULATE( MAX( ar_line_items_vw[Key_Date] ), ALL( ar_line_items_vw ) )
+			VAR _KD = CALCULATE( MAX( ar_line_items_vw[Key_Date] ) )
+			VAR _KD_LatestMonth = CALCULATE( MAX( ar_line_items_vw[Key_Month_Date] ), ALL( ar_line_items_vw ) )
+			
+			VAR _KD_LMPD =  -- get condition to check if the key date is the latest date of the latest MONTH but not the latest DAY
+			    OR(
+			        _KD_ALL = _KD, -- latest date overall
+			        _KD_LatestMonth > _KD -- previous months
+			    )
+			
+			/* For Month model
+			    - if on the latest date overall use _KD
+			    - if in the same month as the latest overall date but not the max day, BLANK
+			    - otherwise keep the current context date and use _KD
+			*/
+			
+			VAR _KDMonthly = 
+			    IF( _KD_LMPD, _KD, BLANK())
+			
+			
+			RETURN
+			// CALCULATE([Due Receivables], PARALLELPERIOD(DATESINPERIOD('Calendar'[Date], _KD, -1, MONTH), -12, MONTH), USERELATIONSHIP(ar_line_items_vw[Key_Date], 'Calendar'[Date]), ALL('Calendar'[Date]))
+			//[Aged Receivables]
+			SWITCH(_TOGGLE,
+			    "Monthly", CALCULATE([Receivables Scaled], ar_line_items_vw[Key_Date] = _KDMonthly, ALL('Ageing_AR_AP Receivables'[Group2]), ALL('Country Key Table'[CustomerCompany])),
+			    "Daily", CALCULATE( [Receivables Scaled], ALL('Ageing_AR_AP Receivables'[Group2]), ALL('Country Key Table'[CustomerCompany]))
+			)
+			
+			```
+		displayFolder: Flexible Ageing Definition
+		lineageTag: cbe83084-293a-4de4-a8df-54ec41796cc1
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Receivables' = ```
+			
+			CALCULATE([Receivables Scaled], ALL('Ageing_AR_AP Receivables'[Group2]), ALL('Country Key Table'[CustomerCompany]))
+			
+			```
+		displayFolder: Base
+		lineageTag: 5b69e738-8c60-4fea-b6d1-27bebde0b53d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Working Capital' = 0
+		formatString: #,0;-#,0;-
+		displayFolder: Base
+		lineageTag: d1424d4c-a896-414e-b3e8-22221db17f4e
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Working Capital YoY' = "N/A"
+		formatString: "  (+#,0% YoY);(-#,0% YoY);(#,0% YoY)"
+		displayFolder: YoY
+		lineageTag: e3b166dc-1798-44c7-b267-c749b4e279d7
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'Aged Receivables % of WC' = "-"
+		displayFolder: Base
+		lineageTag: 4e2c47ca-e003-44dc-bdfe-e347289db3cc
+
+	measure 'Due Rec % of WC YoY' = "N/A"
+		displayFolder: YoY
+		lineageTag: d46751ec-4b50-48a5-8729-8d7c4b75bdc0
+
+	measure 'Due Receivables Previous Year' =
+			
+			VAR _KEYDATE = SELECTEDVALUE(ar_line_items_vw[Key_Date])
+			//VAR _FILTERDATE = DATE(YEAR(_KEYDATE), MONTH(_KEYDATE), DAY(_KEYDATE) -1) //EDATE(_KEYDATE, -12)
+			VAR _FILTERDATE = EOMONTH(_KEYDATE, -12)
+			VAR _PY= CALCULATE([Aged Receivables], ar_line_items_vw[Key_Date] = _FILTERDATE, ALL(ar_line_items_vw))
+			
+			RETURN
+			_PY
+		formatString: #,0
+		displayFolder: YoY
+		lineageTag: b19ef2b9-de14-494a-8b80-f420f5bf1592
+
+	measure 'Due Receivables PY' = ```
+			
+			// VAR _AGE = [Due Tag Value] 
+			// //selected keydate from keydate table
+			// VAR _KEYDATESELECTION = EOMONTH(SELECTEDVALUE(KeyDatesTable[Key_Date]), -12)
+			// //get month of selected keydate
+			// VAR _KEYDATEMONTH = SELECTEDVALUE(KeyDatesTable[Date Index 2])
+			// //get month of selected keydate from slicer
+			// VAR _KEYDATEMONTHSELECTION = DATE(YEAR(SELECTEDVALUE(ar_line_items_vw[Key_Date])), MONTH(SELECTEDVALUE(ar_line_items_vw[Key_Date])), 1)
+			// //get index of selected keydate from slicer -- latest keydate is 1, lastdate is 1+n
+			// VAR _DATEINDEX = SELECTEDVALUE(ar_line_items_vw[KeyDate Index])
+			// //get last 14 days index
+			// VAR _DATEINDEXL14 = SELECTEDVALUE(ar_line_items_vw[KeyDate Index]) + 13 //_DATEINDEX + 13
+			
+			// //get index of keydate from keydate table
+			// VAR _KEYDATEINDEX = SELECTEDVALUE(KeyDatesTable[DateIndex])
+			// VAR _KEYDATEINDEX2 = SELECTEDVALUE(KeyDatesTable[Date Index 2])
+			
+			// //usual calculation of value
+			// VAR _OUT = CALCULATE([Receivables Scaled], ar_line_items_vw[Receivables_ageing] > _AGE, ar_line_items_vw[Key_Date] = _KEYDATESELECTION, ALL(ar_line_items_vw[Key_Date 2]))
+			// //for special monthly calculation
+			// // VAR _OUT2 = CALCULATE([Receivables Scaled], ar_line_items_vw[Receivables_ageing] > _AGE, ar_line_items_vw[KeyDate Index] = _DATEINDEX, ALL(KeyDatesTable))
+			// VAR _OUT2 = CALCULATE([Receivables Scaled], ar_line_items_vw[Receivables_ageing] > _AGE, ar_line_items_vw[Key_Date] = _KEYDATESELECTION, ALL(KeyDatesTable))
+			
+			// //get selection if daily or monthly toggle
+			// VAR _TRENDVIEWSELECT = SELECTEDVALUE(ExecTrendView[Toggle], "ALL")
+			// RETURN
+			
+			// //return takes into account if the latest key date selected from the slicer is the latest available month key date
+			// //if keydate selected is the latest month, the user can switch betweeen daily, which shows the daily trend of keydates, and monthly, which shows the monthly trend of key dates but only considering the latest key date of the current month
+			// SWITCH(TRUE(),
+			//     _TRENDVIEWSELECT = "Daily",
+			//         IF(_KEYDATEINDEX <= _DATEINDEXL14 && _KEYDATEINDEX >= _DATEINDEX, 
+			//             _OUT, 
+			//             BLANK()
+			//         ),
+			//     _TRENDVIEWSELECT = "Monthly",
+			//         SWITCH(TRUE(),
+			//             _KEYDATEMONTH = _KEYDATEMONTHSELECTION, _OUT2,
+			//             _KEYDATEMONTH <> _KEYDATEMONTHSELECTION, _OUT,
+			//             BLANK()
+			//             ),
+			//     _TRENDVIEWSELECT = "All",
+			//         IF(_KEYDATEINDEX <= _DATEINDEXL14 && _KEYDATEINDEX >= _DATEINDEX, 
+			//         _OUT, 
+			//         BLANK()
+			//     )
+			// )
+			
+			
+			
+			VAR _TOGGLE = SELECTEDVALUE(ExecTrendView[Toggle], "Monthly")
+			
+			VAR _KD_ALL = CALCULATE( MAX( ar_line_items_vw[Key_Date] ), ALL( ar_line_items_vw ) )
+			VAR _KD = CALCULATE( MAX( ar_line_items_vw[Key_Date] ) )
+			VAR _KD_LatestMonth = CALCULATE( MAX( ar_line_items_vw[Key_Month_Date] ), ALL( ar_line_items_vw ) )
+			
+			VAR _KD_LMPD =  -- get condition to check if the key date is the latest date of the latest MONTH but not the latest DAY
+			    OR(
+			        _KD_ALL = _KD, -- latest date overall
+			        _KD_LatestMonth > _KD -- previous months
+			    )
+			
+			/* For Month model
+			    - if on the latest date overall use _KD
+			    - if in the same month as the latest overall date but not the max day, BLANK
+			    - otherwise keep the current context date and use _KD
+			*/
+			
+			VAR _KDMonthly = 
+			    IF( _KD_LMPD, _KD, BLANK())
+			
+			VAR _VAL = CALCULATE( [Aged Receivables], DATEADD(ar_line_items_vw[Key_Month_Date], -12, MONTH), ALL(ar_line_items_vw[Key_Date]))
+			
+			RETURN
+			SWITCH(_TOGGLE,
+			    "Monthly", IF(ISBLANK(_KDMonthly), BLANK(), _VAL),
+			    "Daily", _VAL
+			)
+			```
+		displayFolder: YoY
+		lineageTag: 31e4f12b-62a6-4e2d-a1e4-e688c7c8c395
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Due Receivables PY-1' = ```
+			
+			// VAR _AGE = [Due Tag Value] 
+			// //selected keydate from keydate table
+			// VAR _KEYDATESELECTION = EOMONTH(SELECTEDVALUE(KeyDatesTable[Key_Date]), -24)
+			// //get month of selected keydate
+			// VAR _KEYDATEMONTH = SELECTEDVALUE(KeyDatesTable[Date Index 2])
+			// //get month of selected keydate from slicer
+			// VAR _KEYDATEMONTHSELECTION = DATE(YEAR(SELECTEDVALUE(ar_line_items_vw[Key_Date])), MONTH(SELECTEDVALUE(ar_line_items_vw[Key_Date])), 1)
+			// //get index of selected keydate from slicer -- latest keydate is 1, lastdate is 1+n
+			// VAR _DATEINDEX = SELECTEDVALUE(ar_line_items_vw[KeyDate Index])
+			// //get last 14 days index
+			// VAR _DATEINDEXL14 = SELECTEDVALUE(ar_line_items_vw[KeyDate Index]) + 25 //_DATEINDEX + 13
+			
+			// //get index of keydate from keydate table
+			// VAR _KEYDATEINDEX = SELECTEDVALUE(KeyDatesTable[DateIndex])
+			// VAR _KEYDATEINDEX2 = SELECTEDVALUE(KeyDatesTable[Date Index 2])
+			
+			// //usual calculation of value
+			// VAR _OUT = CALCULATE([Receivables Scaled], ar_line_items_vw[Receivables_ageing] > _AGE, ar_line_items_vw[Key_Date] = _KEYDATESELECTION, ALL(ar_line_items_vw[Key_Date 2]))
+			// //for special monthly calculation
+			// // VAR _OUT2 = CALCULATE([Receivables Scaled], ar_line_items_vw[Receivables_ageing] > _AGE, ar_line_items_vw[KeyDate Index] = _DATEINDEX, ALL(KeyDatesTable))
+			// VAR _OUT2 = CALCULATE([Receivables Scaled], ar_line_items_vw[Receivables_ageing] > _AGE, ar_line_items_vw[Key_Date] = _KEYDATESELECTION, ALL(KeyDatesTable))
+			
+			// //get selection if daily or monthly toggle
+			// VAR _TRENDVIEWSELECT = SELECTEDVALUE(ExecTrendView[Toggle], "ALL")
+			// RETURN
+			
+			// //return takes into account if the latest key date selected from the slicer is the latest available month key date
+			// //if keydate selected is the latest month, the user can switch betweeen daily, which shows the daily trend of keydates, and monthly, which shows the monthly trend of key dates but only considering the latest key date of the current month
+			// SWITCH(TRUE(),
+			//     _TRENDVIEWSELECT = "Daily",
+			//         IF(_KEYDATEINDEX <= _DATEINDEXL14 && _KEYDATEINDEX >= _DATEINDEX, 
+			//             _OUT, 
+			//             BLANK()
+			//         ),
+			//     _TRENDVIEWSELECT = "Monthly",
+			//         SWITCH(TRUE(),
+			//             _KEYDATEMONTH = _KEYDATEMONTHSELECTION, _OUT2,
+			//             _KEYDATEMONTH <> _KEYDATEMONTHSELECTION, _OUT,
+			//             BLANK()
+			//             ),
+			//     _TRENDVIEWSELECT = "All",
+			//         IF(_KEYDATEINDEX <= _DATEINDEXL14 && _KEYDATEINDEX >= _DATEINDEX, 
+			//         _OUT, 
+			//         BLANK()
+			//     )
+			// )
+			
+			
+			VAR _TOGGLE = SELECTEDVALUE(ExecTrendView[Toggle], "Monthly")
+			
+			VAR _KD_ALL = CALCULATE( MAX( ar_line_items_vw[Key_Date] ), ALL( ar_line_items_vw ) )
+			VAR _KD = CALCULATE( MAX( ar_line_items_vw[Key_Date] ) )
+			VAR _KD_LatestMonth = CALCULATE( MAX( ar_line_items_vw[Key_Month_Date] ), ALL( ar_line_items_vw ) )
+			
+			VAR _KD_LMPD =  -- get condition to check if the key date is the latest date of the latest MONTH but not the latest DAY
+			    OR(
+			        _KD_ALL = _KD, -- latest date overall
+			        _KD_LatestMonth > _KD -- previous months
+			    )
+			
+			/* For Month model
+			    - if on the latest date overall use _KD
+			    - if in the same month as the latest overall date but not the max day, BLANK
+			    - otherwise keep the current context date and use _KD
+			*/
+			
+			VAR _KDMonthly = 
+			    IF( _KD_LMPD, _KD, BLANK())
+			
+			VAR _VAL = CALCULATE( [Aged Receivables], DATEADD(ar_line_items_vw[Key_Month_Date], -24, MONTH), ALL(ar_line_items_vw[Key_Date]))
+			
+			RETURN
+			SWITCH(_TOGGLE,
+			    "Monthly", IF(ISBLANK(_KDMonthly), BLANK(), _VAL),
+			    "Daily", _VAL
+			)
+			
+			
+			```
+		displayFolder: YoY
+		lineageTag: 15f8aac8-84da-4a24-b9c4-73b7c04f90a9
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'User Principal' = USERPRINCIPALNAME()
+		displayFolder: ZZ_Others
+		lineageTag: c22e1536-ab50-4a90-a999-eafc800f15ee
+
+	measure 'Amount Outstanding_ECL' =
+			
+			
+			CALCULATE(SUM(ecl_repayment_profile_vw[Amount Outstanding]))
+		formatString: #,0
+		displayFolder: ECL
+		lineageTag: c3f672f8-9ebe-402d-afd7-a5161b898683
+
+	measure 'Amount Received_ECL' =
+			
+			
+			CALCULATE(SUM(ecl_repayment_profile_vw[Amount Received]))
+		displayFolder: ECL
+		lineageTag: b842a06a-286b-482f-9a56-b16f387b772c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Bad Debts' =
+			
+			COALESCE(
+			    CALCULATE(
+			        ABS(SUM(ecl_bad_debts_vw[Bad Debts]))
+			    ),
+			    0
+			)
+		formatString: #,0.00
+		displayFolder: ECL
+		lineageTag: d5be2a72-0d2a-4d46-a109-bb7e07c5f460
+
+	measure 'Balances Outstanding' =
+			
+			
+			CALCULATE(SUM(ecl_repayment_profile_vw[Sales]))
+		displayFolder: ECL
+		lineageTag: 7cfaeb43-9216-4e88-b5cf-cc49e270ed59
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Credit Loss Experience' =
+			
+			
+			VAR _CONDITION = [Balances Outstanding] =  BLANK()
+			RETURN
+			
+			IF(
+			    _CONDITION,
+			    BLANK(),
+			    [Bad Debts]
+			)
+		displayFolder: ECL
+		lineageTag: ea028e93-af50-4430-a188-24330eacc0c6
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Credit Loss Experience * Risk' =
+			
+			
+			ROUND([Credit Loss Experience] * (1 + DIVIDE([ECL_Risk Value],100,0)), 0)
+		formatString: #,0
+		displayFolder: ECL
+		lineageTag: 77c55aa3-18c3-44aa-8789-cd5878dc213d
+
+	measure 'Sales that reach the age group' =
+			
+			
+			VAR _IsBadDebts =
+			    SELECTEDVALUE('ECL Group'[ECL Index]) = 6
+			
+			VAR _IsDetailLevel =
+			    ISINSCOPE('ecl_repayment_profile_vw'[Customer Name])
+			        || ISINSCOPE('ecl_repayment_profile_vw'[InvoiceNumber])
+			
+			VAR _Sales =
+			    CALCULATE(SUM(ecl_repayment_profile_vw[Sales]))
+			
+			RETURN
+			SWITCH (
+			    TRUE (),
+			    _IsBadDebts && _IsDetailLevel, BLANK (),     -- Hide Customer & Invoice rows for Bad Debts age
+			    _IsBadDebts, [Bad Debts],                    -- Show Bad Debts value at Age level
+			    _Sales                                       -- Normal behavior for other age buckets
+			)
+			
+			
+			/// version 2 ///
+			
+			// VAR IsCustomerLevel =
+			//     ISINSCOPE ('ecl_repayment_profile_vw'[Customer Name])
+			
+			// VAR IsHiddenCategory =
+			//     MAX ('ECL Group'[ECL_Group]) = "Amounts written off (never paid)"
+			
+			// VAR BaseValue =
+			//     IF (
+			//         MAX ('ECL Group'[ECL Index]) = 6,
+			//         [Bad Debts],
+			//         CALCULATE (SUM(ecl_repayment_profile_vw[Sales]))
+			//     )
+			
+			// RETURN
+			//     IF (
+			//         IsHiddenCategory
+			//             && IsCustomerLevel,
+			//         BLANK(),
+			//         BaseValue
+			//     )
+			
+			
+			/// version 1 with Customer Name for Amounts written off (never paid) ///
+			
+			// VAR _OUT = CALCULATE(SUM(ecl_repayment_profile_vw[Sales]))
+			// VAR _BADDEBTS = SELECTEDVALUE('ECL Group'[ECL Index]) = 6 //amounts written off, refer to ecl group table
+			// RETURN
+			// IF(_BADDEBTS, [Bad Debts], _OUT)
+		displayFolder: ECL
+		lineageTag: 30744be6-bc22-4f13-bc37-77e620266d65
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Sales Issued' = CALCULATE(SUM(ecl_credit_sales_vw[Sales]))
+		formatString: #,0.00
+		displayFolder: ECL
+		lineageTag: 7930e91a-9b03-4841-a5c6-63075b7eaa6a
+
+	measure 'Historical Loss Rate Increased (%)_ECL' =
+			
+			VAR _IsInvoiceLevel = ISINSCOPE('ecl_repayment_profile_vw'[InvoiceNumber])
+			VAR _NUM = [Credit Loss Experience * Risk]
+			VAR _DEN = [Sales that reach the age group]
+			
+			RETURN
+			IF(_IsInvoiceLevel, BLANK(), ROUND(DIVIDE(_NUM, _DEN, BLANK()),4))
+			
+			
+			/// version 1 ///
+			
+			// VAR _NUM = [Credit Loss Experience * Risk]
+			// VAR _DEN = [Sales that reach the age group]
+			
+			// RETURN
+			// ROUND(DIVIDE(_NUM, _DEN, BLANK()), 4)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: ECL
+		lineageTag: f54d9808-a057-4174-ac40-ed5b60561f60
+
+	measure 'Expected credit loss allowance_ECL' =
+			
+			// ROUND(
+			//     SUMX(VALUES('Ageing AR_AP 2'[Group]), [Amount Received by GL_ACCOUNT] * [Historical Loss Rate Increased (%)]),
+			//     0
+			// )
+			
+			[Receivables Scaled ECL] * [Historical Loss Rate Increased (%)_ECL]
+		formatString: #,0
+		displayFolder: ECL
+		lineageTag: d34c3508-1157-4ceb-ad00-d815ea243b90
+
+	measure '_Hide Customer ''0/null''' =
+			
+			
+			VAR _IsBelowAge =
+			    ISINSCOPE('ecl_repayment_profile_vw'[Customer Name])
+			        || ISINSCOPE('ecl_repayment_profile_vw'[InvoiceNumber])
+			
+			VAR _HasValue =
+			    NOT (
+			        COALESCE([Sales that reach the age group], 0) = 0 &&
+			        COALESCE([Amount Received_ECL], 0) = 0 &&
+			        COALESCE([Amount Outstanding_ECL], 0) = 0 &&
+			        COALESCE([Balances Outstanding], 0) = 0 &&
+			        COALESCE([Credit Loss Experience], 0) = 0 &&
+			        COALESCE([Historical Loss Rate (%)_ECL], 0) = 0 &&
+			        COALESCE([Credit Loss Experience * Risk], 0) = 0 &&
+			        COALESCE([Historical Loss Rate Increased (%)_ECL], 0) = 0
+			    )
+			
+			VAR _IsBadDebtsAge =
+			    SELECTEDVALUE('ECL Group'[ECL Index]) = 6   -- Amounts written off
+			
+			RETURN
+			SWITCH(
+			    TRUE(),
+			    NOT _IsBelowAge, 1,                         -- Age level → always visible
+			    _IsBadDebtsAge, 1,                          -- Always show Age row for Bad Debts
+			    _HasValue, 1,                               -- Customer/Invoice with values → visible
+			    BLANK()                                     -- Customer/Invoice with all zeros → hidden
+			)
+			
+			
+			/// version 1 ///
+			
+			// VAR _IsBelowAge =
+			//     ISINSCOPE ('ecl_repayment_profile_vw'[Customer Name])
+			//         || ISINSCOPE ('ecl_repayment_profile_vw'[InvoiceNumber])
+			
+			// VAR _HasValue =
+			//     NOT (
+			//         COALESCE ( [Sales that reach the age group], 0 ) = 0 &&
+			//         COALESCE ( [Amount Received_ECL], 0 ) = 0 &&
+			//         COALESCE ( [Amount Outstanding_ECL], 0 ) = 0 &&
+			//         COALESCE ( [Balances Outstanding], 0 ) = 0 &&
+			//         COALESCE ( [Credit Loss Experience], 0 ) = 0 &&
+			//         COALESCE ( [Historical Loss Rate (%)_ECL], 0 ) = 0 &&
+			//         COALESCE ( [Credit Loss Experience * Risk], 0 ) = 0 &&
+			//         COALESCE ( [Historical Loss Rate Increased (%)_ECL], 0 ) = 0
+			//     )
+			
+			// RETURN
+			// SWITCH (
+			//     TRUE (),
+			//     NOT _IsBelowAge, 1,          -- Age level → always visible
+			//     _HasValue, 1,                -- Customer / Invoice with values → visible
+			//     BLANK ()                     -- Customer / Invoice with all zeros → hidden
+			// )
+		formatString: 0
+		displayFolder: ECL
+		lineageTag: d84d4017-045b-4f80-b84b-a7b12d610b8c
+
+	measure '_Hide Customer & Inv ''0/null''' =
+			
+			
+			VAR _IsBelowAge =
+			    ISINSCOPE('ar_line_items_vw'[Customer Desc])
+			        || ISINSCOPE('ar_line_items_vw'[InvoiceNo (ECL)])
+			
+			VAR _HasValue =
+			    NOT (
+			        COALESCE([Receivables Scaled], 0) = 0 &&
+			        COALESCE([Historical Loss Rate Increased (%)_ECL], 0) = 0 &&
+			        COALESCE([Expected credit loss allowance_ECL], 0) = 0
+			    )
+			
+			RETURN
+			SWITCH(
+			    TRUE(),
+			    NOT _IsBelowAge, 1,                         -- Age level → always visible
+			    _HasValue, 1,                               -- Customer/Invoice with values → visible
+			    BLANK()                                     -- Customer/Invoice with all zeros → hidden
+			)
+		formatString: 0
+		displayFolder: ECL
+		lineageTag: 6700c798-cf04-4d7d-a0e2-123c1d9716ed
+
+	measure 'Provision in Balance Sheet' =
+			
+			COALESCE(
+			    CALCULATE(
+			        ABS(SUM(ecl_current_provision_vw[Current provision in the balance sheet]))
+			    ),
+			    0
+			)
+		formatString: #,0.00
+		displayFolder: ECL
+		lineageTag: 4ca06d92-380d-46a2-95de-084241976649
+
+	measure 'Historical Loss Rate (%)_ECL' =
+			
+			VAR _IsInvoiceLevel = ISINSCOPE('ecl_repayment_profile_vw'[InvoiceNumber])
+			VAR _NUM = [Credit Loss Experience]
+			VAR _DEN = [Sales that reach the age group]
+			
+			RETURN
+			IF(_IsInvoiceLevel, BLANK(), ROUND(DIVIDE(_NUM, _DEN, BLANK()),4))
+			
+			
+			/// version 1 ///
+			
+			// VAR _NUM = [Credit Loss Experience]
+			// VAR _DEN = [Sales that reach the age group]
+			
+			// RETURN
+			// ROUND(DIVIDE(_NUM, _DEN, BLANK()),4)
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: ECL
+		lineageTag: 17df6fed-13ca-4b93-9bb3-7176ede8333b
+
+	measure 'ECL Outstanding' = ```
+			
+			VAR _CURRENCY = SELECTEDVALUE('Currency ECL'[Currency])
+			VAR _GBP = SUMX(ecl_repayment_profile_vw,ecl_repayment_profile_vw[Amount in GBP Outstanding])
+			VAR _LC = SUMX(ecl_repayment_profile_vw,ecl_repayment_profile_vw[Amount Outstanding])
+			VAR _EUR = SUMX(ecl_repayment_profile_vw,ecl_repayment_profile_vw[Amount in Euro Outstanding])
+			//VAR _USD = SUMX(ar_line_items_vw, (ar_line_items_vw[Amount in USD]))
+			VAR _OUT =
+			SWITCH(_CURRENCY,
+			    "GBP", _GBP,
+			    "LC", _LC, 
+			    "EUR", _EUR
+			 
+			)
+			
+			RETURN
+			_OUT
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			// ECL test = 
+			// VAR _CURRENCY = SELECTEDVALUE('Currency ECL'[Currency])
+			// VAR _GBP = SUMX(ecl_repayment_profile_vw,ecl_repayment_profile_vw[Amount in GBP])
+			// VAR _LC = SUMX(ar_line_items_vw, (ar_line_items_vw[AmountinLC]))
+			// VAR _EUR = SUMX(ecl_repayment_profile_vw,ecl_repayment_profile_vw[Amount in Euro])
+			// //VAR _USD = SUMX(ar_line_items_vw, (ar_line_items_vw[Amount in USD]))
+			// VAR _OUT =
+			// SWITCH(_CURRENCY,
+			//     "GBP", _GBP, //CALCULATE(SUM(emea_ar_line_items_vw[Amount in GBP])),
+			//     "LC", _LC, //CALCULATE(SUM(emea_ar_line_items_vw[AmountinLC])),
+			//     "EUR", _EUR
+			//     // "USD", _USD, //_GBP * LOOKUPVALUE(rates_cube[S_SDATA], rates_cube[CurrencyKey], "USD"),
+			//     // "EUR", _GBP * LOOKUPVALUE(rates_cube[S_SDATA], rates_cube[CurrencyKey], "EUR")
+			// )
+			
+			// RETURN
+			// _OUT
+			```
+		formatString: #,0.00
+		displayFolder: ECL
+		lineageTag: b52eef62-9a6c-4191-b407-853de67db016
+
+	measure 'ECL Recieved' = ```
+			
+			VAR _CURRENCY = SELECTEDVALUE('Currency ECL'[Currency])
+			VAR _GBP = SUMX(ecl_repayment_profile_vw,ecl_repayment_profile_vw[Amount in GBP Recieved])
+			VAR _LC = SUMX(ecl_repayment_profile_vw,ecl_repayment_profile_vw[Amount Received])
+			VAR _EUR = SUMX(ecl_repayment_profile_vw,ecl_repayment_profile_vw[Amount in Euro Recieved])
+			//VAR _USD = SUMX(ar_line_items_vw, (ar_line_items_vw[Amount in USD]))
+			VAR _OUT =
+			SWITCH(_CURRENCY,
+			    "GBP", _GBP,
+			    "LC", _LC, 
+			    "EUR", _EUR
+			 
+			)
+			
+			RETURN
+			_OUT
+			```
+		formatString: #,0.00
+		displayFolder: ECL
+		lineageTag: cfc9b2cd-c2a5-42d2-b22b-8a1bcdc6c777
+
+	measure 'ECL Sales' = ```
+			
+			VAR _CURRENCY = SELECTEDVALUE('Currency ECL'[Currency])
+			VAR _GBP = SUMX(ecl_repayment_profile_vw,ecl_repayment_profile_vw[Amount in GBP Sales])
+			VAR _LC = SUMX(ecl_repayment_profile_vw,ecl_repayment_profile_vw[Sales])
+			VAR _EUR = SUMX(ecl_repayment_profile_vw,ecl_repayment_profile_vw[Amount in Euro Sales])
+			//VAR _USD = SUMX(ar_line_items_vw, (ar_line_items_vw[Amount in USD]))
+			VAR _OUT =
+			SWITCH(_CURRENCY,
+			    "GBP", _GBP,
+			    "LC", _LC, 
+			    "EUR", _EUR
+			 
+			)
+			
+			RETURN
+			_OUT
+			```
+		formatString: #,0.00
+		displayFolder: ECL
+		lineageTag: 725f43b1-def2-4a2e-8056-6bf6df4df408
+
+	measure 'Receivables Base ECL' = ```
+			
+			VAR _CURRENCY = SELECTEDVALUE('Currency ECL'[Currency])
+			VAR _GBP = SUMX(ar_line_items_vw, (ar_line_items_vw[Amount in GBP]))
+			VAR _LC = SUMX(ar_line_items_vw, (ar_line_items_vw[AmountinLC]))
+			VAR _EUR = [Amount EUR]
+			VAR _DC = SUMX(ar_line_items_vw, ar_line_items_vw[AmountinDC])
+			//VAR _USD = SUMX(ar_line_items_vw, (ar_line_items_vw[Amount in USD]))
+			VAR _OUT =
+			SWITCH(_CURRENCY,
+			    "GBP", _GBP, //CALCULATE(SUM(emea_ar_line_items_vw[Amount in GBP])),
+			    "LC", _LC, //CALCULATE(SUM(emea_ar_line_items_vw[AmountinLC])),
+			    "DC", _DC,
+			    "EUR", _EUR
+			    // "USD", _USD, //_GBP * LOOKUPVALUE(rates_cube[S_SDATA], rates_cube[CurrencyKey], "USD"),
+			    // "EUR", _GBP * LOOKUPVALUE(rates_cube[S_SDATA], rates_cube[CurrencyKey], "EUR")
+			)
+			
+			RETURN
+			_OUT
+			
+			// Receivables Base ECL = 
+			// VAR _CURRENCY = SELECTEDVALUE('Currency ECL'[Currency])
+			// VAR _GBP = SUMX(ar_line_items_vw, (ar_line_items_vw[Amount in GBP]))
+			// VAR _LC = SUMX(ar_line_items_vw, (ar_line_items_vw[AmountinLC]))
+			// VAR _EUR = [Amount EUR]
+			// VAR _DC = SUMX(ar_line_items_vw, ar_line_items_vw[AmountinDC])
+			// //VAR _USD = SUMX(ar_line_items_vw, (ar_line_items_vw[Amount in USD]))
+			// VAR _OUT =
+			// SWITCH(_CURRENCY,
+			//     "GBP", _GBP, //CALCULATE(SUM(emea_ar_line_items_vw[Amount in GBP])),
+			//     "LC", _LC, //CALCULATE(SUM(emea_ar_line_items_vw[AmountinLC])),
+			//     "DC", _DC,
+			//     "EUR", _EUR
+			//     // "USD", _USD, //_GBP * LOOKUPVALUE(rates_cube[S_SDATA], rates_cube[CurrencyKey], "USD"),
+			//     // "EUR", _GBP * LOOKUPVALUE(rates_cube[S_SDATA], rates_cube[CurrencyKey], "EUR")
+			// )
+			
+			// RETURN
+			// _OUT
+			```
+		displayFolder: Base
+		lineageTag: d96e72ba-7d55-46be-b6ec-f96c7112f0f3
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Receivables Scaled ECL' =
+			
+			VAR _SCALE = SELECTEDVALUE(Scale[Factor])
+			RETURN
+			DIVIDE([Receivables Base ECL], _SCALE)
+		formatString: #,0.00
+		displayFolder: Base
+		lineageTag: 1aebd843-231c-486b-8691-c32d343d092e
+
+	partition 'Base Calculations' = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Changed Type",{"Column1"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

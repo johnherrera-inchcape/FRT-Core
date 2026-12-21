@@ -1,0 +1,57 @@
+table 'Ageing Profile'
+	lineageTag: 2eafb868-dee6-4385-a4a8-5d6cfd0e61db
+
+	measure 'Profile Ageing' = ```
+			
+			VAR _GROUP = SELECTEDVALUE('Ageing Profile'[Measure])
+			VAR _NUM = CALCULATE([Balance])
+			VAR _DEN = CALCULATE([Balance], ALL('Ageing_AR_AP Receivables'))
+			
+			RETURN
+			IF(_GROUP = "YTD", 
+			    FORMAT(CALCULATE([Balance YTD], ALL('Ageing Profile')), "#,0"),
+			    // FORMAT([Balance YTD], "#,0"),
+			    FORMAT(DIVIDE(_NUM, _DEN, BLANK()), "#,0%")
+			)
+			```
+		lineageTag: 35c8909c-cd57-4cfa-bfbd-0f900a3c67f6
+
+	column Key
+		dataType: string
+		lineageTag: 9500757f-afe8-49b9-b2fc-3a1df28becd4
+		summarizeBy: none
+		sourceColumn: Key
+
+		annotation SummarizationSetBy = Automatic
+
+	column Index
+		dataType: string
+		lineageTag: a13c0563-9130-4285-aa59-729ec92ea4a4
+		summarizeBy: none
+		sourceColumn: Index
+
+		annotation SummarizationSetBy = Automatic
+
+	column Measure
+		dataType: string
+		lineageTag: 277d8be0-bc56-4960-899b-2e29755d6359
+		summarizeBy: none
+		sourceColumn: Measure
+		sortByColumn: Index
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Ageing Profile' = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WigxxUdJRMgRiECtWJ1rJMT01Bcg1AWIQU0EjptTAwDjV0lATIl2iEJRZnA2UNQapgPAUNIwNdS0NICrcilKLM4ByRkAMZitoGOgagyRjAQ==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Key = _t, Index = _t, Measure = _t])
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,115 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-PH
+	dataAccessOptions
+		fastCombine
+		legacyRedirects
+		returnErrorValuesAsNull
+
+queryGroup 'AR Tables'
+
+	annotation PBI_QueryGroupOrder = 0
+
+queryGroup 'Monthly Tables'
+
+	annotation PBI_QueryGroupOrder = 2
+
+queryGroup 'Supplemental Tables'
+
+	annotation PBI_QueryGroupOrder = 4
+
+queryGroup 'Need to filter'
+
+	annotation PBI_QueryGroupOrder = 1
+
+queryGroup ECL
+
+	annotation PBI_QueryGroupOrder = 4
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["ar_line_items_vw","Intercompany Cond","Ageing_AR_AP Receivables","Base Calculations","Age Grouping Measures","Headers","Titles and Tooltips","Ageing AR_AP 2","Currency","Ageing_AR_AP Payment","DateKey","Invoked Function","Refresh Date","ar_monthly_sales","RangeStart","RangeEnd","ar_line_items_vw_Countries","apac_amd_v2","rates_cube","AccountData","Customer-Info","Country Key Table","01_Monthly_Sales_Measures","KPI Cards","global_BUs","Currency Conversion","Country_Continent","knkk","New Hiearachy","SpecialGLIndicator","Scale","ExecTrendView","_APAC","_EMEA","_LATAM","Max_Key_Date","Max_Key_Date_6_Months_Ago","cca_mapping","Annual Rates","Payment_History","Company_Code_Credit_Notes","Ageing Profile","AdditionalCCA","ar_line_items_vw_Countries2","stg_fi_business_unit_code_description","AccessList","ECL Group","ecl_credit_sales_vw","ecl_bad_debts_vw","ecl_repayment_profile_vw","ecl_current_provision_vw","Catalog: Reporting","Indo JLM: reporting_dev","New GL Account (APAC: development)","NEW GL Account v2","Estonia Missing Invoice No","Currency ECL","ECL AR Group","rates_cube_vw"]
+
+annotation __TEdtr = 1
+
+annotation PBI_ProTooling = ["MCP-PBIModeling"]
+
+ref table ar_line_items_vw
+ref table 'Ageing_AR_AP Receivables'
+ref table 'Base Calculations'
+ref table 'Age Grouping Measures'
+ref table Headers
+ref table 'Titles and Tooltips'
+ref table Calendar
+ref table 'Country Key Table'
+ref table 'BRCC Hierarchy'
+ref table 'Ageing AR_AP 2'
+ref table Forecast
+ref table Currency
+ref table 'Ageing_AR_AP Payment'
+ref table Region_Country_Key_Table
+ref table RangeStart
+ref table RangeEnd
+ref table 'Invoked Function'
+ref table 'Refresh Date'
+ref table ar_monthly_sales
+ref table 01_Monthly_Sales_Measures
+ref table Country_Continent
+ref table 'KPI Cards'
+ref table Top10Customers
+ref table 'Currency Conversion'
+ref table global_BUs
+ref table AccountData
+ref table knkk
+ref table Customer-Info
+ref table 'New Hiearachy'
+ref table 'Customer Info Toggle'
+ref table SpecialGLIndicator
+ref table KeyDatesTable
+ref table Scale
+ref table ExecTrendView
+ref table Parameter
+ref table GLDEsc
+ref table 'Intercompany Cond'
+ref table rates_cube
+ref table 'BRCC 2 Hierarchy'
+ref table Max_Key_Date
+ref table cca_mapping
+ref table Payment_History
+ref table Company_Code_Credit_Notes
+ref table Max_Key_Date_6_Months_Ago
+ref table 'Annual Rates'
+ref table 'Ageing Profile'
+ref table AdditionalCCA
+ref table ar_line_items_vw_Countries
+ref table 'Due Tag'
+ref table KPIs
+ref table ar_line_items_vw_Countries2
+ref table stg_fi_business_unit_code_description
+ref table apac_amd_v2
+ref table AccessList
+ref table Industry
+ref table PII_Customer_Desc
+ref table TEST2
+ref table ecl_credit_sales_vw
+ref table ecl_bad_debts_vw
+ref table ecl_repayment_profile_vw
+ref table 'ECL Group'
+ref table ECL_Risk
+ref table ecl_current_provision_vw
+ref table 'Currency ECL'
+ref table 'ECL AR Group'
+ref table rates_cube_vw
+
+ref role RLS
+ref role RLS_OLS
+ref role 'All Access'
+
+ref perspective 'Aged Receivables per Customer'
+ref perspective 'Credit Limit per Customer'
+ref perspective Details
+ref perspective 'Exec Summary'
+
+ref cultureInfo en-US
+

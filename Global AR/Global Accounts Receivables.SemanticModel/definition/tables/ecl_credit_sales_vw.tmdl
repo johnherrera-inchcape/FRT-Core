@@ -1,0 +1,107 @@
+table ecl_credit_sales_vw
+	lineageTag: b2f5de66-c241-4af0-a1b8-929d4ed09e6b
+
+	column CustomerCode
+		dataType: string
+		lineageTag: 14542abd-2253-4cce-85c9-4c538e1e7714
+		summarizeBy: none
+		sourceColumn: CustomerCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column Aging
+		dataType: string
+		lineageTag: 4c825b8d-1bc8-4341-a0fe-f57c2bbad0dd
+		summarizeBy: none
+		sourceColumn: Aging
+
+		annotation SummarizationSetBy = Automatic
+
+	column Sales
+		dataType: double
+		lineageTag: 4bba3b5a-f500-4038-aca2-4a2b731c4f56
+		summarizeBy: sum
+		sourceColumn: Sales
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ModifiedTimestamp
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 8be82ee9-d4e3-4ce7-b614-ee9bf6d60643
+		summarizeBy: none
+		sourceColumn: ModifiedTimestamp
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Posting Date From'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 04c04d80-966f-40fb-bf80-2cd46be38b2e
+		summarizeBy: none
+		sourceColumn: Posting Date From
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Posting Date To'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: c08fc90a-53c5-4551-b4f1-c16876b4d002
+		summarizeBy: none
+		sourceColumn: Posting Date To
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column CompanyCode
+		dataType: string
+		lineageTag: 75bebc9d-6049-4e6a-9811-48b29f4334c1
+		summarizeBy: none
+		sourceColumn: CompanyCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column CountryDesc
+		dataType: string
+		lineageTag: 98387010-6bea-40f8-aa69-701ea158a311
+		summarizeBy: none
+		sourceColumn: CountryDesc
+
+		annotation SummarizationSetBy = Automatic
+
+	partition ecl_credit_sales_vw = m
+		mode: import
+		queryGroup: ECL
+		source = ```
+				let
+				    Query = 
+				    "
+				 SELECT
+				
+				      lpad(CustomerCode, 10, 0) as CustomerCode,
+				      CompanyCode,
+				      MarketName as CountryDesc,
+				      AGING as Aging,
+				      SALES as Sales,
+				      ModifiedTimestamp,
+				      to_date(PSTNG_DATE_FROM, 'yyyyMMdd') as `Posting Date From`,
+				      to_date(PSTNG_DATE_TO, 'yyyyMMdd') as `Posting Date To`
+				
+				FROM
+				      reporting.emea_fi_reporting.ecl_credit_sales_vw
+				        
+				 ",    
+				    Source = Value.NativeQuery(Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog="reporting", Database=null, EnableAutomaticProxyDiscovery=null]){[Name="reporting_dev",Kind="Database"]}[Data], Query, null, [EnableFolding=true])
+				in
+				    Source
+				```
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

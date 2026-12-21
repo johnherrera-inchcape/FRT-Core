@@ -1,0 +1,65 @@
+/// Country and Continent Abbreviations
+table Country_Continent
+	isHidden
+	lineageTag: 28b0a323-358a-4e85-ae8c-1aec4600038c
+
+	column country
+		dataType: string
+		isHidden
+		lineageTag: 72a4faa3-ac27-41d0-b716-b6b506b1a4c0
+		summarizeBy: none
+		sourceColumn: country
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column continent
+		dataType: string
+		isHidden
+		lineageTag: 46325a05-e11d-4629-99d1-60e50c20f7d2
+		summarizeBy: none
+		sourceColumn: continent
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column abbreviation
+		dataType: string
+		isHidden
+		lineageTag: 1b0bec56-100f-4d93-a6bb-0bbd85116ea7
+		summarizeBy: none
+		sourceColumn: abbreviation
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Region
+		dataType: string
+		isHidden
+		lineageTag: ce470268-6c8d-4273-a79f-17a94c1625d5
+		summarizeBy: none
+		sourceColumn: Region
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Country_Continent = m
+		mode: import
+		queryGroup: 'Supplemental Tables'
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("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", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [country = _t, continent = _t, abbreviation = _t, Region = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"country", type text}, {"continent", type text}, {"abbreviation", type text}})
+				in
+				    #"Changed Type"
+
+	changedProperty = IsHidden
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

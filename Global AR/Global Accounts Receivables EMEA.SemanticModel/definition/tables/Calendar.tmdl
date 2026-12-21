@@ -1,0 +1,85 @@
+table Calendar
+	lineageTag: bcac1418-5213-448c-b88d-d5f151d86ed6
+
+	column Date
+		formatString: mm/dd/yyyy
+		lineageTag: f285d1aa-a58d-4716-82ff-6fe18ea7267e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column Year = YEAR('Calendar'[Date])
+		dataType: int64
+		formatString: 0
+		lineageTag: 20775fe7-0170-47e1-bb03-ab9cce18c5e3
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Index' = MONTH('Calendar'[Date])
+		formatString: 0
+		lineageTag: 20a2c06b-2cc8-4942-be19-69d4b11c0ee3
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Name' = FORMAT('Calendar'[Date], "mmm")
+		lineageTag: 367d7e25-53e2-4a32-9e1b-3041a72f9946
+		summarizeBy: none
+		sortByColumn: 'Month Index'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Year' = UPPER(FORMAT('Calendar'[Date], "MMM-YYYY"))
+		lineageTag: 9e975f0a-64cc-43d6-b528-7ffbcebc65e7
+		summarizeBy: none
+		sortByColumn: 'MonthYear Index'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'MonthYear Index' = ('Calendar'[Year] * 100) + 'Calendar'[Month Index]
+		formatString: 0
+		lineageTag: 30dac524-9221-46d7-bf77-2420de8dc396
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Lates Month Inidcator' =
+			
+			VAR _MONTHDATE = DATE('Calendar'[Year], 'Calendar'[Month Index], 1)
+			//VAR _TODAY = DATE(YEAR(TODAY()), MONTH(TODAY()), 1)
+			VAR _LATESTDATE = CALCULATE(LASTDATE(ar_line_items_vw[Document Date]), ALL(ar_line_items_vw))
+			VAR _TODAY = DATE(YEAR(_LATESTDATE), MONTH(_LATESTDATE), 1)
+			VAR _OUT = IF(_MONTHDATE > _TODAY, 0, 1)
+			
+			RETURN
+			_OUT
+		formatString: 0
+		lineageTag: 1ff016e1-1ed2-49e0-83fd-54eb5935b909
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Week Number' = WEEKNUM('Calendar'[Date], 21)
+		formatString: 0
+		lineageTag: fbae3073-c3a8-4f62-87e3-a90fc7e96c36
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Calendar = calculated
+		mode: import
+		source =
+				
+				VAR _FIRSTYEAR = CALCULATE(MIN(ar_line_items_vw[Posting Date 2]), ALL(ar_line_items_vw))
+				VAR _LASTYEAR = CALCULATE(MAX(ar_line_items_vw[Posting Date 2]), ALL(ar_line_items_vw))
+				
+				RETURN
+				CALENDAR(DATE(YEAR(_FIRSTYEAR), 1, 1), DATE(YEAR(_LASTYEAR), MONTH(_LASTYEAR), DAY(_LASTYEAR)))
+
+	annotation PBI_Id = b57a030c35d14c5ca9db409dab173db5
+

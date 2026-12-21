@@ -1,0 +1,215 @@
+/// AR Table for monthly sales - used to combine data from EMEA, APAC, and LatAm
+table ar_monthly_sales
+	lineageTag: c8f0ee9c-d778-4dda-b3b1-53263f4e4f3c
+
+	column FiscalYear
+		dataType: int64
+		formatString: 0
+		lineageTag: 45a5485c-16bf-4ced-954c-5caf1d8e81e3
+		summarizeBy: sum
+		sourceColumn: FiscalYear
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+	column FiscalPeriod
+		dataType: string
+		lineageTag: c67fe792-c501-40ad-ac4d-853e182a1c2c
+		summarizeBy: none
+		sourceColumn: FiscalPeriod
+
+		annotation SummarizationSetBy = Automatic
+
+	column SalesType
+		dataType: string
+		lineageTag: 99ec0e74-9508-4b43-a71b-2b34b81a99f8
+		summarizeBy: none
+		sourceColumn: SalesType
+
+		annotation SummarizationSetBy = Automatic
+
+	column CompanyCode
+		dataType: string
+		lineageTag: 1fde5bbf-7c56-453a-885d-2bc001deabc7
+		summarizeBy: none
+		sourceColumn: CompanyCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column Customer
+		dataType: string
+		lineageTag: 7fd9a1d8-f0d0-49e4-b7bb-9eb2b5dee389
+		summarizeBy: none
+		sourceColumn: Customer
+
+		annotation SummarizationSetBy = Automatic
+
+	column SalesAmount
+		dataType: double
+		lineageTag: 0d19a13d-8e9c-4049-b122-1c91b9e94535
+		summarizeBy: sum
+		sourceColumn: SalesAmount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column FiscalPeriod2 = ```
+			
+			VAR _YEAR = ar_monthly_sales[FiscalYear]
+			VAR _MONTH = VALUE(RIGHT(ar_monthly_sales[FiscalPeriod], 3))
+			
+			RETURN  
+			DATE(_YEAR, _MONTH, 1)
+			```
+		formatString: General Date
+		lineageTag: 080d643d-2fbf-451b-b362-8ad8a6fb30f3
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'SalesAmount ABS' = ABS(ar_monthly_sales[SalesAmount2])
+		lineageTag: 3437f8b6-487b-4800-889f-83bbe8331f4a
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Customer_CompanyCode = ar_monthly_sales[Customer] & ar_monthly_sales[CompanyCode]// & emea_ar_monthly_sales[FiscalPeriod2]
+		lineageTag: ad44c963-0be0-4a5d-8f67-eb7171ace202
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column ACR =
+			
+			VAR _CURR = LOOKUPVALUE('Country Key Table'[Local Currency], 'Country Key Table'[CompanyCode], ar_monthly_sales[CompanyCode])
+			VAR _XR = LOOKUPVALUE('Annual Rates'[S_SDATA], 'Annual Rates'[CurrencyKey], _CURR, 'Annual Rates'[Year(+1)], [Max Key Date Year]) //YEAR(ar_line_items_vw[Key_Date]))
+			RETURN
+			_XR
+		lineageTag: 0305c78e-0aa4-4ab9-b56f-fbb3a9b26c67
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'SalesAmount GBP' = DIVIDE(ar_monthly_sales[SalesAmount ABS], ar_monthly_sales[ACR], BLANK())
+		lineageTag: 3bba79c9-3731-4b96-9b48-9714ead34d08
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Incremental_Date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 6708eefa-cdea-4e00-8a63-efffc0a5cca4
+		summarizeBy: none
+		sourceColumn: Incremental_Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column CountryKey = LOOKUPVALUE(ar_line_items_vw_Countries2[CountryKey], ar_line_items_vw_Countries2[CompanyCode], ar_monthly_sales[CompanyCode])
+		lineageTag: 482f8f7a-cee7-43cc-940e-0b9d4bbbeff8
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column SalesAmount2 = IF(ar_monthly_sales[CountryKey] = "ID", ar_monthly_sales[SalesAmount] * 100, ar_monthly_sales[SalesAmount])
+		lineageTag: 3ac06bf5-435b-412b-bc8c-1e9b859fe17b
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ingestion_time
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: b143ef74-8902-49e2-88e8-06d0c36ac82c
+		summarizeBy: none
+		sourceColumn: ingestion_time
+
+		annotation SummarizationSetBy = Automatic
+
+	partition ar_monthly_sales = m
+		mode: import
+		queryGroup: 'Monthly Tables'
+		source = ```
+				// let
+				//     query = 
+				//     "
+				//     WITH MONTH_TABLE AS (
+				//     SELECT
+				//     date_trunc('DAY', ModifiedTimestamp) AS Incremental_Date,
+				//     MONTH_TABLE.* EXCEPT(ModifiedTimestamp
+				//     )
+				//     FROM (
+				//     SELECT * from global_financial_temp.emea_ar_monthly_sales
+				//     UNION ALL
+				//     SELECT * from global_financial_temp.apac_ar_monthly_sales
+				//     UNION ALL
+				//     SELECT * from global_financial_temp.latam_ar_monthly_sales
+				//     ) AS MONTH_TABLE
+				//     )
+				//     SELECT * FROM MONTH_TABLE
+				//     ",
+				    
+				
+				//     Source = Value.NativeQuery(Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog="hive_metastore", Database=null, EnableAutomaticProxyDiscovery=null]){[Name="hive_metastore",Kind="Database"]}[Data], query, null, [EnableFolding=true])
+				// in
+				//     Source
+				
+				// let
+				//     Source = PowerPlatform.Dataflows(null),
+				//     Workspaces = Source{[Id="Workspaces"]}[Data],
+				//     #"15620b26-8f27-4f67-a7a7-022c78561548" = Workspaces{[workspaceId="15620b26-8f27-4f67-a7a7-022c78561548"]}[Data],
+				//     #"28cc20ac-83da-46f4-bc83-f049723b1c5f" = #"15620b26-8f27-4f67-a7a7-022c78561548"{[dataflowId="28cc20ac-83da-46f4-bc83-f049723b1c5f"]}[Data],
+				//     cmp_ar_monthly_sales_ = #"28cc20ac-83da-46f4-bc83-f049723b1c5f"{[entity="cmp_ar_monthly_sales",version=""]}[Data],
+				//     #"Filtered Rows" = Table.SelectRows(cmp_ar_monthly_sales_, each [Incremental_Date] >= RangeStart and [Incremental_Date] < RangeEnd)
+				// in
+				//     #"Filtered Rows"
+				
+				
+				let
+				    // startdate = DateKey(RangeStart),
+				    // enddate = DateKey(RangeEnd),
+				    query =
+				    "
+				    WITH MONTH_TABLE AS (
+				    SELECT
+				    date_trunc('DAY', ModifiedTimestamp) AS Incremental_Date,
+				    MONTH_TABLE.* EXCEPT(ModifiedTimestamp
+				    )
+				    
+				    FROM (
+				            SELECT *, NULL as ingestion_time from production.global_financial.emea_ar_monthly_sales_v2
+				        UNION ALL
+				            SELECT * from production.global_financial.apac_ar_monthly_sales
+				        UNION ALL
+				            SELECT *, NULL as ingestion_time from development.global_financial_temp.latam_ar_monthly_sales
+				        UNION ALL
+				            SELECT * from production.global_financial.apac_ar_anx_monthly_sales
+				         UNION ALL
+				            SELECT * from reporting_dev.apac_fi_reporting.indonesia_nonsap_ar_monthly_sales
+				    ) AS MONTH_TABLE
+				    )
+				    SELECT * FROM MONTH_TABLE
+				    ",
+				    // --WHERE Incremental_Date > " & Text.From(startdate) & " AND Incremental_Date <= " & Text.From(enddate),
+				    Source = Value.NativeQuery(Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog="development", Database=null, EnableAutomaticProxyDiscovery=null]){[Name="development",Kind="Database"]}[Data], query, null, [EnableFolding=true]),
+				    #"Filtered Rows" = Table.SelectRows(Source, each [Incremental_Date] >= RangeStart and [Incremental_Date] < RangeEnd)
+				in
+				    #"Filtered Rows"
+				```
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_IsMQueryFoldable = True
+

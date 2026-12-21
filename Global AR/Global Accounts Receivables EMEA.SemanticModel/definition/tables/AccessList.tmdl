@@ -1,0 +1,107 @@
+table AccessList
+	lineageTag: 09b56bc1-2886-43ae-8161-ea05c9f94e20
+
+	column Region
+		dataType: string
+		lineageTag: e4569fe2-2786-4fa1-8c00-85f890f21ab7
+		summarizeBy: none
+		sourceColumn: Region
+
+		annotation SummarizationSetBy = Automatic
+
+	column SubRegion
+		dataType: string
+		lineageTag: 31c38ef5-cf30-41be-bac6-8c69f0b9d4dc
+		summarizeBy: none
+		sourceColumn: SubRegion
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country
+		dataType: string
+		lineageTag: e16d6c51-de22-46b7-a213-a61b01fe7d1a
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column Entity
+		dataType: string
+		lineageTag: 9e6c669e-8e9c-407e-9579-8ff9f02e57d8
+		summarizeBy: none
+		sourceColumn: Entity
+
+		annotation SummarizationSetBy = Automatic
+
+	column srcCountry
+		dataType: string
+		lineageTag: a736febd-1c40-44a5-9eb9-0faf58345cec
+		summarizeBy: none
+		sourceColumn: srcCountry
+
+		annotation SummarizationSetBy = Automatic
+
+	column IndustryKey
+		dataType: string
+		lineageTag: 2581744e-7e87-4a8e-af29-55fe2737a84b
+		summarizeBy: none
+		sourceColumn: IndustryKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column Email
+		dataType: string
+		lineageTag: 871d0a86-2af6-474b-b480-1eafbec4fbb0
+		summarizeBy: none
+		sourceColumn: Email
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Company Code'
+		dataType: string
+		lineageTag: bd9a0638-0609-4345-86f5-210fdb5f0dc7
+		summarizeBy: none
+		sourceColumn: Company Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column Notes
+		dataType: string
+		lineageTag: 71aba137-c7e7-49b4-bee8-b10add0e5388
+		summarizeBy: none
+		sourceColumn: Notes
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Modified Date'
+		dataType: string
+		lineageTag: ca4eb440-c0d7-4cf0-8469-058285e8bd75
+		summarizeBy: none
+		sourceColumn: Modified Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column PIIAccess
+		dataType: string
+		lineageTag: b08bacd6-9bd8-4b46-8354-dd7d702f604b
+		summarizeBy: none
+		sourceColumn: PIIAccess
+
+		annotation SummarizationSetBy = Automatic
+
+	partition AccessList = m
+		mode: import
+		queryGroup: 'Supplemental Tables'
+		source =
+				let
+				    Source = Excel.Workbook(Web.Contents("https://inchcapeuk.sharepoint.com/sites/GlobalDataBIAutomationAnalytics/Team%20Folder%20%20BI%20FrontEnd%20Design/Power%20BI%20Repository/FRT/SupplementalFiles/Access_List.xlsx"), null, true),
+				    Sheet1_Sheet = Source{[Item="Sheet1",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Sheet1_Sheet, [PromoteAllScalars=true]),
+				    #"Filtered Rows" = Table.SelectRows(#"Promoted Headers", each [Email] <> null and [Email] <> "")
+				in
+				    #"Filtered Rows"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

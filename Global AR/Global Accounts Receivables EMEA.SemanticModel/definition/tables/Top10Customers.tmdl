@@ -1,0 +1,24 @@
+table Top10Customers
+	lineageTag: 374c12d7-d189-4609-bcf9-6789d56e7fce
+
+	column Customer
+		lineageTag: 84e30fdf-f76d-4e4c-960e-ac10bab60b65
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: ar_line_items_vw[Customer]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Top10Customers = calculated
+		mode: import
+		source = ```
+				
+				
+				VAR _TBL0 = 
+				TOPN(10, VALUES(ar_line_items_vw[Customer]), [Receivables Scaled], 0)
+				RETURN
+				_TBL0
+				```
+
+	annotation PBI_Id = 3ccd3d82c1844564bba224c86ece5295
+

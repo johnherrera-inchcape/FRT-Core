@@ -1,0 +1,40 @@
+table AdditionalCCA
+	lineageTag: 33f508cb-2c7c-474a-87dd-c6c4f7c6b1c3
+
+	column Region
+		dataType: string
+		lineageTag: a6b9611a-4f97-4188-b1dc-0dc9196972b1
+		summarizeBy: none
+		sourceColumn: Region
+
+		annotation SummarizationSetBy = Automatic
+
+	column CompanyCode
+		dataType: string
+		lineageTag: 724e9736-4927-45ab-99ad-3591b0cbd660
+		summarizeBy: none
+		sourceColumn: CompanyCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column CreditControlArea
+		dataType: string
+		lineageTag: 00d16709-2f5f-4df0-b8a9-43e66e312f3c
+		summarizeBy: none
+		sourceColumn: CreditControlArea
+
+		annotation SummarizationSetBy = Automatic
+
+	partition AdditionalCCA = m
+		mode: import
+		queryGroup: 'Supplemental Tables'
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WcgxwdFbSUTIyMzACUmEGBmZKsbEA", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Region = _t, CompanyCode = _t, CreditControlArea = _t])
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

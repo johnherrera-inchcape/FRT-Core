@@ -1,0 +1,35 @@
+table Company_Code_Credit_Notes
+	lineageTag: 2dea72c1-195b-472e-ad0e-ec026b8d77d0
+
+	column 'Company Code'
+		dataType: string
+		lineageTag: f00be877-d563-4e16-9b26-52283e3bfe78
+		summarizeBy: none
+		sourceColumn: Company Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Credit Notes'
+		dataType: string
+		lineageTag: 0a03786e-b143-4936-927b-718b7ed0a1b3
+		summarizeBy: none
+		sourceColumn: Credit Notes
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Company_Code_Credit_Notes = m
+		mode: import
+		source =
+				let
+				    Source = PowerPlatform.Dataflows(null),
+				    Workspaces = Source{[Id="Workspaces"]}[Data],
+				    #"15620b26-8f27-4f67-a7a7-022c78561548" = Workspaces{[workspaceId="15620b26-8f27-4f67-a7a7-022c78561548"]}[Data],
+				    #"218d6db7-d14f-48a1-a919-878e93f9d422" = #"15620b26-8f27-4f67-a7a7-022c78561548"{[dataflowId="218d6db7-d14f-48a1-a919-878e93f9d422"]}[Data],
+				    Company_Code_Credit_Notes_ = #"218d6db7-d14f-48a1-a919-878e93f9d422"{[entity="Company_Code_Credit_Notes",version=""]}[Data]
+				in
+				    Company_Code_Credit_Notes_
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

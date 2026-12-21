@@ -1,0 +1,22 @@
+table ECL_Risk
+	lineageTag: 75e560ad-2deb-4820-b7d3-2c6928d756d4
+
+	measure 'ECL_Risk Value' = SELECTEDVALUE('ECL_Risk'[ECL_Risk])
+		lineageTag: 2df16b02-06dd-4612-9002-f217e404928c
+
+	column ECL_Risk
+		formatString: 0 '%
+		lineageTag: cc4bebf5-e20d-4c95-9197-a09b538d375f
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	partition ECL_Risk = calculated
+		mode: import
+		source = GENERATESERIES(0, 200, 1)
+
+	annotation PBI_Id = 2a2d8707497e4b91a3722beb0a2c8cb3
+

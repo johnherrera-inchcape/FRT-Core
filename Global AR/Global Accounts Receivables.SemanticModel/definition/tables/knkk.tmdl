@@ -1,0 +1,442 @@
+/// Aged Receivables per customer with credit control area, credit limit, balance, blocked indicator, etc.
+table knkk
+	lineageTag: de8df5aa-f890-4cd2-85a9-c76154e54d00
+
+	measure 'Credit Limit' = ```
+			
+			VAR _CURRENCY = SELECTEDVALUE('Currency'[Currency], "GBP")
+			VAR _LC = CALCULATE(MAX(knkk[Customer_Credit_Limit]))
+			VAR _GBP = CALCULATE(MAX(knkk[Customer Credit Limit GBP]))
+			VAR _NUM = SWITCH(_CURRENCY,
+			    "GBP", _GBP,
+			    "USD", _GBP * LOOKUPVALUE(rates_cube[S_SDATA], rates_cube[CurrencyKey], "USD", rates_cube[YEAR(+1)], [Max Key Date Year]),
+			    "EUR", _GBP * LOOKUPVALUE(rates_cube[S_SDATA], rates_cube[CurrencyKey], "EUR", rates_cube[YEAR(+1)], [Max Key Date Year]),
+			    _LC
+			    )
+			
+			
+			VAR _SCALE = SELECTEDVALUE(Scale[Factor])
+			
+			
+			 
+			VAR _DEN = _SCALE
+			RETURN
+			IF(
+			    ISINSCOPE(knkk[CustomerCode]), 
+			    ROUND(DIVIDE(_NUM, _DEN), 2),
+			    BLANK()
+			)
+			```
+		lineageTag: 34744e29-6ddb-42db-89aa-87e7f4963d2a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure knkk_Balance = ```
+			
+			 VAR _CURRENCY = SELECTEDVALUE('Currency'[Currency], "GBP")
+			
+			// VAR _OUT = IF(_CURRENCY = "GBP", CALCULATE(SUM(knkk[Balance in GBP])), CALCULATE(SUM(knkk[Balance])))
+			
+			VAR _LC = CALCULATE(MAX(knkk[Balance]))
+			VAR _GBP = CALCULATE(MAX(knkk[Balance in GBP]))
+			VAR _OUT = SWITCH(_CURRENCY,
+			    "GBP", _GBP,
+			    "USD", _GBP * LOOKUPVALUE(rates_cube[S_SDATA], rates_cube[CurrencyKey], "USD"),
+			    "EUR", _GBP * LOOKUPVALUE(rates_cube[S_SDATA], rates_cube[CurrencyKey], "EUR"),
+			    _LC
+			    )
+			
+			
+			VAR _SCALE = SELECTEDVALUE(Scale[Factor])
+			
+			
+			 
+			VAR _DEN = _SCALE
+			
+			 RETURN 
+			    ROUND(DIVIDE(_OUT, _DEN), 2)
+			
+			```
+		lineageTag: 192c1c90-5095-4094-877e-f0d08244d800
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Credit Limit Balance' = [Credit Limit] - [Receivables]
+		formatString: #,0
+		lineageTag: af687d07-b926-4aa5-8116-f16f48e1180e
+
+	measure Receivables = ```
+			
+			VAR _CUSTID = VALUES(knkk[CustomerCode])
+			VAR _COMPCODE = VALUES(knkk[CompanyCode])
+			VAR _CCA = VALUES(knkk[Credit_Control_Area]) //, 0)
+			VAR _REGION = VALUES(knkk[REGION]) //FIRSTNONBLANK(knkk[REGION], 0)
+			//VAR _LC = CALCULATE([Amount LC], ar_line_items_vw[Customer] = _CUSTID, ar_line_items_vw[Region Friendly] = _REGION)
+			// VAR _LC = CALCULATE([Amount LC], USERELATIONSHIP(ar_line_items_vw[Customer], knkk[CustomerCode]), ar_line_items_vw[CompanyCode] = _COMPCODE, ar_line_items_vw[Region Friendly] = _REGION)
+			// VAR _GBP = CALCULATE([Amount GBP], ar_line_items_vw[Customer] = _CUSTID, ar_line_items_vw[CompanyCode] = _COMPCODE, ar_line_items_vw[Region Friendly] = _REGION)
+			VAR _LC = CALCULATE([Amount LC], FILTER(ar_line_items_vw, ar_line_items_vw[Customer] IN _CUSTID && ar_line_items_vw[CompanyCode] IN _COMPCODE && ar_line_items_vw[CreditControlArea] IN _CCA &&  ar_line_items_vw[Region] IN _REGION))
+			VAR _GBP = CALCULATE([Amount GBP], FILTER(ar_line_items_vw, ar_line_items_vw[Customer] IN _CUSTID && ar_line_items_vw[CompanyCode] IN _COMPCODE && ar_line_items_vw[CreditControlArea] IN _CCA &&  ar_line_items_vw[Region] IN _REGION))
+			VAR _CURRENCY = SELECTEDVALUE('Currency'[Currency], "GBP")
+			
+			
+			VAR _OUT = SWITCH(_CURRENCY,
+			    "GBP", _GBP,
+			    "USD", _GBP * LOOKUPVALUE(rates_cube[S_SDATA], rates_cube[CurrencyKey], "USD", rates_cube[YEAR(+1)], [Max Key Date Year]),
+			    "EUR", _GBP * LOOKUPVALUE(rates_cube[S_SDATA], rates_cube[CurrencyKey], "EUR", rates_cube[YEAR(+1)], [Max Key Date Year]),
+			    _LC
+			    )
+			
+			//VAR _OUT2 = SUMX(ALLSELECTED(knkk[Customer], knkk[CompanyCode], knkk[Customer_Desc], knkk[Credit_Control_Area]), _OUT)
+			
+			VAR _SCALE = SELECTEDVALUE(Scale[Factor])
+			
+			
+			 
+			VAR _DEN = _SCALE
+			
+			 RETURN 
+			     //ROUND(DIVIDE(_OUT, _DEN), 2)
+			    _OUT
+			
+			    
+			
+			```
+		lineageTag: 4bffe822-fa3b-484e-877b-83d61a4d4a46
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure Flag = ```
+			
+			//[Cust Credit Limit] - [Balance]
+			VAR _OUT = [Credit Limit] - [Receivables]
+			RETURN
+			SWITCH(TRUE(),
+			    //priority condition: if balance and credit limit is both 0
+			    AND([Receivables] = 0, [Credit Limit] = 0), 0,
+			    // if difference of _OUT is greater than or equal to 0
+			    _OUT >= 0, 1,
+			    // else
+			    _OUT < 0, 2
+			)
+			
+			```
+		formatString: 0
+		lineageTag: ccaa5f68-f625-47f2-bd8c-d1dd62e1b6b6
+
+	measure 'Credit Limit Currency' =
+			
+			VAR _CURR = SELECTEDVALUE('Currency'[Currency])
+			RETURN
+			IF(_CURR = "GBP",
+			    "GBP",
+			    CALCULATE(FIRSTNONBLANK(knkk[Currency],0))
+			)
+		lineageTag: 343d84e2-899e-4e61-9e29-5115184bb7e9
+
+	measure 'Payment terms' =
+			
+			VAR _CUST = FIRSTNONBLANK(knkk[CustomerCode],0)
+			VAR _CC = FIRSTNONBLANK(knkk[CompanyCode],0)
+			VAR _KEYDATE = SELECTEDVALUE(KeyDatesTable[Key_Date])
+			RETURN
+			CALCULATE(MAX(ar_line_items_vw[PaymentTerms]), ar_line_items_vw[Customer] = _CUST, ar_line_items_vw[CompanyCode] = _CC)
+		lineageTag: 9c22d58f-1a81-40bf-af89-6f8318c2d81e
+
+	column CustomerCode
+		dataType: string
+		lineageTag: f884d1aa-afe2-4f0c-a62a-5fc63959235c
+		summarizeBy: none
+		sourceColumn: CustomerCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column Last_Payment_Amount
+		dataType: double
+		lineageTag: 2d4b97ce-cc39-4330-954b-4f730fac8f08
+		summarizeBy: sum
+		sourceColumn: Last_Payment_Amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Credit_Control_Area
+		dataType: string
+		lineageTag: e7e21f91-4df5-4222-b1ea-35e209af4a65
+		summarizeBy: none
+		sourceColumn: Credit_Control_Area
+
+		annotation SummarizationSetBy = Automatic
+
+	column Customer_Credit_Limit
+		dataType: double
+		lineageTag: a5db475a-ce29-4d2b-bd02-6e876f14951a
+		summarizeBy: sum
+		sourceColumn: Customer_Credit_Limit
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Balance
+		dataType: double
+		lineageTag: 23026d22-da65-4cf5-b094-eebbb70d76ca
+		summarizeBy: sum
+		sourceColumn: Balance
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Blocked
+		dataType: string
+		lineageTag: e512c420-2d0b-49de-b83e-6f37373d9e09
+		summarizeBy: none
+		sourceColumn: Blocked
+
+		annotation SummarizationSetBy = Automatic
+
+	column ACR = LOOKUPVALUE('Annual Rates'[S_SDATA], 'Annual Rates'[CurrencyKey], knkk[Currency], 'Annual Rates'[Year(+1)], [Max Key Date Year])
+		lineageTag: c1e476c2-71b7-4b31-8d56-8ddd62d49744
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Key =
+			//knkk[Country] & knkk[REGION] & knkk[CompanyCode]
+			IF(knkk[REGION] = "E&A", "EMEA", [REGION]) & knkk[CompanyCode]
+		lineageTag: 3cbf917b-2580-4232-a874-55ca3da6b53b
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Currency
+		dataType: string
+		lineageTag: 27de0b42-7614-4110-a483-da2b2a3efe16
+		summarizeBy: none
+		sourceColumn: Currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column CompanyCode
+		dataType: string
+		lineageTag: 83305b7c-ad88-4cb3-8b57-a592fc9d91dc
+		summarizeBy: none
+		sourceColumn: CompanyCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Balance in GBP' = DIVIDE(knkk[Balance], knkk[ACR])
+		lineageTag: 73ed59b8-66da-4c08-887e-187cf2633d1f
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Customer Credit Limit GBP' = DIVIDE(knkk[Customer_Credit_Limit], knkk[ACR])
+		lineageTag: 99899b57-3b30-49ba-90fd-8fe6cb1827a1
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Status = IF(ISBLANK(LOOKUPVALUE('Country Key Table'[Customer], 'Country Key Table'[knkkKey], knkk[Key])), "Not in AR Table", "-")
+		lineageTag: c3a9b694-b557-4cac-9bd9-426ea23be811
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Customer_Desc =
+			//LOOKUPVALUE(cmp_AR_kna1_decrypted_vw[NAME1], cmp_AR_kna1_decrypted_vw[CustomerID], knkk[CustomerCode], "-")
+			LOOKUPVALUE('Customer-Info'[NAME1], 'Customer-Info'[CustomerID], knkk[CustomerCode], 'Customer-Info'[Region], knkk[REGION], "-")
+		lineageTag: bdb40e1c-e3ef-47a0-88bc-44df63b42783
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country
+		dataType: string
+		lineageTag: dd2e61e2-deeb-4399-9ccf-175af13365b9
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column Exceeded_Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: a34cecf2-4add-422b-91fe-15ec4605a9d3
+		summarizeBy: none
+		sourceColumn: Exceeded_Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Last_Payment_Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 6b4c55a4-d649-4a15-9661-0940b7251f95
+		summarizeBy: none
+		sourceColumn: Last_Payment_Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Customer
+		dataType: string
+		lineageTag: 4d57f691-72a4-4511-948c-1519e047ee31
+		summarizeBy: none
+		sourceColumn: Customer
+
+		annotation SummarizationSetBy = Automatic
+
+	column Type =
+			
+			VAR _OUT = LOOKUPVALUE(cca_mapping[CreditControlArea], cca_mapping[CompanyCode], knkk[CompanyCode],  cca_mapping[CreditControlArea], knkk[Credit_Control_Area], cca_mapping[Region], IF(knkk[REGION] = "E&A", "EMEA", knkk[REGION]))
+			VAR _OUT1 = SWITCH(TRUE(),
+			    knkk[CompanyCode] = "8630", "TZ01",
+			    knkk[CompanyCode] = "8201", "DJ01",
+			    knkk[CompanyCode] = "2000", "EE01"
+			)
+			RETURN
+			SWITCH(TRUE(),
+			    //_OUT = "-" && knkk[CompanyCode] <> BLANK() && knkk[Credit_Control_Area] <> BLANK() && NOT(knkk[REGION] IN {"EMEA", "LATAM"}), knkk[Credit_Control_Area] ,
+			    _OUT = BLANK(), _OUT1,
+			    _OUT <> BLANK(), _OUT,
+			    "-"
+			)
+		lineageTag: 6d665ac9-47f7-4551-8980-19d1fe863964
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column CKey = LOOKUPVALUE('Country Key Table'[CountryKey], 'Country Key Table'[CompanyCode], knkk[CompanyCode], "-")
+		lineageTag: 2526e8a2-f07d-44f6-8c41-95a26d4b29a2
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column FIGLCustomer
+		dataType: string
+		lineageTag: d5651125-bb0e-4afa-b1ed-491fb8999e4c
+		summarizeBy: none
+		sourceColumn: FIGLCustomer
+
+		annotation SummarizationSetBy = Automatic
+
+	column PaymentTerms
+		dataType: string
+		lineageTag: c3eea9e5-1059-4488-b67d-ed879050c973
+		summarizeBy: none
+		sourceColumn: PaymentTerms
+
+		annotation SummarizationSetBy = Automatic
+
+	column REGION
+		dataType: string
+		lineageTag: 1f1e7ad0-8e5d-44f2-bdd8-ce724cb35b60
+		summarizeBy: none
+		sourceColumn: REGION
+
+		annotation SummarizationSetBy = Automatic
+
+	partition knkk = m
+		mode: import
+		queryGroup: 'AR Tables'
+		source = ```
+				// let
+				//     query = 
+				//     "
+				//     -- Directly select the required columns from the UNION ALL results
+				//     SELECT
+				//     --to_timestamp(LastPaymentDate, 'yyyyMMdd') AS Incremental_Date   ,
+				//     to_date(ExceededDate, 'yyyyMMdd')         AS Exceeded_Date      , -- Assuming ExceededDate is in 'yyyyMMdd' format
+				//     to_date(LastPaymentDate, 'yyyyMMdd')      AS Last_Payment_Date  , -- Assuming LastPaymentDate is in 'yyyyMMdd' format
+				//     LastPaymentAmount                         AS Last_Payment_Amount,
+				//     Customer                                                        ,
+				//     lpad(Customer, 10, 0) as CustomerCode                           ,
+				//     CreditControlArea     AS Credit_Control_Area                    ,
+				//     CustCreditLimit       AS Customer_Credit_Limit                  ,
+				//     BlockedIndicator      AS Blocked_Indicator                      ,
+				//     TotalReceivables      AS Balance                                ,
+				//     Currency                                                        ,
+				//     CompanyCode                                                     ,
+				//     Country
+				//     FROM
+				//     (
+				//     SELECT
+				//     ExceededDate     ,
+				//     LastPaymentDate  ,
+				//     LastPaymentAmount,
+				//     Customer         ,
+				//     CreditControlArea,
+				//     CustCreditLimit  ,
+				//     BlockedIndicator ,
+				//     TotalReceivables ,
+				//     Currency         ,
+				//     CompanyCode      ,
+				//     Country
+				//     FROM
+				//     global_financial_temp.apac_creditlimit_vw
+				//     UNION ALL
+				//     SELECT
+				//     ExceededDate     ,
+				//     LastPaymentDate  ,
+				//     LastPaymentAmount,
+				//     Customer         ,
+				//     CreditControlArea,
+				//     CustCreditLimit  ,
+				//     BlockedIndicator ,
+				//     TotalReceivables ,
+				//     Currency         ,
+				//     CompanyCode      ,
+				//     Country
+				//     FROM
+				//     global_financial_temp.latam_creditlimit_vw
+				//     UNION ALL
+				//     SELECT
+				//     ExceededDate     ,
+				//     LastPaymentDate  ,
+				//     LastPaymentAmount,
+				//     Customer         ,
+				//     CreditControlArea,
+				//     CustCreditLimit  ,
+				//     BlockedIndicator ,
+				//     TotalReceivables ,
+				//     Currency         ,
+				//     CompanyCode      ,
+				//     Country
+				//     FROM
+				//     global_financial_temp.emea_creditlimit_vw ) AS Combined_Credit_Limit_View    
+				//     ",
+				//     Source = Value.NativeQuery(Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog="hive_metastore", Database=null, EnableAutomaticProxyDiscovery=null]){[Name="hive_metastore",Kind="Database"]}[Data], query, null, [EnableFolding=true]),
+				//     #"Merged Queries" = Table.NestedJoin(Source, {"CustomerCode"}, #"Customer-Info", {"CustomerID"}, "Customer-Info", JoinKind.LeftOuter),
+				//     #"Expanded Customer-Info" = Table.ExpandTableColumn(#"Merged Queries", "Customer-Info", {"REGION"}, {"REGION"}),
+				//     #"Replaced Value" = Table.ReplaceValue(#"Expanded Customer-Info","E&A","EMEA",Replacer.ReplaceText,{"REGION"}),
+				//     #"Removed Columns" = Table.RemoveColumns(#"Replaced Value",{"Customer"}),
+				//     #"Duplicated Column" = Table.DuplicateColumn(#"Removed Columns", "CustomerCode", "CustomerCode - Copy"),
+				//     #"Renamed Columns" = Table.RenameColumns(#"Duplicated Column",{{"CustomerCode - Copy", "Customer"}})
+				// in
+				//     #"Renamed Columns"
+				
+				let
+				    Source = PowerPlatform.Dataflows(null),
+				    Workspaces = Source{[Id="Workspaces"]}[Data],
+				    #"15620b26-8f27-4f67-a7a7-022c78561548" = Workspaces{[workspaceId="15620b26-8f27-4f67-a7a7-022c78561548"]}[Data],
+				    #"44241015-0584-40a0-b6e5-1f54ad175c90" = #"15620b26-8f27-4f67-a7a7-022c78561548"{[dataflowId="44241015-0584-40a0-b6e5-1f54ad175c90"]}[Data],
+				    knkk__ = #"44241015-0584-40a0-b6e5-1f54ad175c90"{[entity="knkk_",version=""]}[Data],
+				    #"Renamed Columns" = Table.RenameColumns(knkk__,{{"Blocked_Indicator", "Blocked"}, {"KNKK_Region", "REGION"}})
+				in
+				    #"Renamed Columns"
+				```
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

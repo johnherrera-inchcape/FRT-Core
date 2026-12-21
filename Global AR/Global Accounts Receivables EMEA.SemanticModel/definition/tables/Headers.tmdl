@@ -1,0 +1,25 @@
+/// Supplementary table for interaction
+table Headers
+	lineageTag: c55e3cf0-1b60-4199-9901-f7f26a1d2917
+
+	column Header
+		dataType: string
+		lineageTag: 574bd3ec-6118-4a94-8d97-28ef519a91a7
+		summarizeBy: none
+		sourceColumn: Header
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Headers = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WCskvUDA0UHAuLS7Jz00tKlaK1YlWQuLFAgA=", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Header = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Header", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

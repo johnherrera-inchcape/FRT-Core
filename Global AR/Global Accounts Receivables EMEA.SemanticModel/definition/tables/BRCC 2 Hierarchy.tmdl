@@ -1,0 +1,47 @@
+table 'BRCC 2 Hierarchy'
+	lineageTag: eb32ce63-31f2-486d-93f3-0fab06507623
+
+	column 'BRCC 2 Hierarchy'
+		lineageTag: fd137eea-9d2f-4f06-8f95-8f9111346139
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'BRCC 2 Hierarchy Order'
+
+		relatedColumnDetails
+			groupByColumn: 'BRCC 2 Hierarchy Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'BRCC 2 Hierarchy Fields'
+		isHidden
+		lineageTag: ce5e1e8c-3f58-4f99-8e35-72641ed225fd
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'BRCC 2 Hierarchy Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'BRCC 2 Hierarchy Order'
+		isHidden
+		formatString: 0
+		lineageTag: cac28e20-2447-4fb4-8cdc-84a7e01aa116
+		summarizeBy: none
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'BRCC 2 Hierarchy' = calculated
+		mode: import
+		source =
+				{
+				    ("Site", NAMEOF('Country Key Table'[Site]), 2)
+				}
+
+	annotation PBI_Id = d7ee31a8ff9446c8bd13a0b93aca9fb6
+

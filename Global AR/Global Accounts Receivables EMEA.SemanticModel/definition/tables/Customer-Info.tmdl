@@ -1,0 +1,89 @@
+/// last update of access token: 5/16/2024 5:42 PM PH Time
+table Customer-Info
+	lineageTag: d7a4ef82-3748-4305-9fbd-1bf11e35c216
+
+	column MANDT
+		dataType: string
+		lineageTag: 34fbce7e-1f4d-45d2-bc9b-7e7f3dd7873a
+		summarizeBy: none
+		sourceColumn: MANDT
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column CustomerID
+		dataType: string
+		lineageTag: a377637f-1c87-4f9a-bc95-972ce99c379e
+		summarizeBy: none
+		sourceColumn: CustomerID
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column NAME1
+		dataType: string
+		lineageTag: db41f19d-d50c-4f1c-b0ea-77870f77060f
+		summarizeBy: none
+		sourceColumn: NAME1
+
+		annotation SummarizationSetBy = Automatic
+
+	column LAND1
+		dataType: string
+		lineageTag: 6ab555c4-8f36-43f0-80d2-a6d9fbe2d00e
+		summarizeBy: none
+		sourceColumn: LAND1
+
+		annotation SummarizationSetBy = Automatic
+
+	column Region
+		dataType: string
+		lineageTag: bdfde4a0-57b9-4fc3-a342-11d4f59a1922
+		summarizeBy: none
+		sourceColumn: Region
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Customer-Info = m
+		mode: import
+		queryGroup: 'Supplemental Tables'
+		source = ```
+				// let
+				//     query =
+				//     "WITH _TABLE AS (
+				// SELECT 
+				// upper(lpad(KUNNR, 10, 0)) as CustomerID,
+				// CASE
+				//     WHEN name1_decrypted = '' THEN '_'
+				//     ELSE name1_decrypted
+				// END as name1_decrypted,
+				// inchcape_dap_pii_temp.kna1_decrypted_vw.* EXCEPT (name1_decrypted)
+				
+				// from inchcape_dap_pii_temp.kna1_decrypted_vw 
+				// )
+				
+				// SELECT DISTINCT * FROM _TABLE ",
+				//     Source = Value.NativeQuery(Databricks.Catalogs("adb-6443556240239904.4.azuredatabricks.net", "sql/protocolv1/o/6443556240239904/0815-081432-4pemaeqn", [Catalog="hive_metastore", Database=null, EnableAutomaticProxyDiscovery=null]){[Name="hive_metastore",Kind="Database"]}[Data], query, null, [EnableFolding=true])
+				// in
+				//     Source
+				
+				let
+				    Source = PowerPlatform.Dataflows(null),
+				    Workspaces = Source{[Id="Workspaces"]}[Data],
+				    #"15620b26-8f27-4f67-a7a7-022c78561548" = Workspaces{[workspaceId="15620b26-8f27-4f67-a7a7-022c78561548"]}[Data],
+				    #"eb66d532-d7de-46e4-8d8b-4e2ed31d59f6" = #"15620b26-8f27-4f67-a7a7-022c78561548"{[dataflowId="eb66d532-d7de-46e4-8d8b-4e2ed31d59f6"]}[Data],
+				    stg_esp_inp_edp_decrypted_vw_ = #"eb66d532-d7de-46e4-8d8b-4e2ed31d59f6"{[entity="stg_esp_inp_edp_decrypted_vw",version=""]}[Data],
+				    #"Renamed Columns" = Table.RenameColumns(stg_esp_inp_edp_decrypted_vw_,{{"KUNNR", "CustomerID"}}),
+				    #"Filtered Rows" = Table.SelectRows(#"Renamed Columns", each ([Region] <> "LATAM"))
+				in
+				    #"Filtered Rows"
+				```
+
+	changedProperty = IsHidden
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

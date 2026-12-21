@@ -1,0 +1,49 @@
+/// Supplementary table for KPI Cards
+table 'KPI Cards'
+	lineageTag: e50db693-126e-4cb3-9db8-4c5872e24f8b
+
+	column KPI
+		dataType: string
+		lineageTag: fa0f2036-f00c-4f10-bd81-df9562b70e61
+		summarizeBy: none
+		sourceColumn: KPI
+		sortByColumn: Index
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column Index
+		dataType: int64
+		formatString: 0
+		lineageTag: 2da23570-d727-4cf9-b0b6-5bccea5927a2
+		summarizeBy: none
+		sourceColumn: Index
+
+		annotation SummarizationSetBy = Automatic
+
+	column KPI2 =
+			
+			SWITCH(TRUE(),
+			    'KPI Cards'[Index] in {1,2,3}, 'KPI Cards'[KPI],
+			    'KPI Cards'[Index] = 4, "Aged Receivables " & UNICHAR(10) & "(% of total)"
+			    //KPI Cards'[KPI]))
+			)
+		lineageTag: 19a4d29a-3073-4d73-bf26-e2be9cd9951d
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'KPI Cards' = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WCs8vys7MS1dwTizILEnMUdJRMlSK1YlWCskH8hSCUpNTM8sSk3JSi4EyRmAZl9JUNHFjbOIKqkAZE6hZBQqGBgrOpcUl+bmpRSAtpli1aIQ7awIlzZRiYwE=", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [KPI = _t, Index = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"KPI", type text}, {"Index", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

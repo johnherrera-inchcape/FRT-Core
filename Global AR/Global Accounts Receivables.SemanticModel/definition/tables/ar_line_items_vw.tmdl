@@ -1,0 +1,1849 @@
+/// AR Table for line itmes - used to combine data from EMEA, APAC, and LatAm
+table ar_line_items_vw
+	lineageTag: 623b47b8-35bc-4f18-b187-6d705d7cb813
+
+	refreshPolicy
+		policyType: basic
+		rollingWindowGranularity: year
+		rollingWindowPeriods: 2
+		incrementalGranularity: day
+		incrementalPeriods: 41
+		pollingExpression = let MaxModifiedTimestamp = List.Max(ar_line_items_vw[ModifiedTimestamp]), accountForNull = if MaxModifiedTimestamp = null then #datetime(1901, 01, 01, 00, 00, 00) else MaxModifiedTimestamp in accountForNull
+		sourceExpression = ```
+			let
+			    Query = 
+			    "
+			 SELECT
+			      to_date(DocumentDate, 'yyyyMMdd') AS `Document Date`,
+			      to_date(ClearingDate, 'yyyyMMdd') AS Clearing_Date,
+			      to_date(LastDunnedDate, 'yyyyMMdd') AS `Date of last dunning notice`,
+			      to_date(NetDueDate, 'yyyyMMdd') AS Net_Due_Date,
+			      to_timestamp(ReportingKeyDate, 'yyyyMMdd') AS Key_Date,
+			      to_timestamp(last_day(to_date(ReportingKeyDate, 'yyyyMMdd'))) as Key_Month_Last_Date,
+			      date_trunc('MONTH', to_date(ReportingKeyDate, 'yyyyMMdd')) as Key_Month_Date,
+			      to_date(ExceededDate, 'yyyyMMdd') AS ExceededDate2,
+			      COALESCE(to_date(PlanningDate, 'yyyyMMdd'), NULL) AS Planning_Date,
+			      COALESCE(to_date(ReferenceDueDate, 'yyyyMMdd'), NULL) AS Reference_Due_Date,
+			      COALESCE(to_date(BaselineDate, 'yyyyMMdd'), NULL) AS Baseline_Date,
+			      date_trunc('DAY', ModifiedTimestamp) AS Incremental_Date,
+			      to_date(
+			        concat(substring(FiscalPeriod, 1, 4), '-', substring(FiscalPeriod, 6, 2), '-01')
+			      ) AS Fiscal_Period,
+			      cast(
+			        to_date(ClearingDate, 'yyyyMMdd') - to_date(NetDueDate, 'yyyyMMdd') AS INT
+			      ) AS Payment_Ageing,
+			      
+			      cast(
+			          to_date (ReportingKeyDate, 'yyyyMMdd') - (
+			              CASE
+			                  WHEN CountryKey = 'GR' THEN COALESCE(
+			                      to_date (ReferenceDueDate, 'yyyyMMdd'),
+			                      to_date (PlanningDate, 'yyyyMMdd'),
+			                      to_date (NetDueDate, 'yyyyMMdd'),
+			                      to_date (BaselineDate, 'yyyyMMdd')
+			                  )
+			
+			                  WHEN CountryKey <> 'GR' AND Region_AR = 'E&A' THEN COALESCE(
+			                  to_date(NetDueDate, 'yyyyMMdd'),
+			                  to_date(BaselineDate, 'yyyyMMdd')
+			
+			                  )
+			                  ELSE COALESCE(
+			                  to_date(NetDueDate, 'yyyyMMdd'),
+			                  to_date(DocumentDate, 'yyyyMMdd'),
+			                  to_date(BaselineDate, 'yyyyMMdd')
+			                  )
+			              END
+			          ) AS INT
+			      ) AS Receivables_ageing,
+			
+			
+			
+			      CASE 
+			        WHEN CountryKey = 'ID' THEN AmountinLC * 1
+			        ELSE AmountinLC
+			      END AS AmountinLC,
+			
+			      CASE 
+			        WHEN CountryKey = 'ID' THEN AmountinDC * 1
+			        ELSE AmountinDC
+			      END AS AmountinDC,
+			
+			      lpad(trim(ProfitCenter), 10, 0) AS ProfitCenter2,
+			      AR_TABLE.* EXCEPT (
+			        AmountinLC,
+			        AmountinDC,
+			        DocumentDate,
+			        ClearingDate,
+			        LastDunnedDate,
+			        NetDueDate,
+			        ExceededDate,
+			        PlanningDate,
+			        ReferenceDueDate,
+			        BaselineDate
+			      )
+			
+			-- REGIONAL TABLE
+			    FROM (
+			    -- APAC
+			      SELECT
+			        AccountingClerk,
+			        AccountingClerkDesc,
+			        AccountType,
+			        AmountinDC,
+			        AmountinLC,
+			        Assignment,
+			        BaselineDate,
+			        BlockedIndicator,
+			        CashDiscinDC,
+			        CashDiscinLC,
+			        ClearingDate,
+			        ClearingDocumentNo,
+			        CompanyCode,
+			        CompanyDesc,
+			        CountryDesc,
+			        CountryKey,
+			        CreditAmtinDC,
+			        CreditAmtinLC,
+			        CreditControlArea,
+			        CustCreditlimit,
+			        Customer,
+			        CustomerGrouping,
+			        CustomerGroupingCode,
+			        CustomerName,
+			        DCIndicator,
+			        DebitAmtinDC,
+			        DebitAmtinLC,
+			        DocumentCurrency,
+			        DocumentDate,
+			        DocumentHeaderText,
+			        DocumentNo,
+			        DocumentType,
+			        EntryDate,
+			        ExceededDate,
+			        FiscalPeriod,
+			        GL_Account,
+			        GLAccount,
+			        GLAccountTrimmed,
+			        Industry,
+			        IndustryKey,
+			        ingestion_time,
+			        InvoiceNo,
+			        LastDunnedDate,
+			        LastPymentAmt,
+			        LastPymentDate,
+			        LineItem,
+			        LocalCurrency,
+			        ModifiedTimestamp,
+			        NetDueDate,
+			        PaymentMethod,
+			        PaymentRefInvoiceNo,
+			        PaymentTerms,
+			        PlanningDate,
+			        PostingDate,
+			        PreviousAccountNo,
+			        ProfitCenter,
+			        RecCreditLimit,
+			        RefDocumentNo,
+			        ReferenceDueDate,
+			        ReportingKeyDate,
+			        SalesDocumentNo,
+			        SpclGLInd,
+			        srcCountry,
+			        TransactionType,
+			        'APAC' as Region_AR
+			      FROM  production.global_financial.apac_ar_line_items
+			   -- FROM  development.global_financial_temp.apac_ar_line_items
+			      WHERE NOT(CountryKey = 'ID' and DocumentType = 'WP')
+			       UNION ALL
+			
+			
+			    -- ANX
+			     SELECT
+			        AccountingClerk,
+			        AccountingClerkDesc,
+			        AccountType,
+			        AmountinDC,
+			        AmountinLC,
+			        Assignment,
+			        BaselineDate,
+			        BlockedIndicator,
+			        CashDiscinDC,
+			        CashDiscinLC,
+			        ClearingDate,
+			        ClearingDocumentNo,
+			        CompanyCode,
+			        CompanyDesc,
+			        CountryDesc,
+			        CountryKey,
+			        CreditAmtinDC,
+			        CreditAmtinLC,
+			        CreditControlArea,
+			        CustCreditlimit,
+			        Customer,
+			        CustomerGrouping,
+			        CustomerGroupingCode,
+			        CustomerName,
+			        DCIndicator,
+			        DebitAmtinDC,
+			        DebitAmtinLC,
+			        DocumentCurrency,
+			        DocumentDate,
+			        DocumentHeaderText,
+			        DocumentNo,
+			        DocumentType,
+			        EntryDate,
+			        ExceededDate,
+			        FiscalPeriod,
+			        GL_Account,
+			        GLAccount,
+			        GLAccountTrimmed,
+			        Industry,
+			        IndustryKey,
+			        ingestion_time,
+			        InvoiceNo,
+			        LastDunnedDate,
+			        LastPymentAmt,
+			        LastPymentDate,
+			        LineItem,
+			        LocalCurrency,
+			        ModifiedTimestamp,
+			        NetDueDate,
+			        PaymentMethod,
+			        PaymentRefInvoiceNo,
+			        PaymentTerms,
+			        PlanningDate,
+			        PostingDate,
+			        PreviousAccountNo,
+			        ProfitCenter,
+			        RecCreditLimit,
+			        RefDocumentNo,
+			        ReferenceDueDate,
+			        ReportingKeyDate,
+			        SalesDocumentNo,
+			        SpclGLInd,
+			        srcCountry,
+			        TransactionType,
+			        'APAC' as Region_AR
+			      FROM  production.global_financial.apac_ar_anx_line_items
+			        UNION ALL
+			
+			  
+			  -- INDO JLM
+			     SELECT
+			        AccountingClerk,
+			        AccountingClerkDesc,
+			        AccountType,
+			        AmountinDC,
+			        AmountinLC,
+			        Assignment,
+			        BaselineDate,
+			        BlockedIndicator,
+			        CashDiscinDC,
+			        CashDiscinLC,
+			        ClearingDate,
+			        ClearingDocumentNo,
+			        CompanyCode,
+			        CompanyDesc,
+			        CountryDesc,
+			        CountryKey,
+			        CreditAmtinDC,
+			        CreditAmtinLC,
+			        CreditControlArea,
+			        CustCreditlimit,
+			        Customer,
+			        CustomerGrouping,
+			        CustomerGroupingCode,
+			        CustomerName,
+			        DCIndicator,
+			        DebitAmtinDC,
+			        DebitAmtinLC,
+			        DocumentCurrency,
+			        DocumentDate,
+			        DocumentHeaderText,
+			        DocumentNo,
+			        DocumentType,
+			        EntryDate,
+			        ExceededDate,
+			        FiscalPeriod,
+			        GL_Account,
+			        GLAccount,
+			        GLAccountTrimmed,
+			        Industry,
+			        IndustryKey,
+			        ingestion_time,
+			        InvoiceNo,
+			        LastDunnedDate,
+			        LastPymentAmt,
+			        LastPymentDate,
+			        LineItem,
+			        LocalCurrency,
+			        ModifiedTimestamp,
+			        NetDueDate,
+			        PaymentMethod,
+			        PaymentRefInvoiceNo,
+			        PaymentTerms,
+			        PlanningDate,
+			        PostingDate,
+			        PreviousAccountNo,
+			        ProfitCenter,
+			        RecCreditLimit,
+			        RefDocumentNo,
+			        ReferenceDueDate,
+			        ReportingKeyDate,
+			        SalesDocumentNo,
+			        SpclGLInd,
+			        srcCountry,
+			        TransactionType,
+			        'APAC' as Region_AR
+			      FROM  reporting_dev.apac_fi_reporting.indonesia_nonsap_ar_line_items
+			  
+			      
+			
+			    
+			        
+			    ) AS AR_TABLE
+			 ",    
+			    Source = Value.NativeQuery(Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog="development", Database=null, EnableAutomaticProxyDiscovery=null]){[Name="development",Kind="Database"]}[Data], Query, null, [EnableFolding=true]),
+			    #"Filtered Rows2" = Table.SelectRows(Source, each [Key_Date] > Max_Key_Date_6_Months_Ago),
+			    #"Filtered Rows1" = Table.SelectRows(#"Filtered Rows2", each [Key_Date] >= RangeStart and [Key_Date] < RangeEnd),
+			    #"Added custom" = Table.AddColumn(#"Filtered Rows1", "Flag", each if [Key_Date] = [Key_Month_Last_Date] then 1 
+			else if [Key_Date] >=Date.StartOfMonth(Max_Key_Date) then 
+			     if Date.Day(Max_Key_Date) >= 1 and Date.Day(Max_Key_Date) <= 10 and [Key_Date] <= Max_Key_Date then 1
+			     else if [Key_Date] > Date.AddDays(Max_Key_Date, -10) then 1
+			     else 0
+			else 0),
+			    #"Filtered Rows" = Table.SelectRows(#"Added custom", each [Flag] = 1),
+			    #"Renamed Columns" = Table.RenameColumns(#"Filtered Rows",{
+			        {"GL_Account", "GL_Account_Reconciliation"}, {"GLAccount", "GL_Account"}, 
+			        {"ProfitCenter2", "Profit_Center"}, {"PaymentRefInvoiceNo", "BIlling Document No"}})
+			in
+			    #"Renamed Columns"
+			```
+
+	measure 'DebitAmtinLC running total in Posting Date 2' =
+			
+			CALCULATE(
+				SUM('ar_line_items_vw'[DebitAmtinLC]),
+				FILTER(
+					ALLSELECTED('ar_line_items_vw'[Posting Date 2]),
+					ISONORAFTER('ar_line_items_vw'[Posting Date 2], MAX('ar_line_items_vw'[Posting Date 2]), DESC)
+				)
+			)
+		lineageTag: 927963df-e514-4537-ad57-1d553d96d0e4
+
+		extendedProperty MeasureTemplate =
+				{
+				  "version": 0,
+				  "daxTemplateName": "RunningTotal"
+				}
+
+		changedProperty = FormatString
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'AmountinLC running total in Posting Date 2' =
+			
+			CALCULATE(
+				SUM('ar_line_items_vw'[AmountinLC]),
+				FILTER(
+					ALLSELECTED('ar_line_items_vw'[Posting Date 2]),
+					ISONORAFTER('ar_line_items_vw'[Posting Date 2], MAX('ar_line_items_vw'[Posting Date 2]), DESC)
+				)
+			)
+		formatString: #,0
+		lineageTag: 6f151f02-3087-41c1-be87-8aed375908f8
+
+		extendedProperty MeasureTemplate =
+				{
+				  "version": 0,
+				  "daxTemplateName": "RunningTotal"
+				}
+
+		changedProperty = FormatString
+
+	measure 'AmountinLC running total in Posting Date 2 2' =
+			
+			CALCULATE(
+				SUM('ar_line_items_vw'[AmountinLC]),
+				FILTER(
+					ALLSELECTED('ar_line_items_vw'[Posting Date 2]),
+					ISONORAFTER('ar_line_items_vw'[Posting Date 2], MAX('ar_line_items_vw'[Posting Date 2]), DESC)
+				)
+			)
+		formatString: #,0
+		lineageTag: f029ed39-e379-4ec4-b567-6e1b06d7c5eb
+
+		extendedProperty MeasureTemplate =
+				{
+				  "version": 0,
+				  "daxTemplateName": "RunningTotal"
+				}
+
+		changedProperty = FormatString
+
+	column CompanyCode
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 04b477ec-2127-4f6d-888e-d58481b9e956
+		summarizeBy: none
+		sourceColumn: CompanyCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column DocumentNo
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: f55f7afa-d4f6-4f5c-9b7c-9c167b4b76f2
+		summarizeBy: none
+		sourceColumn: DocumentNo
+
+		annotation SummarizationSetBy = Automatic
+
+	column Customer
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 92c2227d-ece4-4b3d-ad0c-a14762c23a4c
+		summarizeBy: none
+		sourceColumn: Customer
+
+		annotation SummarizationSetBy = Automatic
+
+	column AccountType
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 0d2117ab-d95c-491c-aa53-d7ef27b81345
+		summarizeBy: none
+		sourceColumn: AccountType
+
+		annotation SummarizationSetBy = Automatic
+
+	column SpclGLInd
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 173b22e8-cbdd-42cb-b494-5c625e4e21dd
+		summarizeBy: none
+		sourceColumn: SpclGLInd
+
+		annotation SummarizationSetBy = Automatic
+
+	column DocumentType
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: aac3ffac-ce7a-42ba-acf0-850c9af95b30
+		summarizeBy: none
+		sourceColumn: DocumentType
+
+		annotation SummarizationSetBy = Automatic
+
+	column PostingDate
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: e3e3c72f-ad3d-49e0-b680-0bc043d1a1eb
+		summarizeBy: none
+		sourceColumn: PostingDate
+
+		annotation SummarizationSetBy = Automatic
+
+	column GL_Account
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: 11643aa2-f956-4230-be60-8005c1ae5aad
+		summarizeBy: none
+		sourceColumn: GL_Account
+
+		annotation SummarizationSetBy = Automatic
+
+	column GL_Account_Reconciliation
+		dataType: string
+		sourceProviderType: nvarchar(65535)
+		lineageTag: e2d3442b-88fc-40e4-8fe3-a3aa464a45dc
+		summarizeBy: none
+		sourceColumn: GL_Account_Reconciliation
+
+		annotation SummarizationSetBy = Automatic
+
+	column AmountinLC
+		dataType: double
+		sourceProviderType: decimal(38, 18)
+		lineageTag: b0e10bf9-dd45-497a-9130-7b86f7cfed7b
+		summarizeBy: sum
+		sourceColumn: AmountinLC
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column AmountinDC
+		dataType: double
+		sourceProviderType: decimal(38, 18)
+		lineageTag: 29e382fc-cd73-458b-99dd-40e7b9b27846
+		summarizeBy: sum
+		sourceColumn: AmountinDC
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Clearing_Date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 447ae39d-d429-47a2-abe6-30b2731f7583
+		summarizeBy: none
+		sourceColumn: Clearing_Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Ageing Receivable' = ```
+			
+			
+			VAR _OUT = 
+			    SWITCH(TRUE(),
+			        //ISBLANK(emea_ar_line_items_vw[Clearing_Date]) && NOT(ISBLANK(emea_ar_line_items_vw[Due_Date_for_Net_Payment])), "-",
+			        ar_line_items_vw[Receivables_ageing] <= 0, "NOT DUE",
+			        //IF(ar_line_items_vw[SpclGLInd] = "S", 
+			        //    SWITCH(TRUE(),
+			                ar_line_items_vw[Receivables_ageing] <= 30 && ar_line_items_vw[Receivables_ageing] > 0, "1-30 DAYS",
+			                ar_line_items_vw[Receivables_ageing] <= 60 && ar_line_items_vw[Receivables_ageing] >= 31, "31-60 DAYS",
+			                ar_line_items_vw[Receivables_ageing] <= 90 && ar_line_items_vw[Receivables_ageing] >= 61, "61-90 DAYS",
+			                ar_line_items_vw[Receivables_ageing] <= 120 && ar_line_items_vw[Receivables_ageing] >= 91, "91-120 DAYS",
+			                ar_line_items_vw[Receivables_ageing] <= 150 && ar_line_items_vw[Receivables_ageing] >= 121, "121-150 DAYS",
+			                ar_line_items_vw[Receivables_ageing] <= 180 && ar_line_items_vw[Receivables_ageing] >= 151, "151-180 DAYS",
+			                ar_line_items_vw[Receivables_ageing] > 180, "> 180 DAYS"
+			        //    ),
+			        //    IF(ar_line_items_vw[SpclGLInd] = "H", "NOT DUE")
+			        //)
+			    )
+			
+			RETURN
+			_OUT
+			
+			
+			
+			```
+		lineageTag: 9f3e3711-2818-4fc3-9cbd-89bab57a409b
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Ageing AR_AP 2' = ```
+			
+			SWITCH(ar_line_items_vw[Ageing Receivable],
+			    "1-30 Days", "0 days overdue current",
+			    "31-60 Days", "1 - 30 days past due",
+			    "61-90 Days", "31 - 60 days past due",
+			    "91-120 Days", "61 - 90 days past due",
+			    "NOT DUE", "Not Due",
+			    "-", "Amounts written off (never paid)",
+			    IF(ar_line_items_vw[Receivables_ageing] >= 365, ">365", "More than 90 days past due")
+			)
+			
+			```
+		lineageTag: 15b64070-51ff-4580-b469-626a43803b74
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Document Year' = YEAR(ar_line_items_vw[Document Date])
+		formatString: 0
+		lineageTag: f8eea85b-8808-4372-97b0-de21c561088a
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'GBP Conversion' =
+			
+			LOOKUPVALUE('Annual Rates'[S_SDATA], 'Annual Rates'[CurrencyKey], ar_line_items_vw[Currency], 'Annual Rates'[Year(+1)], [Max Key Date Year]) //YEAR(ar_line_items_vw[Key_Date]))
+		lineageTag: 770b8b72-db35-4b2b-a59a-a9029c2a4767
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Amount in GBP' = DIVIDE(ar_line_items_vw[AmountinLC], ar_line_items_vw[GBP Conversion])
+		lineageTag: 38bc6a56-41ae-4afa-b76b-35802c960251
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Ageing AR_AP Payment' = ```
+			
+			
+			VAR _OUT = 
+			    SWITCH(TRUE(),
+			        //ISBLANK(emea_ar_line_items_vw[Clearing_Date]) && NOT(ISBLANK(emea_ar_line_items_vw[Due_Date_for_Net_Payment])), "-",
+			        ISBLANK(ar_line_items_vw[Payment_Ageing]), BLANK(),
+			        ar_line_items_vw[Payment_Ageing] <= 0, "NOT DUE",
+			        ar_line_items_vw[Payment_Ageing] <= 30 && ar_line_items_vw[Payment_Ageing] > 0, "1-30 DAYS",
+			        ar_line_items_vw[Payment_Ageing] <= 60 && ar_line_items_vw[Payment_Ageing] >= 31, "31-60 DAYS",
+			        ar_line_items_vw[Payment_Ageing] <= 90 && ar_line_items_vw[Payment_Ageing] >= 61, "61-90 DAYS",
+			        ar_line_items_vw[Payment_Ageing] <= 120 && ar_line_items_vw[Payment_Ageing] >= 91, "91-120 DAYS",
+			        ar_line_items_vw[Payment_Ageing] <= 150 && ar_line_items_vw[Payment_Ageing] >= 121, "121-150 DAYS",
+			        ar_line_items_vw[Payment_Ageing] <= 180 && ar_line_items_vw[Payment_Ageing] >= 151, "151-180 DAYS",
+			        ar_line_items_vw[Payment_Ageing] > 180, "> 180 DAYS"
+			    )
+			
+			RETURN
+			_OUT
+			
+			
+			
+			```
+		lineageTag: 8b906514-eedc-46ea-8b66-391b3a98bd90
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Country 2' = IF(LEN(ar_line_items_vw[CountryDesc]) = 0, "-", ar_line_items_vw[CountryDesc])
+		lineageTag: 1e5acc5f-18e6-4e7b-a391-03d13ae1f0d1
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column RegionCountryKey = ar_line_items_vw[Region] & ar_line_items_vw[CompanyDesc]
+		lineageTag: be3601bd-a217-4487-bb24-65a5f0116fa4
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Net_Due_Date
+		dataType: dateTime
+		formatString: mmmm d\, yyyy
+		lineageTag: b3ac87ea-56fb-485c-b1fa-2a28248cc965
+		summarizeBy: none
+		sourceColumn: Net_Due_Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column Key_Date
+		dataType: dateTime
+		formatString: MMM dd yyyy
+		lineageTag: fff86068-4026-4b74-8d4d-6829aed84ac1
+		summarizeBy: none
+		sourceColumn: Key_Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	column CompanyDesc
+		dataType: string
+		lineageTag: bccbceaa-3152-492c-902b-68c913f63ed1
+		summarizeBy: none
+		sourceColumn: CompanyDesc
+
+		annotation SummarizationSetBy = Automatic
+
+	column CountryKey
+		dataType: string
+		lineageTag: 3d74becf-1469-4e68-bdf3-52fc491121bf
+		summarizeBy: none
+		sourceColumn: CountryKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column CountryDesc
+		dataType: string
+		lineageTag: 0d811410-bb7d-4645-8894-9d3c26240558
+		summarizeBy: none
+		sourceColumn: CountryDesc
+
+		annotation SummarizationSetBy = Automatic
+
+	column Region = LOOKUPVALUE(Country_Continent[Region], Country_Continent[abbreviation], ar_line_items_vw[CountryKey])
+		lineageTag: 0d6fae5f-8df3-4c01-ac90-aa78b74bf0e1
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Key_Date 2' =
+			
+			VAR _LATEST = CALCULATE(MAX(ar_line_items_vw[Key_Date]), ALL(ar_line_items_vw))
+			RETURN
+			    IF(ar_line_items_vw[Key_Date] = _LATEST, "Latest Key Date", UPPER(FORMAT(ar_line_items_vw[Key_Date], "mmm dd YYYY")))
+		lineageTag: 97cbdd09-6606-4537-b701-e74c696887de
+		summarizeBy: none
+		sortByColumn: Key_Date
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Posting Date 2' =
+			
+			VAR _DATE = ar_line_items_vw[PostingDate]
+			
+			RETURN
+			DATE(VALUE(LEFT(_DATE, 4)), VALUE(MID(_DATE, 5, 2)), VALUE(RIGHT(_DATE, 2)))
+		formatString: m/d/yyyy
+		lineageTag: 4cecc9dd-a796-4f19-8917-5a57f7abdf81
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column 'Fiscal Period 2' =
+			
+			DATE(VALUE(LEFT(ar_line_items_vw[FiscalPeriod], 4)), VALUE(RIGHT(ar_line_items_vw[FiscalPeriod], 3)), 1)
+		formatString: General Date
+		lineageTag: 52085051-933e-497a-9be4-a1c71f2a9090
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Customer_Company_Code_Key = ar_line_items_vw[Customer] & ar_line_items_vw[CompanyCode]
+		lineageTag: d2de6688-0d99-442d-856e-6603f7182e36
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Incremental_Date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: ab8c77c8-0e7c-4fc9-ae17-0471e16c45dc
+		summarizeBy: none
+		sourceColumn: Incremental_Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column ExceededDate2
+		dataType: dateTime
+		formatString: mmmm d\, yyyy
+		lineageTag: 7c739d7f-cac1-4458-bf1f-f6e76e4d5fb4
+		summarizeBy: none
+		sourceColumn: ExceededDate2
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column srcCountry
+		dataType: string
+		lineageTag: 367f9ca0-22c8-4364-b0c4-906e783c25de
+		summarizeBy: none
+		sourceColumn: srcCountry
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Customer 2' = ar_line_items_vw[Customer]
+		lineageTag: e6e625b3-4131-4cda-82d5-5f2cc0853ea4
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'PC Company Code' = LOOKUPVALUE(global_BUs[CompanyCode], global_BUs[BUCode2], ar_line_items_vw[Profit_Center])
+		lineageTag: fa4768d2-73c0-4e04-87b4-e72370886281
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'PC Branch Code' = LOOKUPVALUE(global_BUs[BranchCode], global_BUs[BUCode2], ar_line_items_vw[Profit_Center])
+		lineageTag: 37d4b133-24fd-4a9f-8097-c3573d6b1337
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'PC Brand Code' = LOOKUPVALUE(global_BUs[BrandCode], global_BUs[BUCode2], ar_line_items_vw[Profit_Center])
+		lineageTag: 64d10475-35d5-458c-a9d8-0296f703bee3
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'PC Business Area' = LOOKUPVALUE(global_BUs[BusinessAreaCode], global_BUs[BUCode2], ar_line_items_vw[Profit_Center])
+		lineageTag: 3b7bdff6-191d-457c-8db6-be65e3f11732
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'PC Business Line' = LOOKUPVALUE(global_BUs[BusinessLineCode], global_BUs[BUCode2], ar_line_items_vw[Profit_Center])
+		lineageTag: 9d81ea6f-ff69-4cba-b8aa-40b5d0e8f5cf
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column CustCreditLimitGBP = DIVIDE(ar_line_items_vw[CustCreditlimit], ar_line_items_vw[GBP Conversion])
+		lineageTag: bd7c46df-037b-42ba-8358-8820606916a7
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Key Date Formatted' = ```
+			
+			    UPPER(FORMAT(ar_line_items_vw[Key_Date], "mmm dd YYYY"))
+			
+			```
+		lineageTag: 2e4de75e-9a14-4d79-b48b-a65dad809421
+		summarizeBy: none
+		sortByColumn: 'Key Date Month'
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Key Date Month' = DATE(YEAR(ar_line_items_vw[Key_Date]), MONTH(ar_line_items_vw[Key_Date]), 1)
+		formatString: General Date
+		lineageTag: 829e95a6-63d0-417f-8bfd-44bb864bb110
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column GL_Desc = LOOKUPVALUE(AccountData[AccountName], AccountData[Country], ar_line_items_vw[srcCountry], AccountData[GL_Account10Dig], ar_line_items_vw[GL_Account_Reconciliation])
+		lineageTag: 14f52f99-4c6c-441e-a489-88832220a6c1
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'knkk key' = ar_line_items_vw[Customer 2] //& ar_line_items_vw[CreditControlArea]
+		lineageTag: 2adf9c19-fc66-4ba5-a825-e08ad100bdd8
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Document Group' = ```
+			
+			VAR _Group2 = RIGHT(ar_line_items_vw[DocumentType],1)
+			VAR _Group1 = LEFT(ar_line_items_vw[DocumentType], 1)
+			
+			VAR _GROUPDESC1 = 
+			    SWITCH(_Group1,
+			        "A", "Asssets",
+			        "D", "Debtors",
+			        "M", "Material",
+			        "K", "Vendor",
+			        "S", "General Ledger",
+			        "-"
+			    )
+			
+			VAR _GROUPDESC2 = 
+			    SWITCH(_Group2,
+			        "R", "Receipts",
+			        "Z", "Payments",
+			        "G", "Credit Note",
+			        "A", "Document",
+			        "-"
+			    )
+			
+			
+			RETURN
+			SWITCH(TRUE(),
+			ar_line_items_vw[DocumentType] ="AB", "General Document",
+			_GROUPDESC1 & " - " & _GROUPDESC2)
+			```
+		lineageTag: 2098ca0f-4c6b-43b8-967e-4001e01e193b
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Site =
+			
+			VAR _OUTPUT1 =LOOKUPVALUE(stg_fi_business_unit_code_description[BranchOffice], stg_fi_business_unit_code_description[BusinessUnitCode], ar_line_items_vw[ProfitCenter], stg_fi_business_unit_code_description[CompanyCode], ar_line_items_vw[CompanyCode], "-")
+			// VAR _OUTPUT2 = LOOKUPVALUE(global_BUs[Site Description], global_BUs[BUCode2], ar_line_items_vw[Profit_Center], "-")
+			// VAR _OUT = IF(_OUTPUT2 = "-", _OUTPUT1, _OUTPUT2)
+			RETURN
+			IF(_OUTPUT1 = BLANK(), "-", _OUTPUT1)
+		lineageTag: 9e303cb3-9c7d-426f-89b4-68f099645478
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Department =
+			
+			
+			VAR _OUTPUT1 =LOOKUPVALUE(stg_fi_business_unit_code_description[BusinessArea], stg_fi_business_unit_code_description[BusinessUnitCode], ar_line_items_vw[ProfitCenter], stg_fi_business_unit_code_description[CompanyCode], ar_line_items_vw[CompanyCode], "-")
+			// VAR _OUTPUT2 = LOOKUPVALUE(global_BUs[Department Description], global_BUs[BUCode2], ar_line_items_vw[Profit_Center], "-")
+			// VAR _OUT = IF(_OUTPUT2 = "-", _OUTPUT1, _OUTPUT2)
+			RETURN
+			IF(_OUTPUT1 = BLANK(), "-", _OUTPUT1)
+		lineageTag: 195f71f1-d7f2-4c99-ac3d-5f49f86687b6
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Planning_Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: b0e1da2a-a6b5-4240-9275-1601bb54eee0
+		summarizeBy: none
+		sourceColumn: Planning_Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Reference_Due_Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: fa1e812c-66bb-4603-9143-b57b59ec1717
+		summarizeBy: none
+		sourceColumn: Reference_Due_Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Baseline_Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 5d15bdc5-4c7c-4fe7-a8b3-ab592fcac4ba
+		summarizeBy: none
+		sourceColumn: Baseline_Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'KeyDate Index' = RANKX(VALUES(ar_line_items_vw[Key_Date]), ar_line_items_vw[Key_Date])
+		formatString: 0
+		lineageTag: 9a761f07-6785-48b8-a851-a04e1a5a70b5
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Key Date Group' = ```
+			
+			//check if key date is the latest date 
+			VAR _LATESTKEYDATE = MAX(ar_line_items_vw[Key_Date])
+			VAR _LATESTMONTH = DATE(YEAR(_LATESTKEYDATE), MONTH(_LATESTKEYDATE), 1)
+			VAR _KEYDATEMONTH = DATE(YEAR(ar_line_items_vw[Key_Date]), MONTH(ar_line_items_vw[Key_Date]), 1)
+			RETURN
+			IF(_LATESTMONTH = _KEYDATEMONTH, 1, 0)
+			```
+		formatString: 0
+		lineageTag: 321ba22b-bca5-4ea9-bb8f-6ce5cde22ecc
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Region Friendly' =
+			
+			SWITCH(TRUE(),
+			ar_line_items_vw[Region] = "Americas", "LATAM",
+			ar_line_items_vw[Region]= "E&A", "EMEA",
+			ar_line_items_vw[Region] = "APAC", "APAC"
+			)
+		lineageTag: ab7486b4-895e-442e-941c-262f589b59cc
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'GL Group' =
+			
+			// VAR _PH = LOOKUPVALUE('Intercompany Cond'[PH IC Accounts], 'Intercompany Cond'[PH IC Accounts], ar_line_items_vw[Customer])
+			// VAR _DEFAULT = LOOKUPVALUE(GLDEsc[GL Group], GLDEsc[GL_Desc], ar_line_items_vw[GL_Desc])
+			// RETURN
+			// SWITCH(TRUE(),
+			//     ar_line_items_vw[CountryKey] = "PH", IF(_PH = BLANK(), _DEFAULT, "Intercompany"),
+			//     IF(_DEFAULT = BLANK(), "Non-Intercompany", _DEFAULT)
+			// )
+			
+			VAR _IC = LOOKUPVALUE('Intercompany Cond'[IC Accounts], 'Intercompany Cond'[IC Accounts], ar_line_items_vw[Customer], 'Intercompany Cond'[Market], ar_line_items_vw[CountryKey])
+			VAR _DEFAULT = LOOKUPVALUE(GLDEsc[GL Group], GLDEsc[GL_Desc], ar_line_items_vw[GL_Desc], "Non-Intercompany")
+			RETURN
+			SWITCH(TRUE(),
+			    ar_line_items_vw[CountryKey] = "PH", IF(_IC = BLANK(), _DEFAULT, "Intercompany"),
+			    ar_line_items_vw[CountryKey] = "AU" && ar_line_items_vw[CompanyCode] = "4601", IF(_IC = BLANK(), _DEFAULT, "Intercompany"),
+			    IF(_DEFAULT = BLANK(), "Non-Intercompany", _DEFAULT)
+			)
+		lineageTag: e02e40ad-0d6a-4bb4-9cbf-4fe999e7883d
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Test = DATEDIFF(TODAY()-1, ar_line_items_vw[Posting Date 2], DAY)
+		formatString: 0
+		lineageTag: 234bf6cb-a781-41c8-aec0-dcbd94633df8
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column BlockedIndicator
+		dataType: string
+		lineageTag: a2f8c146-4106-4983-8a62-88d197d4419a
+		summarizeBy: none
+		sourceColumn: BlockedIndicator
+
+		annotation SummarizationSetBy = Automatic
+
+	column Assignment
+		dataType: string
+		lineageTag: 73d269e0-f930-45e2-9992-cb450608d71a
+		summarizeBy: none
+		sourceColumn: Assignment
+
+		annotation SummarizationSetBy = Automatic
+
+	column CashDiscinDC
+		dataType: double
+		lineageTag: 6bcb1366-6a1f-4be4-8b72-3e5bb4c00c46
+		summarizeBy: sum
+		sourceColumn: CashDiscinDC
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column CashDiscinLC
+		dataType: double
+		lineageTag: 99b33dc7-5d12-404a-884b-fb5ea78dc17a
+		summarizeBy: sum
+		sourceColumn: CashDiscinLC
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ClearingDocumentNo
+		dataType: string
+		lineageTag: f538a70e-7447-43a9-85cf-77d193bb502c
+		summarizeBy: none
+		sourceColumn: ClearingDocumentNo
+
+		annotation SummarizationSetBy = Automatic
+
+	column CreditAmtinDC
+		dataType: double
+		lineageTag: 9013543b-1a03-4a80-be60-8c758ec5717c
+		summarizeBy: sum
+		sourceColumn: CreditAmtinDC
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column CreditAmtinLC
+		dataType: double
+		lineageTag: f62132cc-0ba1-4bc3-8d54-9bde28d895fd
+		summarizeBy: sum
+		sourceColumn: CreditAmtinLC
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column CreditControlArea
+		dataType: string
+		lineageTag: ef042ea1-9774-4376-abba-ec4f32cd871e
+		summarizeBy: none
+		sourceColumn: CreditControlArea
+
+		annotation SummarizationSetBy = Automatic
+
+	column CustCreditlimit
+		dataType: double
+		lineageTag: 7bbdbd0f-0785-4ebe-b5c7-183736a4e1f6
+		summarizeBy: sum
+		sourceColumn: CustCreditlimit
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column CustomerName
+		dataType: string
+		lineageTag: cb41cb8f-b1eb-49df-b908-a04980509987
+		summarizeBy: none
+		sourceColumn: CustomerName
+
+		annotation SummarizationSetBy = Automatic
+
+	column DebitAmtinDC
+		dataType: double
+		lineageTag: 5774bc9a-4e2a-413e-9834-904ac65c913a
+		summarizeBy: sum
+		sourceColumn: DebitAmtinDC
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column DebitAmtinLC
+		dataType: double
+		lineageTag: fa056acc-ca06-477a-878b-7f8a7636a2a4
+		summarizeBy: sum
+		sourceColumn: DebitAmtinLC
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column EntryDate
+		dataType: string
+		lineageTag: 3713ef01-5399-4a94-b39c-22f0ee1fa138
+		summarizeBy: none
+		sourceColumn: EntryDate
+
+		annotation SummarizationSetBy = Automatic
+
+	column FiscalPeriod
+		dataType: string
+		lineageTag: ffae31b6-8eff-463e-a661-0942e2234441
+		summarizeBy: none
+		sourceColumn: FiscalPeriod
+
+		annotation SummarizationSetBy = Automatic
+
+	column Industry
+		dataType: string
+		lineageTag: 9c934d5f-e62e-41b1-aacd-2590df2e2644
+		summarizeBy: none
+		sourceColumn: Industry
+
+		annotation SummarizationSetBy = Automatic
+
+	column IndustryKey
+		dataType: string
+		lineageTag: 1070d8db-e18d-425e-8249-ce62ccb6bb3d
+		summarizeBy: none
+		sourceColumn: IndustryKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column InvoiceNo
+		dataType: string
+		lineageTag: e2f291fe-6374-43ec-8fc6-2d8482f37d1c
+		summarizeBy: none
+		sourceColumn: InvoiceNo
+
+		annotation SummarizationSetBy = Automatic
+
+	column LastPymentAmt
+		dataType: double
+		lineageTag: a22a6190-578f-4440-bd4d-72fec64fd6ed
+		summarizeBy: sum
+		sourceColumn: LastPymentAmt
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column LastPymentDate
+		dataType: string
+		lineageTag: 017df40a-33d2-4465-bfb8-9a01c594903c
+		summarizeBy: none
+		sourceColumn: LastPymentDate
+
+		annotation SummarizationSetBy = Automatic
+
+	column LineItem
+		dataType: string
+		lineageTag: 0a8f9557-cc8a-4f1a-b2ba-51950bff420f
+		summarizeBy: none
+		sourceColumn: LineItem
+
+		annotation SummarizationSetBy = Automatic
+
+	column PaymentMethod
+		dataType: string
+		lineageTag: 229230f2-a987-42fd-8673-728ee15e1b78
+		summarizeBy: none
+		sourceColumn: PaymentMethod
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProfitCenter
+		dataType: string
+		lineageTag: 19881fd1-3cb8-4741-9047-479c4026ef5a
+		summarizeBy: none
+		sourceColumn: ProfitCenter
+
+		annotation SummarizationSetBy = Automatic
+
+	column RecCreditLimit
+		dataType: double
+		lineageTag: f596632c-d6c9-4643-b950-71db81321a5c
+		summarizeBy: sum
+		sourceColumn: RecCreditLimit
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column RefDocumentNo
+		dataType: string
+		lineageTag: 555aad05-8c39-4750-91ab-b8667a515ad8
+		summarizeBy: none
+		sourceColumn: RefDocumentNo
+
+		annotation SummarizationSetBy = Automatic
+
+	column ReportingKeyDate
+		dataType: string
+		lineageTag: a30b11a4-95b8-4874-b512-5f5737dcb18d
+		summarizeBy: none
+		sourceColumn: ReportingKeyDate
+
+		annotation SummarizationSetBy = Automatic
+
+	column SalesDocumentNo
+		dataType: string
+		lineageTag: 7571ecc2-6979-4acd-94c0-e835898d5f3f
+		summarizeBy: none
+		sourceColumn: SalesDocumentNo
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Document Date'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: fb0c4b22-bc8a-45fb-b9b2-95e05f66243c
+		summarizeBy: none
+		sourceColumn: Document Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Date of last dunning notice'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 7391b41e-77a3-4230-9725-47ec3b3ba13d
+		summarizeBy: none
+		sourceColumn: Date of last dunning notice
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Key_Month_Last_Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: d198767e-1888-485a-bdda-57a0ba9dda39
+		summarizeBy: none
+		sourceColumn: Key_Month_Last_Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column Key_Month_Date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: d647ca80-70b9-45fc-8c03-a061004ec859
+		summarizeBy: none
+		sourceColumn: Key_Month_Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column Fiscal_Period
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 77a205db-a1bf-4d35-b461-e1156233e471
+		summarizeBy: none
+		sourceColumn: Fiscal_Period
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Payment_Ageing
+		dataType: int64
+		formatString: 0
+		lineageTag: 780df4b7-4a0d-483f-834f-4f56a6b3d16e
+		summarizeBy: sum
+		sourceColumn: Payment_Ageing
+
+		annotation SummarizationSetBy = Automatic
+
+	column Receivables_ageing
+		dataType: int64
+		formatString: 0
+		lineageTag: 4a5b0604-ec1b-4667-9ed3-45062543ce2f
+		summarizeBy: sum
+		sourceColumn: Receivables_ageing
+
+		annotation SummarizationSetBy = Automatic
+
+	column Profit_Center
+		dataType: string
+		lineageTag: a60e3663-141d-4b6e-ad93-def2f620d0a6
+		summarizeBy: none
+		sourceColumn: Profit_Center
+
+		annotation SummarizationSetBy = Automatic
+
+	column Flag
+		dataType: string
+		lineageTag: 9b4959c4-e66b-4f69-9da6-a27c282f0ed1
+		summarizeBy: none
+		sourceColumn: Flag
+
+		annotation SummarizationSetBy = Automatic
+
+	column Currency = LOOKUPVALUE('Country Key Table'[Local Currency], 'Country Key Table'[CountryDesc], ar_line_items_vw[CountryDesc])
+		lineageTag: 21fea3da-67bf-4188-95e9-3dd6f9af1ffe
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Amount in USD' = ```
+			
+			VAR _YEAR = [Max Key Date Year]
+			VAR _DJFtoGBP = CALCULATE(MAX('Annual Rates'[S_SDATA]), 'Annual Rates'[CurrencyKey] = "DJF", 'Annual Rates'[Year(+1)] = _YEAR)
+			VAR _USDtoGBP = CALCULATE(MAX('Annual Rates'[S_SDATA]), 'Annual Rates'[CurrencyKey] = "USD", 'Annual Rates'[Year(+1)] = _YEAR)
+			VAR _USDtoDJF = DIVIDE(_DJFtoGBP, _USDtoGBP)
+			
+			 RETURN
+			IF(ar_line_items_vw[CountryKey] = "DJ", 
+			    DIVIDE(ar_line_items_vw[AmountinLC], _USDtoDJF), //1 USD = 178 DJF,
+			    ar_line_items_vw[Amount in GBP] * LOOKUPVALUE(rates_cube[S_SDATA], rates_cube[CurrencyKey], "USD", rates_cube[YEAR(+1)], [Max Key Date Year])
+			)
+			```
+		lineageTag: 201d8c68-b9c4-4f05-baf3-d30da4c2a7de
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Key Date Year' = YEAR(ar_line_items_vw[Key_Date])
+		formatString: 0
+		lineageTag: c2a2048b-ea8e-4857-92c0-766e97cde89a
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column AccountingClerk
+		dataType: string
+		lineageTag: 5311effa-c15e-40dd-95ab-97d950a3c424
+		summarizeBy: none
+		sourceColumn: AccountingClerk
+
+		annotation SummarizationSetBy = Automatic
+
+	column LocalCurrency
+		dataType: string
+		lineageTag: 44b3caee-eb96-4e1f-a73d-461d2711b71e
+		summarizeBy: none
+		sourceColumn: LocalCurrency
+
+		annotation SummarizationSetBy = Automatic
+
+	column DocumentCurrency
+		dataType: string
+		lineageTag: 7431b18f-dcac-4cfc-8a11-ff0ea038bdac
+		summarizeBy: none
+		sourceColumn: DocumentCurrency
+
+		annotation SummarizationSetBy = Automatic
+
+	column DCIndicator
+		dataType: string
+		lineageTag: 7cb77886-3ab3-4ef7-b562-3c8b127c0ab2
+		summarizeBy: none
+		sourceColumn: DCIndicator
+
+		annotation SummarizationSetBy = Automatic
+
+	column SPCInd = IF(ar_line_items_vw[SpclGLInd] = BLANK(), ar_line_items_vw[DCIndicator], ar_line_items_vw[SpclGLInd])
+		lineageTag: 744e6506-2fdd-429a-8416-2a9ec698db71
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column PreviousAccountNo
+		dataType: string
+		lineageTag: 2d424cf6-1022-4fdb-8db8-1f1aad1b03b2
+		summarizeBy: none
+		sourceColumn: PreviousAccountNo
+
+		annotation SummarizationSetBy = Automatic
+
+	column AccountingClerkDesc
+		dataType: string
+		lineageTag: 497ac816-5fdf-46d0-9fed-d8603142dae7
+		summarizeBy: none
+		sourceColumn: AccountingClerkDesc
+
+		annotation SummarizationSetBy = Automatic
+
+	column PaymentTerms
+		dataType: string
+		lineageTag: bb6d048a-896f-4938-9a95-374fe3854e68
+		summarizeBy: none
+		sourceColumn: PaymentTerms
+
+		annotation SummarizationSetBy = Automatic
+
+	column DocumentHeaderText
+		dataType: string
+		lineageTag: 57238c58-fbbb-47ea-b203-26effaace543
+		summarizeBy: none
+		sourceColumn: DocumentHeaderText
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'BIlling Document No'
+		dataType: string
+		lineageTag: 7ea420ef-b4a2-4e54-bb51-d838c7e50435
+		summarizeBy: none
+		sourceColumn: BIlling Document No
+
+		annotation SummarizationSetBy = Automatic
+
+	column GLAccountTrimmed
+		dataType: string
+		lineageTag: aa2370fd-0eff-4cc8-9439-6c34727226fc
+		summarizeBy: none
+		sourceColumn: GLAccountTrimmed
+
+		annotation SummarizationSetBy = Automatic
+
+	column TransactionType
+		dataType: string
+		lineageTag: 8dc5989b-a9ea-4aa8-8146-512e63d3f7a5
+		summarizeBy: none
+		sourceColumn: TransactionType
+
+		annotation SummarizationSetBy = Automatic
+
+	column CustomerGroupingCode
+		dataType: string
+		lineageTag: ba846729-91f7-4e43-aeb9-bbae2d51a6b7
+		summarizeBy: none
+		sourceColumn: CustomerGroupingCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column CustomerGrouping
+		dataType: string
+		lineageTag: 99a4da24-274f-4ba1-a95b-3755c58413d4
+		summarizeBy: none
+		sourceColumn: CustomerGrouping
+
+		annotation SummarizationSetBy = Automatic
+
+	column ModifiedTimestamp
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: c0634355-17cb-4b5a-ad75-eaddc7c3aabe
+		summarizeBy: none
+		sourceColumn: ModifiedTimestamp
+
+		annotation SummarizationSetBy = Automatic
+
+	column Region_AR
+		dataType: string
+		lineageTag: dc939d46-5245-49d1-8031-c7e9d433ce58
+		summarizeBy: none
+		sourceColumn: Region_AR
+
+		annotation SummarizationSetBy = Automatic
+
+	column SpecialGLIndicator = RELATED(SpecialGLIndicator[Friendly Name])
+		lineageTag: f8598591-bfd8-4057-9364-181dd3a89d7a
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Billing Group' = LEFT(ar_line_items_vw[BIlling Document No], 3)
+		lineageTag: 083967af-7d3a-4ac5-a408-fef656fcd65a
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Department 2' = ```
+			
+			VAR _DT = ar_line_items_vw[DocumentType] = "RV"
+			VAR _OTHERS = ar_line_items_vw[DocumentType] IN {"DR", "DG"}
+			VAR _ID = ar_line_items_vw[CountryKey]  = "ID"
+			VAR _CC = ar_line_items_vw[CompanyCode]
+			VAR _OUT = 
+			SWITCH(TRUE(),
+			    _DT && _ID,
+			        SWITCH(TRUE(),
+			            ar_line_items_vw[CompanyCode] = "2504" && ar_line_items_vw[DocumentType] = "RV", "Vehicles",
+			            ar_line_items_vw[CompanyCode] = "2502" && CONTAINSSTRING(ar_line_items_vw[Billing Group], "94?"), "Spare Parts",
+			            CONTAINSSTRING(ar_line_items_vw[Billing Group], "009"), "Vehicles",
+			            CONTAINSSTRING(ar_line_items_vw[Billing Group], "90?"), "Vehicles",
+			            CONTAINSSTRING(ar_line_items_vw[Billing Group], "11?"), "Vehicles",
+			            CONTAINSSTRING(ar_line_items_vw[Billing Group], "94?"), "Spare Parts",
+			            "Others"
+			        ),
+			    _OTHERS && _ID, "Others",
+			    _ID, "Others",
+			    ar_line_items_vw[Department]
+			)
+			RETURN
+			_OUT
+			```
+		lineageTag: 005f949f-d6b8-46ad-aa6f-735706a68da2
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'GL Group 2' = ```
+			
+			 VAR _OUT = LOOKUPVALUE(apac_amd_v2[Group], apac_amd_v2[CC_GL], ar_line_items_vw[CompanyCode]& ar_line_items_vw[GL_Account_Reconciliation], "-")
+			 RETURN
+			 IF(_OUT = "-", ar_line_items_vw[GL Group], _OUT)
+			```
+		lineageTag: 2205a82c-1c09-4185-a1d7-3211ebc01d7a
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column ingestion_time
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 51e0626d-cec7-4d52-907c-4ee4a25b03d8
+		summarizeBy: none
+		sourceColumn: ingestion_time
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Customer Desc' =
+			
+			
+			LOOKUPVALUE('Customer-Info'[NAME1], 'Customer-Info'[CustomerID], 'ar_line_items_vw'[Customer], 'Customer-Info'[Region], 'ar_line_items_vw'[Region], "-")
+		lineageTag: 1de77f69-983c-4e1f-9d6e-2cbb82eb62cc
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'InvoiceNo (ECL)' =
+			
+			
+			IF(
+			    ar_line_items_vw[Region] = "E&A" &&
+			    ar_line_items_vw[CountryDesc] = "Estonia" &&
+			    ar_line_items_vw[CompanyCode] = "2000"
+			        ,ar_line_items_vw[Assignment]
+			        ,ar_line_items_vw[InvoiceNo]
+			)
+		lineageTag: acb5c4ed-113b-49e8-8698-2b7b9106b020
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition ar_line_items_vw = m
+		mode: import
+		source = ```
+				let
+				    Query = 
+				    "
+				 SELECT
+				      to_date(DocumentDate, 'yyyyMMdd') AS `Document Date`,
+				      to_date(ClearingDate, 'yyyyMMdd') AS Clearing_Date,
+				      to_date(LastDunnedDate, 'yyyyMMdd') AS `Date of last dunning notice`,
+				      to_date(NetDueDate, 'yyyyMMdd') AS Net_Due_Date,
+				      to_timestamp(ReportingKeyDate, 'yyyyMMdd') AS Key_Date,
+				      to_timestamp(last_day(to_date(ReportingKeyDate, 'yyyyMMdd'))) as Key_Month_Last_Date,
+				      date_trunc('MONTH', to_date(ReportingKeyDate, 'yyyyMMdd')) as Key_Month_Date,
+				      to_date(ExceededDate, 'yyyyMMdd') AS ExceededDate2,
+				      COALESCE(to_date(PlanningDate, 'yyyyMMdd'), NULL) AS Planning_Date,
+				      COALESCE(to_date(ReferenceDueDate, 'yyyyMMdd'), NULL) AS Reference_Due_Date,
+				      COALESCE(to_date(BaselineDate, 'yyyyMMdd'), NULL) AS Baseline_Date,
+				      date_trunc('DAY', ModifiedTimestamp) AS Incremental_Date,
+				      to_date(
+				        concat(substring(FiscalPeriod, 1, 4), '-', substring(FiscalPeriod, 6, 2), '-01')
+				      ) AS Fiscal_Period,
+				      cast(
+				        to_date(ClearingDate, 'yyyyMMdd') - to_date(NetDueDate, 'yyyyMMdd') AS INT
+				      ) AS Payment_Ageing,
+				      
+				      cast(
+				          to_date (ReportingKeyDate, 'yyyyMMdd') - (
+				              CASE
+				                  WHEN CountryKey = 'GR' THEN COALESCE(
+				                      to_date (ReferenceDueDate, 'yyyyMMdd'),
+				                      to_date (PlanningDate, 'yyyyMMdd'),
+				                      to_date (NetDueDate, 'yyyyMMdd'),
+				                      to_date (BaselineDate, 'yyyyMMdd')
+				                  )
+				
+				                  WHEN CountryKey <> 'GR' AND Region_AR = 'E&A' THEN COALESCE(
+				                  to_date(NetDueDate, 'yyyyMMdd'),
+				                  to_date(BaselineDate, 'yyyyMMdd')
+				
+				                  )
+				                  ELSE COALESCE(
+				                  to_date(NetDueDate, 'yyyyMMdd'),
+				                  to_date(DocumentDate, 'yyyyMMdd'),
+				                  to_date(BaselineDate, 'yyyyMMdd')
+				                  )
+				              END
+				          ) AS INT
+				      ) AS Receivables_ageing,
+				
+				
+				
+				      CASE 
+				        WHEN CountryKey = 'ID' THEN AmountinLC * 1
+				        ELSE AmountinLC
+				      END AS AmountinLC,
+				
+				      CASE 
+				        WHEN CountryKey = 'ID' THEN AmountinDC * 1
+				        ELSE AmountinDC
+				      END AS AmountinDC,
+				
+				      lpad(trim(ProfitCenter), 10, 0) AS ProfitCenter2,
+				      AR_TABLE.* EXCEPT (
+				        AmountinLC,
+				        AmountinDC,
+				        DocumentDate,
+				        ClearingDate,
+				        LastDunnedDate,
+				        NetDueDate,
+				        ExceededDate,
+				        PlanningDate,
+				        ReferenceDueDate,
+				        BaselineDate
+				      )
+				
+				-- REGIONAL TABLE
+				    FROM (
+				    -- APAC
+				      SELECT
+				        AccountingClerk,
+				        AccountingClerkDesc,
+				        AccountType,
+				        AmountinDC,
+				        AmountinLC,
+				        Assignment,
+				        BaselineDate,
+				        BlockedIndicator,
+				        CashDiscinDC,
+				        CashDiscinLC,
+				        ClearingDate,
+				        ClearingDocumentNo,
+				        CompanyCode,
+				        CompanyDesc,
+				        CountryDesc,
+				        CountryKey,
+				        CreditAmtinDC,
+				        CreditAmtinLC,
+				        CreditControlArea,
+				        CustCreditlimit,
+				        Customer,
+				        CustomerGrouping,
+				        CustomerGroupingCode,
+				        CustomerName,
+				        DCIndicator,
+				        DebitAmtinDC,
+				        DebitAmtinLC,
+				        DocumentCurrency,
+				        DocumentDate,
+				        DocumentHeaderText,
+				        DocumentNo,
+				        DocumentType,
+				        EntryDate,
+				        ExceededDate,
+				        FiscalPeriod,
+				        GL_Account,
+				        GLAccount,
+				        GLAccountTrimmed,
+				        Industry,
+				        IndustryKey,
+				        ingestion_time,
+				        InvoiceNo,
+				        LastDunnedDate,
+				        LastPymentAmt,
+				        LastPymentDate,
+				        LineItem,
+				        LocalCurrency,
+				        ModifiedTimestamp,
+				        NetDueDate,
+				        PaymentMethod,
+				        PaymentRefInvoiceNo,
+				        PaymentTerms,
+				        PlanningDate,
+				        PostingDate,
+				        PreviousAccountNo,
+				        ProfitCenter,
+				        RecCreditLimit,
+				        RefDocumentNo,
+				        ReferenceDueDate,
+				        ReportingKeyDate,
+				        SalesDocumentNo,
+				        SpclGLInd,
+				        srcCountry,
+				        TransactionType,
+				        'APAC' as Region_AR
+				      FROM  production.global_financial.apac_ar_line_items
+				   -- FROM  development.global_financial_temp.apac_ar_line_items
+				      WHERE NOT(CountryKey = 'ID' and DocumentType = 'WP')
+				       UNION ALL
+				
+				
+				    -- ANX
+				     SELECT
+				        AccountingClerk,
+				        AccountingClerkDesc,
+				        AccountType,
+				        AmountinDC,
+				        AmountinLC,
+				        Assignment,
+				        BaselineDate,
+				        BlockedIndicator,
+				        CashDiscinDC,
+				        CashDiscinLC,
+				        ClearingDate,
+				        ClearingDocumentNo,
+				        CompanyCode,
+				        CompanyDesc,
+				        CountryDesc,
+				        CountryKey,
+				        CreditAmtinDC,
+				        CreditAmtinLC,
+				        CreditControlArea,
+				        CustCreditlimit,
+				        Customer,
+				        CustomerGrouping,
+				        CustomerGroupingCode,
+				        CustomerName,
+				        DCIndicator,
+				        DebitAmtinDC,
+				        DebitAmtinLC,
+				        DocumentCurrency,
+				        DocumentDate,
+				        DocumentHeaderText,
+				        DocumentNo,
+				        DocumentType,
+				        EntryDate,
+				        ExceededDate,
+				        FiscalPeriod,
+				        GL_Account,
+				        GLAccount,
+				        GLAccountTrimmed,
+				        Industry,
+				        IndustryKey,
+				        ingestion_time,
+				        InvoiceNo,
+				        LastDunnedDate,
+				        LastPymentAmt,
+				        LastPymentDate,
+				        LineItem,
+				        LocalCurrency,
+				        ModifiedTimestamp,
+				        NetDueDate,
+				        PaymentMethod,
+				        PaymentRefInvoiceNo,
+				        PaymentTerms,
+				        PlanningDate,
+				        PostingDate,
+				        PreviousAccountNo,
+				        ProfitCenter,
+				        RecCreditLimit,
+				        RefDocumentNo,
+				        ReferenceDueDate,
+				        ReportingKeyDate,
+				        SalesDocumentNo,
+				        SpclGLInd,
+				        srcCountry,
+				        TransactionType,
+				        'APAC' as Region_AR
+				      FROM  production.global_financial.apac_ar_anx_line_items
+				        UNION ALL
+				
+				  
+				  -- INDO JLM
+				     SELECT
+				        AccountingClerk,
+				        AccountingClerkDesc,
+				        AccountType,
+				        AmountinDC,
+				        AmountinLC,
+				        Assignment,
+				        BaselineDate,
+				        BlockedIndicator,
+				        CashDiscinDC,
+				        CashDiscinLC,
+				        ClearingDate,
+				        ClearingDocumentNo,
+				        CompanyCode,
+				        CompanyDesc,
+				        CountryDesc,
+				        CountryKey,
+				        CreditAmtinDC,
+				        CreditAmtinLC,
+				        CreditControlArea,
+				        CustCreditlimit,
+				        Customer,
+				        CustomerGrouping,
+				        CustomerGroupingCode,
+				        CustomerName,
+				        DCIndicator,
+				        DebitAmtinDC,
+				        DebitAmtinLC,
+				        DocumentCurrency,
+				        DocumentDate,
+				        DocumentHeaderText,
+				        DocumentNo,
+				        DocumentType,
+				        EntryDate,
+				        ExceededDate,
+				        FiscalPeriod,
+				        GL_Account,
+				        GLAccount,
+				        GLAccountTrimmed,
+				        Industry,
+				        IndustryKey,
+				        ingestion_time,
+				        InvoiceNo,
+				        LastDunnedDate,
+				        LastPymentAmt,
+				        LastPymentDate,
+				        LineItem,
+				        LocalCurrency,
+				        ModifiedTimestamp,
+				        NetDueDate,
+				        PaymentMethod,
+				        PaymentRefInvoiceNo,
+				        PaymentTerms,
+				        PlanningDate,
+				        PostingDate,
+				        PreviousAccountNo,
+				        ProfitCenter,
+				        RecCreditLimit,
+				        RefDocumentNo,
+				        ReferenceDueDate,
+				        ReportingKeyDate,
+				        SalesDocumentNo,
+				        SpclGLInd,
+				        srcCountry,
+				        TransactionType,
+				        'APAC' as Region_AR
+				      FROM  reporting_dev.apac_fi_reporting.indonesia_nonsap_ar_line_items
+				  
+				      
+				
+				    
+				        
+				    ) AS AR_TABLE
+				 ",    
+				    Source = Value.NativeQuery(Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog="development", Database=null, EnableAutomaticProxyDiscovery=null]){[Name="development",Kind="Database"]}[Data], Query, null, [EnableFolding=true]),
+				    #"Filtered Rows2" = Table.SelectRows(Source, each [Key_Date] > Max_Key_Date_6_Months_Ago),
+				    #"Filtered Rows1" = Table.SelectRows(#"Filtered Rows2", each [Key_Date] >= RangeStart and [Key_Date] < RangeEnd),
+				    #"Added custom" = Table.AddColumn(#"Filtered Rows1", "Flag", each if [Key_Date] = [Key_Month_Last_Date] then 1 
+				else if [Key_Date] >=Date.StartOfMonth(Max_Key_Date) then 
+				     if Date.Day(Max_Key_Date) >= 1 and Date.Day(Max_Key_Date) <= 10 and [Key_Date] <= Max_Key_Date then 1
+				     else if [Key_Date] > Date.AddDays(Max_Key_Date, -10) then 1
+				     else 0
+				else 0),
+				    #"Filtered Rows" = Table.SelectRows(#"Added custom", each [Flag] = 1),
+				    #"Renamed Columns" = Table.RenameColumns(#"Filtered Rows",{
+				        {"GL_Account", "GL_Account_Reconciliation"}, {"GLAccount", "GL_Account"}, 
+				        {"ProfitCenter2", "Profit_Center"}, {"PaymentRefInvoiceNo", "BIlling Document No"}})
+				in
+				    #"Renamed Columns"
+				```
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_IsMQueryFoldable = True
+

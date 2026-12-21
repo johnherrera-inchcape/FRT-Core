@@ -1,0 +1,66 @@
+/// Measure table for table views
+table 'Age Grouping Measures'
+	lineageTag: 907c91b6-0a4c-44ed-98cc-6a1aaa7e0fef
+
+	measure 'Amount in Grp' = ```
+			
+			VAR _GROUP = SELECTEDVALUE('Ageing_AR_AP Receivables'[Index], 0)
+			// GROUP	Index
+			// NOT DUE	1
+			// 0-30 DAYS	2
+			// 31-60 DAYS	3
+			// 61-90 DAYS	4
+			// 91-120 DAYS	5
+			// 121-150 DAYS	6
+			// > 151 DAYS	7
+			
+			VAR _OUT = 
+			    SWITCH(_GROUP,
+			        1, CALCULATE([Receivables Scaled], ar_line_items_vw[Receivables_ageing] <= 0),
+			        2, CALCULATE([Receivables Scaled], ar_line_items_vw[Receivables_ageing] <= 30, ar_line_items_vw[Receivables_ageing] > 0),
+			        3, CALCULATE([Receivables Scaled], ar_line_items_vw[Receivables_ageing] <= 60, ar_line_items_vw[Receivables_ageing] >= 31),
+			        4, CALCULATE([Receivables Scaled], ar_line_items_vw[Receivables_ageing] <= 90, ar_line_items_vw[Receivables_ageing] >= 61),
+			        5, CALCULATE([Receivables Scaled], ar_line_items_vw[Receivables_ageing] <= 120, ar_line_items_vw[Receivables_ageing] >= 91),
+			        6, CALCULATE([Receivables Scaled], ar_line_items_vw[Receivables_ageing] <= 150, ar_line_items_vw[Receivables_ageing] >= 121),
+			        7, CALCULATE([Receivables Scaled], ar_line_items_vw[Receivables_ageing] <= 180, ar_line_items_vw[Receivables_ageing] >= 151),
+			        8, CALCULATE([Receivables Scaled], ar_line_items_vw[Receivables_ageing] > 180),
+			        0, [Receivables Scaled]
+			        //[Amount in LC]
+			    )
+			
+			RETURN
+			SWITCH(TRUE(),
+			    _OUT = 0, BLANK(),
+			    _OUT = BLANK(), BLANK(),
+			    _OUT
+			)
+			//if(_OUT = BLANK(), BLANK(), _OUT)
+			//_OUT
+			
+			
+			
+			```
+		formatString: #,0.00
+		lineageTag: 94feed4a-44ad-47a4-b83f-c62fbfceaf85
+
+	column Column1
+		dataType: string
+		lineageTag: 603bb03a-6d48-484f-9e00-08c36dafacbe
+		summarizeBy: none
+		sourceColumn: Column1
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Age Grouping Measures' = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

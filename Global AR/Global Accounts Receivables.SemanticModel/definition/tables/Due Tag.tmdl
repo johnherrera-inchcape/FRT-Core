@@ -1,0 +1,30 @@
+table 'Due Tag'
+	lineageTag: 2f5ad8bb-0447-4e93-84d3-4d69c7d60f39
+
+	measure 'Due Tag Value' = SELECTEDVALUE('Due Tag'[Due Tag])
+		lineageTag: 4e239fbb-32df-43b4-9346-d22a89425ada
+
+		formatStringDefinition = "0 days"
+
+	measure 'Due Tag Value Formatted' = FORMAT([Due Tag Value], "> 0 Days")
+		lineageTag: 293c7c74-f6c4-4489-b757-3190f22271a3
+
+	column 'Due Tag'
+		formatString: 0
+		lineageTag: d0023142-c88b-4d22-8117-bb22994ec2b8
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+		annotation SummarizationSetBy = User
+
+	partition 'Due Tag' = calculated
+		mode: import
+		source = GENERATESERIES(0, 180, 1)
+
+	annotation PBI_Id = 9d61510f5680407cb33db3c188939106
+

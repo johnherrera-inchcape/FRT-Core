@@ -1,0 +1,291 @@
+/// Key Table to display customer and country hierarchy
+table 'Country Key Table'
+	lineageTag: 271830ec-707a-4f74-9e11-8e67ecb93ef0
+
+	column Region
+		dataType: string
+		lineageTag: b7f53936-dc92-4882-b1b8-5cc7874d4b5b
+		summarizeBy: none
+		sourceColumn: Region
+
+		annotation SummarizationSetBy = Automatic
+
+	column CompanyDesc
+		dataType: string
+		lineageTag: 97576dc6-97c0-4fa4-ba19-053ca1604514
+		summarizeBy: none
+		sourceColumn: CompanyDesc
+
+		annotation SummarizationSetBy = Automatic
+
+	column CountryKey
+		dataType: string
+		lineageTag: cf41341e-d46f-49d2-878f-73fdf205794b
+		summarizeBy: none
+		sourceColumn: CountryKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column CountryDesc
+		dataType: string
+		lineageTag: d19716f8-9a70-4e01-9e30-6633010b7a0a
+		summarizeBy: none
+		sourceColumn: CountryDesc
+
+		annotation SummarizationSetBy = Automatic
+
+	column Customer
+		dataType: string
+		lineageTag: 931d7b4a-c895-4c23-a808-50ceb999cc22
+		summarizeBy: none
+		sourceColumn: Customer
+
+		annotation SummarizationSetBy = Automatic
+
+	column CustomerCompany = 'Country Key Table'[Customer] & 'Country Key Table'[CompanyCode]
+		lineageTag: 9882e308-58d1-4c1f-8a05-d7a969017df5
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column CompanyCode
+		dataType: string
+		lineageTag: 9d4e33ac-1b96-4925-9688-935f26bde047
+		summarizeBy: none
+		sourceColumn: CompanyCode
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Region Friendly' =
+			
+			SWITCH(TRUE(),
+			'Country Key Table'[Region] = "Americas", "LATAM",
+			'Country Key Table'[Region] = "E&A", "EMEA",
+			'Country Key Table'[Region] = "APAC", "APAC"
+			)
+		lineageTag: 5b87b419-1b4a-43da-9e41-da032e2c3283
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Customer Desc' =
+			//LOOKUPVALUE(cmp_AR_kna1_decrypted_vw[NAME1], cmp_AR_kna1_decrypted_vw[CustomerID], 'Country Key Table'[Customer], "-")
+			LOOKUPVALUE('Customer-Info'[NAME1], 'Customer-Info'[CustomerID], 'Country Key Table'[Customer], 'Customer-Info'[Region], 'Country Key Table'[Region], "-")
+		lineageTag: 17a212e2-0abe-46bc-bc9b-fcadca5e9035
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Customer ID and Desc' = if('Country Key Table'[Customer Desc] = "-", 'Country Key Table'[Customer],   'Country Key Table'[Customer] & " - " & 'Country Key Table'[Customer Desc] )
+		lineageTag: c856eb41-e6d0-4024-a5d8-54638acba5c0
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Legal_Entity
+		dataType: string
+		lineageTag: 09c407af-5802-4ac0-9b5e-cca54d9cdab1
+		summarizeBy: none
+		sourceColumn: Legal_Entity
+
+		annotation SummarizationSetBy = Automatic
+
+	column Entity_Name
+		dataType: string
+		lineageTag: a052f471-6975-4c06-b5ef-9aca0bc2b6e4
+		summarizeBy: none
+		sourceColumn: Entity_Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country
+		dataType: string
+		lineageTag: c0029582-5ceb-47e3-8a25-ee413bcfe3d8
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column Currency
+		dataType: string
+		lineageTag: a903b2cd-026a-45e0-8623-4b0fbd62be04
+		summarizeBy: none
+		sourceColumn: Currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column Company
+		dataType: string
+		lineageTag: 04b45eae-bc0b-4a75-a350-edf87097eabf
+		summarizeBy: none
+		sourceColumn: Company
+
+		annotation SummarizationSetBy = Automatic
+
+	column CreditControlArea
+		dataType: string
+		lineageTag: d14d319f-659c-48a6-a072-ffc5155d8088
+		summarizeBy: none
+		sourceColumn: CreditControlArea
+
+		annotation SummarizationSetBy = Automatic
+
+	column knkkKey =
+			//'Country Key Table'[srcCountry] &  'Country Key Table'[Region Friendly]& 'Country Key Table'[CompanyCode]
+			'Country Key Table'[Region Friendly] & 'Country Key Table'[CompanyCode]
+		lineageTag: 2c5e74a0-ac5c-41bb-a983-ec3b1310ca71
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column srcCountry
+		dataType: string
+		lineageTag: 7262589c-88d0-4734-b00b-d4e06cddf6d3
+		summarizeBy: none
+		sourceColumn: srcCountry
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'KNKK Status' = IF(ISBLANK(LOOKUPVALUE(knkk[Customer], knkk[Key], 'Country Key Table'[knkkKey])), "Not in Credit Control Table", "-")
+		lineageTag: 61430e89-610c-414c-88de-2d2a61348f97
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProfitCenter
+		dataType: string
+		lineageTag: 92c8e4e3-8f70-4787-80fa-fd55c9ba337c
+		summarizeBy: none
+		sourceColumn: ProfitCenter
+
+		annotation SummarizationSetBy = Automatic
+
+	column Site =
+			
+			VAR _OUTPUT1 =LOOKUPVALUE(global_BUs[Site Description], global_BUs[BUCode2], 'Country Key Table'[ProfitCenter], global_BUs[Country], 'Country Key Table'[srcCountry], "-")
+			VAR _OUTPUT2 = LOOKUPVALUE(global_BUs[Site Description], global_BUs[BUCode2], 'Country Key Table'[ProfitCenter], "-")
+			VAR _OUT = IF(_OUTPUT2 = "-", _OUTPUT1, _OUTPUT2)
+			RETURN
+			IF(_OUT = BLANK(), "-", _OUT)
+		lineageTag: 9b8d343f-83b5-47ff-b5e4-f9d54b2b6e55
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Department =
+			
+			VAR _OUTPUT1 =LOOKUPVALUE(global_BUs[Department Description], global_BUs[BUCode2], 'Country Key Table'[ProfitCenter], global_BUs[Country], 'Country Key Table'[srcCountry])
+			VAR _OUTPUT2 = LOOKUPVALUE(global_BUs[Department Description], global_BUs[BUCode2], 'Country Key Table'[ProfitCenter], "-")
+			
+			RETURN
+			IF(_OUTPUT2 = "-", _OUTPUT1, _OUTPUT2)
+		lineageTag: 39914598-d0b7-4668-ab82-a40011ee00ac
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Friendly Country Name'
+		dataType: string
+		lineageTag: 3f7ca0cc-dae8-4939-8651-e9e24ca10a26
+		summarizeBy: none
+		sourceColumn: Friendly Country Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'IC Group' = LOOKUPVALUE(ar_line_items_vw[GL Group], ar_line_items_vw[Customer], 'Country Key Table'[Customer])
+		lineageTag: 663b20c3-2544-4aba-acf8-376c3c7f1f21
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column PaymentHistoryKey = 'Country Key Table'[CompanyCode]&'Country Key Table'[Customer]&'Country Key Table'[ProfitCenter]
+		lineageTag: 76c9f4ed-a2d4-4f21-8e23-812d371b445e
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Local Currency'
+		dataType: string
+		lineageTag: 05ae1b62-bf9b-4a47-bd65-17539e5bce90
+		summarizeBy: none
+		sourceColumn: Local Currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column Entity =
+			
+			
+			IF(
+			    ISBLANK('Country Key Table'[Entity_Name]),
+			    'Country Key Table'[CompanyCode],
+			
+			    'Country Key Table'[Legal_Entity] & " - " & 'Country Key Table'[Entity_Name]
+			)
+		lineageTag: 1ab34025-4a9c-441b-aa5b-edd316c8a6c2
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Customer Desc (Restricted)' = "-"
+		lineageTag: 672f45c3-1708-4da3-9c57-f0cd0453fc59
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Region.1'
+		dataType: string
+		lineageTag: 959c0535-d562-4955-918d-6fac17e608e8
+		summarizeBy: none
+		sourceColumn: Region.1
+
+		annotation SummarizationSetBy = Automatic
+
+	column SubRegion
+		dataType: string
+		lineageTag: 1a985c9f-d04b-4e60-8f5b-ee68b89d0008
+		summarizeBy: none
+		sourceColumn: SubRegion
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Country Key Table' = m
+		mode: import
+		queryGroup: 'Supplemental Tables'
+		source = ```
+				let
+				    Source = PowerPlatform.Dataflows(null),
+				    Workspaces = Source{[Id="Workspaces"]}[Data],
+				    #"15620b26-8f27-4f67-a7a7-022c78561548" = Workspaces{[workspaceId="15620b26-8f27-4f67-a7a7-022c78561548"]}[Data],
+				    #"e5bcbb2a-36c2-476a-959a-f3af25554ccc" = #"15620b26-8f27-4f67-a7a7-022c78561548"{[dataflowId="e5bcbb2a-36c2-476a-959a-f3af25554ccc"]}[Data],
+				    #"cmp_Country Key Table_" = #"e5bcbb2a-36c2-476a-959a-f3af25554ccc"{[entity="cmp_Country Key Table",version=""]}[Data],
+				    #"Filtered Rows" = Table.SelectRows(#"cmp_Country Key Table_", each List.Contains(ar_line_items_vw_Countries, [CompanyCode])),
+				
+				// Updated null Region for Indonesia JLM
+				    #"Added Custom Region" = Table.AddColumn(#"Filtered Rows", "Region.1 - Updated",
+				    each if [CompanyCode] = "2108101" or [CompanyCode] = "2108198"
+				         then "APAC" 
+				         else [Region.1],
+				    type text
+				    ),
+				    #"Removed Columns" = Table.RemoveColumns(#"Added Custom Region",{"Region.1"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Removed Columns",{{"Region.1 - Updated", "Region.1"}}),
+				
+				// Updated null SubRegion for Indonesia JLM
+				    #"Added Custom SubRegion" = Table.AddColumn(#"Renamed Columns", "SubRegion - Updated",
+				    each if [CompanyCode] = "2108101" or [CompanyCode] = "2108198"
+				         then "Asia" 
+				         else [SubRegion],
+				    type text
+				    ),
+				    #"Removed Columns1" = Table.RemoveColumns(#"Added Custom SubRegion",{"SubRegion"}),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Removed Columns1",{{"SubRegion - Updated", "SubRegion"}})
+				in
+				    #"Renamed Columns1"
+				```
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

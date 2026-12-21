@@ -1,0 +1,30 @@
+/// function to parse dates
+table 'Invoked Function'
+	isHidden
+	lineageTag: 1ba686a8-9f62-432b-a16a-78843823a872
+
+	column 'Invoked Function'
+		dataType: double
+		isHidden
+		lineageTag: 7d83860e-8dfc-4487-ae27-2f6edf7d2266
+		summarizeBy: sum
+		sourceColumn: Invoked Function
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'Invoked Function' = m
+		mode: import
+		source =
+				let
+				    Source = DateKey(#datetime(2023, 9, 7, 0, 0, 0))
+				in
+				    Source
+
+	changedProperty = IsHidden
+
+	annotation PBI_ResultType = Number
+

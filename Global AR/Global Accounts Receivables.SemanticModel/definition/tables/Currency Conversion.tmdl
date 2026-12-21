@@ -1,0 +1,77 @@
+/// Conversion Rate as of 2023
+table 'Currency Conversion'
+	isHidden
+	lineageTag: 5be624ef-9bc1-4851-9888-4f08b928dd99
+
+	column LocalCurrency
+		dataType: string
+		isHidden
+		lineageTag: e293177a-c31f-4e83-972b-381a8d24836e
+		summarizeBy: none
+		sourceColumn: LocalCurrency
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column CountryDesc
+		dataType: string
+		isHidden
+		lineageTag: 64e7616b-ad59-452e-9269-10217eb0d482
+		summarizeBy: none
+		sourceColumn: CountryDesc
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column CountryKey
+		dataType: string
+		isHidden
+		lineageTag: 898b3847-c474-499d-b145-f4701c003d3e
+		summarizeBy: none
+		sourceColumn: CountryKey
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'New Currency'
+		dataType: string
+		isHidden
+		lineageTag: 85d8638f-426d-46b5-8205-b8aa5f59da83
+		summarizeBy: none
+		sourceColumn: New Currency
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column ACR
+		dataType: double
+		isHidden
+		formatString: 0.0000
+		lineageTag: 3409c5ee-b5c3-46a0-b1ce-579b8c398f0d
+		summarizeBy: sum
+		sourceColumn: ACR
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Currency Conversion' = m
+		mode: import
+		queryGroup: 'Supplemental Tables'
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("lVTbjqJAEP0V4/OEQHN/5DaiIvSAmuhkHlolDhsEgzC7s18/XdWYaBZ3Z304FMdDdXX16Xp9HQerdPw0fi6qklUHiKYcBKlIii4r47enq2rS5Pk+hyB9LIqK9r1jVcEgXj7WBZe2FqogGFK5k5gTblceWYMyd4IALJGIZgtZmgCR1qd+yTRBAFKXDJvYt6Wx9kPUtX5cl5uXx6I7QTRYF40gN637ftEIQaxHFN1E0TzIODHPq09Ybh4gAKWYmmSq+l3Dul/5aVd3zRFeVkNr+rNnTvg/Ci5rCwhnCMASokiGSYTQSyinvLqsTzvcqZcgUCxPNfumrTIfqmYVO4GIOgguLko0Xb8RBeUoY+UHO9QNf8vWCB5HodlAvaumO3bsE6INApCaJcmWLVJ5qYdlXVo2Sos9FpYiAG+YJu+chkonhS45zTGv2qICoZMiAK0aqqTJpjhSL8KtvhclONKLEChuQdY0cQw0wLPKmw4eAQIwmmTosijNdWGXLmt2fIsXCF0EH212dRkNITPlixXnc1HlIKQhAvxh2JJiGaIuZwWfOt2lbViJZ+CsEHyszTJ7i3xXF2+BiPOfo23OetPFWwRRo0xM8p/KBRpiwfasfhplTjribcRmLxIEbKPM+9jXEM4hQVhXx9Gcw/034RwBFLZk6qoycDxk6HT+MCsZ8up9oqE8wqh/XerOCEM2EDncJJqup06fxU3cq8/vvidDCb5z7f7p17vBkgwNlhmFGzZjZ1bBkyJscLDoki6rwoOT5QunJh1r8xN3AsRLhBdxsKrRT6AwjsTBHrqGganDGAFYVZZM2RLXcurDLZxWh5p7H3c49RFwUFk24bOW/1C73MJdXbLqdz+Sl1sEYIlt835cx0I/YfZdP10CDyG7mUNvXw==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [LocalCurrency = _t, CountryDesc = _t, CountryKey = _t, #"New Currency" = _t, ACR = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"LocalCurrency", type text}, {"CountryDesc", type text}, {"CountryKey", type text}, {"New Currency", type text}, {"ACR", type number}})
+				in
+				    #"Changed Type"
+
+	changedProperty = IsHidden
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

@@ -1,0 +1,85 @@
+/// Table to display GL information especially GL account description
+table 'New Hiearachy'
+	lineageTag: aed45654-0448-4e3b-b3f4-0dcb8429d8c0
+
+	column Country
+		dataType: string
+		lineageTag: f2c38f43-6ea5-49c8-949d-e017f42a2e98
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column Legal_Entity
+		dataType: string
+		lineageTag: 95282251-356a-44df-ae96-109e9050a76e
+		summarizeBy: none
+		sourceColumn: Legal_Entity
+
+		annotation SummarizationSetBy = Automatic
+
+	column Entity_Name
+		dataType: string
+		lineageTag: 3af1bb99-9765-4855-9e71-d9dd189bd613
+		summarizeBy: none
+		sourceColumn: Entity_Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Currency
+		dataType: string
+		lineageTag: 3a034d3c-a057-4345-aa32-839b6f5168dd
+		summarizeBy: none
+		sourceColumn: Currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column Company
+		dataType: string
+		lineageTag: 11a0577c-6f5e-4504-a817-a7771cf8264e
+		summarizeBy: none
+		sourceColumn: Company
+
+		annotation SummarizationSetBy = Automatic
+
+	column Region
+		dataType: string
+		lineageTag: 58109610-3162-4224-96a5-e7dcce94afbf
+		summarizeBy: none
+		sourceColumn: Region
+
+		annotation SummarizationSetBy = Automatic
+
+	column SubRegion
+		dataType: string
+		lineageTag: 3c65ebf2-807b-4df0-be66-337a161d5801
+		summarizeBy: none
+		sourceColumn: SubRegion
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'New Hiearachy' = m
+		mode: import
+		queryGroup: 'Supplemental Tables'
+		source =
+				// let
+				//     Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/endpoints/56331f81eb9c80ef", [Catalog=null, Database=null, EnableExperimentalFlagsV1_1_0=null]),
+				//     hive_metastore_Database = Source{[Name="hive_metastore",Kind="Database"]}[Data],
+				//     sap_bpc_reporting_Schema = hive_metastore_Database{[Name="sap_bpc_reporting",Kind="Schema"]}[Data],
+				//     bpc_global_legal_entity_vw_Table = sap_bpc_reporting_Schema{[Name="bpc_global_legal_entity_vw",Kind="Table"]}[Data]
+				// in
+				//     bpc_global_legal_entity_vw_Table
+				
+				let
+				    Source = PowerPlatform.Dataflows(null),
+				    Workspaces = Source{[Id="Workspaces"]}[Data],
+				    #"15620b26-8f27-4f67-a7a7-022c78561548" = Workspaces{[workspaceId="15620b26-8f27-4f67-a7a7-022c78561548"]}[Data],
+				    #"bdd2b743-a818-46ae-9db1-9d501df86421" = #"15620b26-8f27-4f67-a7a7-022c78561548"{[dataflowId="bdd2b743-a818-46ae-9db1-9d501df86421"]}[Data],
+				    cmp_hierarchy_ = #"bdd2b743-a818-46ae-9db1-9d501df86421"{[entity="cmp_hierarchy",version=""]}[Data]
+				in
+				    cmp_hierarchy_
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

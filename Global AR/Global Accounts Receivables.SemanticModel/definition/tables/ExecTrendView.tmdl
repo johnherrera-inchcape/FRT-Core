@@ -1,0 +1,47 @@
+table ExecTrendView
+	lineageTag: 4dc32f21-41f0-43e2-bea7-794bc929a4eb
+
+	measure 'TEst select' =
+			
+			VAR _TRENDVIEWSELECT = SELECTEDVALUE(ExecTrendView[Index], 3)
+			RETURN _TRENDVIEWSELECT
+		formatString: 0
+		lineageTag: 2973b9ca-8bdd-487a-9c8a-173bbb2c4ce7
+
+	column Toggle
+		dataType: string
+		lineageTag: 509d1847-0ea4-4b0b-b77c-8a4a4754b4c9
+		summarizeBy: none
+		sourceColumn: Toggle
+
+		annotation SummarizationSetBy = Automatic
+
+	column Index
+		dataType: int64
+		formatString: 0
+		lineageTag: 25155aee-f10a-45c0-8f4f-03bebcfdbd6e
+		summarizeBy: sum
+		sourceColumn: Index
+
+		annotation SummarizationSetBy = Automatic
+
+	column Group
+		dataType: int64
+		formatString: 0
+		lineageTag: de39c27e-56cb-4c9e-a417-76f481d43221
+		summarizeBy: none
+		sourceColumn: Group
+
+		annotation SummarizationSetBy = Automatic
+
+	partition ExecTrendView = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WcknMzKlU0lEyBONYnWgl3/y8kgywmBEOMQOl2FgA", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Toggle = _t, Index = _t, Group = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Toggle", type text}, {"Index", Int64.Type}, {"Group", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

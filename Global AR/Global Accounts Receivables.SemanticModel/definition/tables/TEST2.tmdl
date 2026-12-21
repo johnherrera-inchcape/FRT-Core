@@ -1,0 +1,26 @@
+table TEST2
+	lineageTag: 68efed27-13c5-4557-8928-23174f28fb34
+
+	column Column
+		formatString: 0
+		lineageTag: 8c927009-fcd0-44c1-a510-0a5522cdfe51
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Column]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition TEST2 = calculated
+		mode: import
+		source = ```
+				
+				    FILTER(
+				        AccessList,
+				        AccessList[Email] = USERPRINCIPALNAME() &&
+				        (ISBLANK(AccessList[Company Code]) || AccessList[Company Code] = Industry[CompanyCode]) &&
+				        (ISBLANK(AccessList[IndustryKey]) || AccessList[IndustryKey] = Industry[IndustryKey])
+				    )
+				```
+
+	annotation PBI_Id = e90d89321e8244e6a2585cb7d1825680
+

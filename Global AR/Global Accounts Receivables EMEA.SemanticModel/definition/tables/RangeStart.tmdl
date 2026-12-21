@@ -1,0 +1,28 @@
+/// Placeholder for start date of incremental refresh
+table RangeStart
+	isHidden
+	lineageTag: fcdd55e3-28a3-466b-970b-2c4d999059bb
+
+	column RangeStart
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: e10e5148-3eb5-429e-a219-fb954dff3ade
+		summarizeBy: none
+		sourceColumn: RangeStart
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition RangeStart = m
+		mode: import
+		queryGroup: 'Need to filter'
+		source = #datetime(2024, 1, 1, 0, 0, 0) meta [IsParameterQuery=true, Type="DateTime", IsParameterQueryRequired=true]
+
+	changedProperty = IsHidden
+
+	annotation PBI_ResultType = DateTime
+
+	annotation PBI_NavigationStepName = Navigation
+

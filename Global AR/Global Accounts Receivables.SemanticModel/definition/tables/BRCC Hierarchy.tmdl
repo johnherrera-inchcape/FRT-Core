@@ -1,0 +1,48 @@
+table 'BRCC Hierarchy'
+	lineageTag: b1559c2b-4199-48e7-9752-f288a33c4ef6
+
+	column 'BRCC Hierarchy'
+		lineageTag: d1b38eda-835d-439a-83ec-c13cad10a850
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'BRCC Hierarchy Order'
+
+		relatedColumnDetails
+			groupByColumn: 'BRCC Hierarchy Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'BRCC Hierarchy Fields'
+		lineageTag: 0ff282ca-9659-4ad6-8cfd-10e89863b262
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'BRCC Hierarchy Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'BRCC Hierarchy Order'
+		formatString: 0
+		lineageTag: e7114295-c299-4574-b81c-82e0b962ac93
+		summarizeBy: none
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'BRCC Hierarchy' = calculated
+		mode: import
+		source =
+				{
+				    ("Sub-Region", NAMEOF('Country Key Table'[SubRegion]), 0),
+				    ("Market", NAMEOF('Country Key Table'[Friendly Country Name]), 1),
+				    ("Sub-Market", NAMEOF('Country Key Table'[CompanyDesc]), 2),
+				    ("Site", NAMEOF('Country Key Table'[Site]), 3)
+				}
+
+	annotation PBI_Id = d97a2fbf5e8840ffa2815dfc6dc7cd06
+

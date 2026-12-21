@@ -1,0 +1,53 @@
+table PII_Customer_Desc
+	lineageTag: 3e0bafbf-9223-4f7e-9d84-781601ef5bfc
+
+	column PII_Customer_Desc
+		lineageTag: 2cf3e0b0-ee34-40a5-8115-60775d6ee111
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'PII_Customer_Desc Order'
+
+		relatedColumnDetails
+			groupByColumn: 'PII_Customer_Desc Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'PII_Customer_Desc Fields'
+		isHidden
+		lineageTag: a25fc145-0bf4-4a08-bf2e-22d5b954a74d
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'PII_Customer_Desc Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'PII_Customer_Desc Order'
+		isHidden
+		formatString: 0
+		lineageTag: 3addc8a3-1eb6-41e8-a612-69ff17a64f9d
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition PII_Customer_Desc = calculated
+		mode: import
+		source =
+				{
+				    ("Customer Desc", NAMEOF('Country Key Table'[Customer Desc]), 1),
+				    ("Customer Desc (Restricted)", NAMEOF('Country Key Table'[Customer Desc (Restricted)]), 2),
+				    ("Customer ID", NAMEOF('Country Key Table'[Customer]), 0),
+				    ("Customer ID and Desc", NAMEOF('Country Key Table'[Customer ID and Desc]), 3),
+				// knkk
+				    ("Cust ID", NAMEOF(knkk[CustomerCode]), 4),
+				    ("Cust Name", NAMEOF(knkk[Customer_Desc]), 5)
+				}
+
+	annotation PBI_Id = dfdb2e7e839c457d8f0d05a2a6838cd9
+

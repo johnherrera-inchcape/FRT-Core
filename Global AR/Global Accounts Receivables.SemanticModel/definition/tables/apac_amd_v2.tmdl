@@ -1,0 +1,63 @@
+table apac_amd_v2
+	lineageTag: 03b3cc29-2692-4328-a72c-20fe487b600d
+
+	column COMP_CODE
+		dataType: string
+		lineageTag: 6561afbd-a251-403e-bb53-d90480c0ca20
+		summarizeBy: none
+		sourceColumn: COMP_CODE
+
+		annotation SummarizationSetBy = Automatic
+
+	column GL_ACCOUNT
+		dataType: string
+		lineageTag: d2dab872-99ae-4510-8342-bcca4e66b729
+		summarizeBy: none
+		sourceColumn: GL_ACCOUNT
+
+		annotation SummarizationSetBy = Automatic
+
+	column Group
+		dataType: string
+		lineageTag: 77db595b-9257-428c-9197-2c0053ae78a0
+		summarizeBy: none
+		sourceColumn: Group
+
+		annotation SummarizationSetBy = Automatic
+
+	column CC_GL = apac_amd_v2[COMP_CODE]&apac_amd_v2[GL_ACCOUNT]
+		lineageTag: 57cecaa3-dff5-455c-898c-5d689081c6a6
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition apac_amd_v2 = m
+		mode: import
+		queryGroup: 'Supplemental Tables'
+		source =
+				let
+				    Source = PowerPlatform.Dataflows(null),
+				    Workspaces = Source{[Id="Workspaces"]}[Data],
+				    #"d1162523-3306-4a17-9150-d37c3d3da67f" = Workspaces{[workspaceId="d1162523-3306-4a17-9150-d37c3d3da67f"]}[Data],
+				    #"40f71ed1-f977-4c2f-bd60-e9d01194df4f" = #"d1162523-3306-4a17-9150-d37c3d3da67f"{[dataflowId="40f71ed1-f977-4c2f-bd60-e9d01194df4f"]}[Data],
+				    apac_amd_v2_ = #"40f71ed1-f977-4c2f-bd60-e9d01194df4f"{[entity="apac_amd_v2",version=""]}[Data],
+				    #"Removed Other Columns" = Table.SelectColumns(apac_amd_v2_,{"COMP_CODE", "GL_ACCOUNT", "accountlevel8description", "accountlevel9description"}),
+				    #"Filtered Rows" = Table.SelectRows(#"Removed Other Columns", each ([COMP_CODE] = "2501" or [COMP_CODE] = "2502" or [COMP_CODE] = "2503" or [COMP_CODE] = "2504" or [COMP_CODE] = "2505" or [COMP_CODE] = "2506")),
+				    Custom1 = #"Filtered Rows",
+				    #"Filtered Rows3" = Table.SelectRows(#"Filtered Rows", each ([accountlevel9description] = "Trade Receivables - Gross")),
+				    #"Removed Columns" = Table.RemoveColumns(#"Filtered Rows3",{"accountlevel8description"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Removed Columns",{{"accountlevel9description", "Group"}}),
+				    #"Filtered Rows2" = Table.SelectRows(#"Filtered Rows", each ([accountlevel8description] = "Intercompany Current Accounts Receivable")),
+				    #"Removed Columns1" = Table.RemoveColumns(#"Filtered Rows2",{"accountlevel9description"}),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Removed Columns1",{{"accountlevel8description", "Group"}}),
+				    #"Filtered Rows1" = Table.SelectRows(#"Filtered Rows", each ([GL_ACCOUNT] = "0000229598" or [GL_ACCOUNT] = "0000229900")),
+				    #"Removed Columns2" = Table.RemoveColumns(#"Filtered Rows1",{"accountlevel9description"}),
+				    #"Renamed Columns2" = Table.RenameColumns(#"Removed Columns2",{{"accountlevel8description", "Group"}}),
+				    Combine = Table.Combine({#"Renamed Columns", #"Renamed Columns1",   #"Renamed Columns2"})
+				in
+				    Combine
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

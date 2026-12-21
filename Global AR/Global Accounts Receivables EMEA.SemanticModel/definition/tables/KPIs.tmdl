@@ -1,0 +1,58 @@
+table KPIs
+	lineageTag: d91c643c-8852-4c96-a4f9-62c6fa809a27
+
+	column KPIs
+		lineageTag: 181ac3c7-2679-412c-9395-5036fec9970a
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'KPIs Order'
+
+		relatedColumnDetails
+			groupByColumn: 'KPIs Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'KPIs Fields'
+		isHidden
+		lineageTag: 9b98eb6c-4092-4765-996f-1c57fd0ca6b4
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'KPIs Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'KPIs Order'
+		isHidden
+		formatString: 0
+		lineageTag: 65a2d2da-e356-4c26-847c-3c76b7558d37
+		summarizeBy: none
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Selection = KPIs[KPIs]
+		lineageTag: afd3ea74-171e-4aae-bb02-ddcd22b8fb43
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition KPIs = calculated
+		mode: import
+		source =
+				{
+				    ("Working Capital", NAMEOF('Base Calculations'[Working Capital]), 1),
+				    ("Total Receivables", NAMEOF('Base Calculations'[Total Receivables]), 2),
+				    ("Due Receivables", NAMEOF('Base Calculations'[Aged Receivables]), 3),
+				    ("Due Receivables %", NAMEOF('Base Calculations'[Aged Receivables % of Total]), 4),
+				    ("Top 10 Customers", NAMEOF('Base Calculations'[Due Rec Top 10 Customers (% of Aged)]), 5),
+				    ("Due Receivables (WC)", NAMEOF('Base Calculations'[Aged Receivables % of WC]), 6)
+				}
+
+	annotation PBI_Id = 53fa1da7a85f4f2187bc7a42aa3ed512
+

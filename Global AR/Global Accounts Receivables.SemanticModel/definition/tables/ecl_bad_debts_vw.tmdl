@@ -1,0 +1,107 @@
+table ecl_bad_debts_vw
+	lineageTag: c1192fcd-da2d-40ff-8f52-cf0814144494
+
+	column ModifiedTimestamp
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 85e3c556-e5f4-48cc-a8dc-9aeed838762c
+		summarizeBy: none
+		sourceColumn: ModifiedTimestamp
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Posting Date From'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 6c27e668-2c5d-4bb5-aaf7-fbac151869fa
+		summarizeBy: none
+		sourceColumn: Posting Date From
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Posting Date to'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: c9e6122b-9966-4d97-9129-7a59f97cba85
+		summarizeBy: none
+		sourceColumn: Posting Date to
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Customer
+		dataType: string
+		lineageTag: 3f9fe4c6-82c0-41f4-98bc-1f45f0e948ab
+		summarizeBy: none
+		sourceColumn: Customer
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Company Code'
+		dataType: string
+		lineageTag: 7c30ecdf-8c72-49cc-bd71-be5605eb0e8a
+		summarizeBy: none
+		sourceColumn: Company Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column CustomerCompany
+		dataType: string
+		lineageTag: 72c125f6-0742-409e-8623-77ed2c77ea35
+		summarizeBy: none
+		sourceColumn: CustomerCompany
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Bad Debts'
+		dataType: double
+		lineageTag: bb64fa63-7856-4bbf-a0e5-efc799a1a217
+		summarizeBy: none
+		sourceColumn: Bad Debts
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column CountryDesc
+		dataType: string
+		lineageTag: 9ffb2c21-04f2-473d-bc44-c87efa662e5b
+		summarizeBy: none
+		sourceColumn: CountryDesc
+
+		annotation SummarizationSetBy = Automatic
+
+	partition ecl_bad_debts_vw = m
+		mode: import
+		queryGroup: ECL
+		source = ```
+				let
+				    Query = 
+				    "
+				 SELECT
+				    ModifiedTimestamp, 
+				    to_date(PSTNG_DATE_FROM, 'yyyyMMdd') as `Posting Date From`, 
+				    to_date(PSTNG_DATE_TO, 'yyyyMMdd') as `Posting Date to`,
+				    lpad(YC_DEBIT, 10, 0) as Customer,
+				    CompanyCode as `Company Code`,
+				    concat(lpad(YC_DEBIT, 10, 0), CompanyCode) as CustomerCompany,
+				    MarketName as CountryDesc,
+				    SUM(VALUE_LC) AS `Bad Debts`
+				FROM
+				    reporting.emea_fi_reporting.ecl_bad_debts_vw
+				
+				GROUP BY ALL
+				      
+				 ",    
+				    Source = Value.NativeQuery(Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog="reporting", Database=null, EnableAutomaticProxyDiscovery=null]){[Name="reporting_dev",Kind="Database"]}[Data], Query, null, [EnableFolding=true])
+				in
+				    Source
+				```
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

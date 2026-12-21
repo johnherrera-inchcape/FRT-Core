@@ -1,0 +1,69 @@
+table 'ECL Group'
+	lineageTag: 77232a7c-f1e9-4598-9d57-8d1f3e98aaa8
+
+	column ECL_Group
+		dataType: string
+		lineageTag: d0f8fad4-eefc-46eb-a78e-8c0f1cce46e0
+		summarizeBy: none
+		sourceColumn: ECL_Group
+		sortByColumn: 'ECL Index'
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'GROUP Key'
+		dataType: string
+		lineageTag: 0e480aae-7d6f-492c-b5ca-9e35f43dafda
+		summarizeBy: none
+		sourceColumn: GROUP Key
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'ECL Index'
+		dataType: int64
+		formatString: 0
+		lineageTag: 1bc49628-62d1-4f42-8eeb-cabe06d2c3b3
+		summarizeBy: sum
+		sourceColumn: ECL Index
+
+		annotation SummarizationSetBy = Automatic
+
+	column ECL_Group2
+		dataType: string
+		lineageTag: 76981c70-4017-49b6-be35-3cecd287036c
+		summarizeBy: none
+		sourceColumn: ECL_Group2
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'ECL Group 3'
+		dataType: string
+		lineageTag: 49b6aebb-ad19-4b63-96bb-6ccf17599bcc
+		summarizeBy: none
+		sourceColumn: ECL Group 3
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'ECL Group 4'
+		dataType: string
+		lineageTag: 5cc0a054-c052-49d3-aa0c-2b07a3c3e5a5
+		summarizeBy: none
+		sourceColumn: ECL Group 4
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'ECL Group' = m
+		mode: import
+		queryGroup: ECL
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("xZNdS8MwFIb/yiFXExZoWhvs5bC7EzdQEZm9iCZlvVgqaerw33vSj2C3UPADvAgJ57w5zwMhux3ZikpCpSGJQIqPBhbDXr8rI1sFr60xStsLsiS3m3vIH9Z4YrimOSxsRWMh747X/SVSLL8FYBRD+erp7ieIF2WPSnUcoSXwETfWGVDv8Obm4EgHTRjlnhqPFpPYlNxbYv+czXt2dspOHJwH4JzRzMMTbzNDH3SD+KzHs/iUzx0/C/AzRl16ELj0RjMCg/JEQJRWGTjURoHdC/3F4Ea4TlcM8VmMAqkXSJ3SLP25jaJE/aFAigJX/yjQz4NfOqwOdattA0dTWYsPXpclLLTCj4MjKulAj0NrU5buFXEFLp3lKCmKTw==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [ECL_Group = _t, #"GROUP Key" = _t, #"ECL Index" = _t, ECL_Group2 = _t, #"ECL Group 3" = _t, #"ECL Group 4" = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"ECL Index", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

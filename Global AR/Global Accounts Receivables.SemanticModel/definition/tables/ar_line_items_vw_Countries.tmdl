@@ -1,0 +1,65 @@
+table ar_line_items_vw_Countries
+	lineageTag: e9126319-ed6e-4d6c-9c4e-377507161eed
+
+	column ar_line_items_vw_Countries
+		dataType: string
+		lineageTag: d9bcfd8e-003d-4625-b729-e16465ff1e60
+		summarizeBy: none
+		sourceColumn: ar_line_items_vw_Countries
+
+		annotation SummarizationSetBy = Automatic
+
+	partition ar_line_items_vw_Countries = m
+		mode: import
+		queryGroup: 'Need to filter'
+		source = ```
+				let
+				    Query = 
+				    "
+				      -- APAC
+				      SELECT DISTINCT
+				        CompanyCode,
+				        CountryKey,
+				        'APAC' as Region_AR
+				      FROM  production.global_financial.apac_ar_line_items
+				
+				      UNION ALL
+				
+				      -- ANX 4601
+				      SELECT DISTINCT
+				        CompanyCode,
+				        CountryKey,
+				        'APAC' as Region_AR
+				      FROM  production.global_financial.apac_ar_anx_line_items
+				
+				      UNION ALL
+				    
+				      -- INDO JLM
+				      SELECT DISTINCT
+				        CompanyCode,
+				        CountryKey,
+				        'APAC' as Region_AR
+				      FROM  reporting_dev.apac_fi_reporting.indonesia_nonsap_ar_line_items
+				
+				      UNION ALL
+				    
+				      -- E&A
+				      SELECT DISTINCT
+				        CompanyCode,
+				        CountryKey,
+				        'E&A' as Region_AR
+				      FROM
+				        production.global_financial.emea_ar_line_items_v2
+				
+				 ",    
+				    Source = Value.NativeQuery(Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog="development", Database=null, EnableAutomaticProxyDiscovery=null]){[Name="development",Kind="Database"]}[Data], Query, null, [EnableFolding=true]),
+				    #"Inserted Merged Column" = Table.AddColumn(Source, "REGION COUNTRY", each Text.Combine({[Region_AR], [CountryKey]}, "_"), type text),
+				    CompanyCode = #"Inserted Merged Column"[CompanyCode]
+				in
+				    CompanyCode
+				```
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = List
+

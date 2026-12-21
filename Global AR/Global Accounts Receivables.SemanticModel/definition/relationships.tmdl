@@ -1,0 +1,151 @@
+relationship 65df1623-43fa-4384-bfe8-613b5f6cefb1
+	fromColumn: ar_line_items_vw.'Ageing Receivable'
+	toColumn: 'Ageing_AR_AP Receivables'.Group1
+
+relationship da252de8-0606-499b-877f-ba183bc75e15
+	fromColumn: ar_line_items_vw.'Ageing AR_AP Payment'
+	toColumn: 'Ageing_AR_AP Payment'.GROUP
+
+relationship 63adf176-8b8c-4037-9af8-101caabdf273
+	isActive: false
+	fromColumn: ar_line_items_vw.RegionCountryKey
+	toColumn: Region_Country_Key_Table.Key
+
+relationship afd180b9-2714-4a69-a274-c6c34e78fdac
+	toCardinality: many
+	fromColumn: ar_monthly_sales.Customer_CompanyCode
+	toColumn: 'Country Key Table'.CustomerCompany
+
+relationship ffc1f0ea-fa7d-484c-99a6-f8de23baf993
+	fromColumn: ar_monthly_sales.FiscalPeriod2
+	toColumn: Calendar.Date
+
+relationship ccd7248f-39c8-45e6-9ebc-83e74492d6f2
+	isActive: false
+	fromColumn: ar_line_items_vw.Key_Date
+	toColumn: Calendar.Date
+
+relationship 52261d69-2c3e-4288-b5f0-7c38b354a991
+	fromColumn: ar_line_items_vw.'Posting Date 2'
+	toColumn: Calendar.Date
+
+relationship 89ddf576-2bc9-426e-af33-551cbd1054ed
+	toCardinality: many
+	fromColumn: knkk.Key
+	toColumn: 'Country Key Table'.knkkKey
+
+relationship c6450985-8142-425b-a983-f5167535355a
+	toCardinality: many
+	fromColumn: ar_line_items_vw.Customer_Company_Code_Key
+	toColumn: 'Country Key Table'.CustomerCompany
+
+relationship 09b35da2-5fbe-4c84-a123-d6b2a08d3d67
+	fromColumn: ar_line_items_vw.'Ageing AR_AP 2'
+	toColumn: 'Ageing AR_AP 2'.Group
+
+relationship ceb72238-a0cc-e615-091e-af460b6ec209
+	toCardinality: many
+	fromColumn: ExecTrendView.Group
+	toColumn: ar_line_items_vw.'Key Date Group'
+
+relationship 84f8d12b-2766-21dd-115b-cba2e26cbc10
+	toCardinality: many
+	fromColumn: Parameter.Value4
+	toColumn: ExecTrendView.Toggle
+
+relationship 00422f40-7641-db64-c613-62514d4ae27e
+	crossFilteringBehavior: bothDirections
+	toCardinality: many
+	fromColumn: 'Country Key Table'.ProfitCenter
+	toColumn: global_BUs.BUCode2
+
+relationship ef84ff9b-09f7-8782-e2a1-e5cbcdd2c072
+	isActive: false
+	toCardinality: many
+	fromColumn: ar_line_items_vw.'GL Group'
+	toColumn: GLDEsc.'GL Group'
+
+relationship c64e0ff8-fd7e-676a-d175-2900b1ffb342
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: 'BRCC 2 Hierarchy'.'BRCC 2 Hierarchy Order'
+	toColumn: 'BRCC Hierarchy'.'BRCC Hierarchy Order'
+
+relationship 0104bd8d-09f0-5615-ce89-1ee36735f855
+	isActive: false
+	toCardinality: many
+	fromColumn: ar_line_items_vw.Customer
+	toColumn: knkk.CustomerCode
+
+relationship 4318d9c6-ce93-f366-ed68-ecea3940e1fa
+	toCardinality: many
+	fromColumn: Payment_History.Payment_History_Key
+	toColumn: 'Country Key Table'.PaymentHistoryKey
+
+relationship 9992f252-19d3-85fe-f55b-1fb89f79ee1e
+	fromColumn: Payment_History.PAYMENT_AGING_GROUP
+	toColumn: 'Ageing_AR_AP Payment'.GROUP
+
+relationship 0f1e66c1-73e3-e059-1703-94a39cb22fa8
+	fromColumn: Payment_History.PSTNG_DATE
+	toColumn: Calendar.Date
+
+relationship e968763f-d17c-842e-f5f2-b05526bafbdf
+	fromColumn: ar_line_items_vw.SPCInd
+	toColumn: SpecialGLIndicator.SpGLI
+
+relationship 2a949af5-615f-7b00-02c3-295e2789e345
+	fromColumn: 'Ageing_AR_AP Receivables'.'Ageing Super Group'
+	toColumn: 'Ageing Profile'.Key
+
+relationship b58c86e2-4f14-5d35-014e-feb2ac9fa8f8
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: KPIs.'KPIs Order'
+	toColumn: 'KPI Cards'.Index
+
+relationship d18591eb-8533-6cce-3148-28ad2e4c3481
+	toCardinality: many
+	fromColumn: 'Country Key Table'.CustomerCompany
+	toColumn: Industry.CustomerCompany
+
+relationship 0adf6770-43e9-ea77-8ded-60330a56fa42
+	fromColumn: ar_line_items_vw.'Ageing Receivable'
+	toColumn: 'ECL Group'.'GROUP Key'
+
+relationship 8584b647-17c0-00a2-977f-d8e70df8c413
+	toCardinality: many
+	fromColumn: ecl_repayment_profile_vw.Aging
+	toColumn: 'ECL Group'.ECL_Group2
+
+relationship 6c403660-43d0-fab8-658a-60d4efaa01f2
+	crossFilteringBehavior: bothDirections
+	fromColumn: 'Country Key Table'.CompanyCode
+	toColumn: ecl_current_provision_vw.'Company Code'
+
+relationship 72d48329-35d5-1d0f-48f8-b9690e9db2b6
+	toCardinality: many
+	fromColumn: ecl_repayment_profile_vw.CompanyCode
+	toColumn: 'Country Key Table'.CompanyCode
+
+relationship 4ee3e59d-6a5f-8524-4b43-a0eb131587a7
+	crossFilteringBehavior: bothDirections
+	fromColumn: 'Country Key Table'.CompanyCode
+	toColumn: ecl_bad_debts_vw.'Company Code'
+
+relationship fe33fd74-86b8-89d4-e8b3-192597d0f4df
+	crossFilteringBehavior: bothDirections
+	toCardinality: many
+	fromColumn: ecl_credit_sales_vw.CompanyCode
+	toColumn: 'Country Key Table'.CompanyCode
+
+relationship e03c37b4-84ba-3527-7a3e-ebc41826af51
+	fromColumn: ar_line_items_vw.'Ageing Receivable'
+	toColumn: 'ECL AR Group'.'GROUP Key'
+
+relationship 77fa932d-658d-db51-3698-2a526a88795d
+	crossFilteringBehavior: bothDirections
+	toCardinality: many
+	fromColumn: 'ECL Group'.'GROUP Key'
+	toColumn: 'ECL AR Group'.'GROUP Key'
+

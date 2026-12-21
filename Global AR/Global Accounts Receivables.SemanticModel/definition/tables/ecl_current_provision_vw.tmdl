@@ -1,0 +1,115 @@
+table ecl_current_provision_vw
+	lineageTag: aca9e439-cdaa-4af6-ac00-4999703d4e10
+
+	column ModifiedTimestamp
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 04301919-0cf2-4194-b91b-fb37a8228590
+		summarizeBy: none
+		sourceColumn: ModifiedTimestamp
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Posting Date From'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 255c2d0e-afc6-4019-b824-1adb9a9c8018
+		summarizeBy: none
+		sourceColumn: Posting Date From
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Posting Date to'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 8eebd328-ca52-4444-adac-0584792211d3
+		summarizeBy: none
+		sourceColumn: Posting Date to
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Customer
+		dataType: string
+		lineageTag: b12f4367-7d2d-4134-9264-c45d07049bb1
+		summarizeBy: none
+		sourceColumn: Customer
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Company Code'
+		dataType: string
+		lineageTag: 890160f5-b150-4328-84fd-98066b4e4cbe
+		summarizeBy: none
+		sourceColumn: Company Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column CustomerCompany
+		dataType: string
+		lineageTag: 195b2aa7-08fc-472b-8419-629a1217a0bb
+		summarizeBy: none
+		sourceColumn: CustomerCompany
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Current provision in the balance sheet'
+		dataType: double
+		lineageTag: a7482881-c1c3-413d-8ab0-ed4c10cd5817
+		summarizeBy: none
+		sourceColumn: Current provision in the balance sheet
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column CountryDesc
+		dataType: string
+		lineageTag: 2907ea8d-3990-48fc-97b5-49dbdb00eb10
+		summarizeBy: none
+		sourceColumn: CountryDesc
+
+		annotation SummarizationSetBy = Automatic
+
+	partition ecl_current_provision_vw = m
+		mode: import
+		queryGroup: ECL
+		source = ```
+				let
+				    Query = 
+				    "
+				 SELECT
+				    ModifiedTimestamp, 
+				    to_date(PSTNG_DATE_FROM, 'yyyyMMdd') as `Posting Date From`, 
+				    to_date(PSTNG_DATE_TO, 'yyyyMMdd') as `Posting Date to`,
+				    lpad(YC_DEBIT, 10, 0) as Customer,
+				    CompanyCode as `Company Code`,
+				    MarketName as CountryDesc,
+				    concat(lpad(YC_DEBIT, 10, 0), CompanyCode) as CustomerCompany,
+				    SUM(VALUE_LC) AS `Current provision in the balance sheet`
+				FROM
+				    reporting.emea_fi_reporting.ecl_figl_bad_debts_provisions_vw
+				
+				GROUP BY ALL
+				        
+				 	",    
+				    Source = Value.NativeQuery(Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog="reporting", Database=null, EnableAutomaticProxyDiscovery=null]){[Name="reporting_dev",Kind="Database"]}[Data], Query, null, [EnableFolding=true])
+				in
+				    Source
+				
+				// let
+				//     Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog=null, Database=null, EnableAutomaticProxyDiscovery=null]),
+				// 	reporting_dev_Database = Source{[Name="reporting_dev",Kind="Database"]}[Data],
+				// 	emea_fi_reporting_Schema = reporting_dev_Database{[Name="emea_fi_reporting",Kind="Schema"]}[Data],
+				//     ecl_figl_bad_debts_provisions_vw = emea_fi_reporting_Schema{[Name="ecl_figl_bad_debts_provisions",Kind="View"]}[Data]
+				// in
+				// 	ecl_figl_bad_debts_provisions_vw
+				```
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
