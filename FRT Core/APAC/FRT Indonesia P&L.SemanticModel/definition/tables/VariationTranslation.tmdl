@@ -1,0 +1,32 @@
+table VariationTranslation
+	lineageTag: d3c3a183-ac41-43f3-bf21-1578e19ce0eb
+
+	column Variaciones
+		dataType: string
+		lineageTag: bb34afd7-33bd-44ff-835c-ef0bb2a1842c
+		summarizeBy: none
+		sourceColumn: Variaciones
+
+		annotation SummarizationSetBy = Automatic
+
+	column Variation = IF(VariationTranslation[Variaciones] = "Mes vs MesAnterior", "Month vs Previous Month", IF(VariationTranslation[Variaciones] = "Mes vs Mes-1Y", "Month vs Month-1Y", VariationTranslation[Variaciones]))
+		lineageTag: c6e8239b-5a92-4865-8a98-cf930f9dc5a0
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition VariationTranslation-65fbc512-f299-4d44-a779-629a123e8d63 = m
+		mode: import
+		queryGroup: 'Supplemental Tables'
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WigxxUSgrVgBSuoaRSjpKYYZKsTrRSr75viCOEZgTmQ+WMVaKjQUA", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Variaciones = _t, IdVariacion = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Variaciones", type text}, {"IdVariacion", type text}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Changed Type",{"IdVariacion"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

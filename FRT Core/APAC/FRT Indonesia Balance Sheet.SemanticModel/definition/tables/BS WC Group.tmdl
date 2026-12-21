@@ -1,0 +1,191 @@
+table 'BS WC Group'
+	lineageTag: c8fbcb42-c844-40ad-8d83-0b34e67a9f61
+
+	column GL_ACCOUNT
+		dataType: string
+		lineageTag: 9400acbb-d55b-43d3-9902-169403c7658c
+		summarizeBy: none
+		sourceColumn: GL_ACCOUNT
+
+		annotation SummarizationSetBy = Automatic
+
+	column COMP_CODE
+		dataType: string
+		lineageTag: 31a31999-ac8c-4ee2-8d65-693ac8f60a91
+		summarizeBy: none
+		sourceColumn: COMP_CODE
+
+		annotation SummarizationSetBy = Automatic
+
+	column BPC_CODE
+		dataType: string
+		lineageTag: 6db41192-2e31-40f3-b267-d0381b6e08f0
+		summarizeBy: none
+		sourceColumn: BPC_CODE
+
+		annotation SummarizationSetBy = Automatic
+
+	column GL_DESC
+		dataType: string
+		lineageTag: 470d0b3c-4423-44ed-a03f-755bcedbc497
+		summarizeBy: none
+		sourceColumn: GL_DESC
+
+		annotation SummarizationSetBy = Automatic
+
+	column BPC_DESC
+		dataType: string
+		lineageTag: da1b78c9-c328-43a5-b0cf-696cad2aa51f
+		summarizeBy: none
+		sourceColumn: BPC_DESC
+
+		annotation SummarizationSetBy = Automatic
+
+	column Level1
+		dataType: string
+		lineageTag: 4541a441-41a6-49c0-ac02-0e9f9ad70f65
+		summarizeBy: none
+		sourceColumn: Level1
+
+		annotation SummarizationSetBy = Automatic
+
+	column Level2
+		dataType: string
+		lineageTag: d937c26c-bcd6-4afe-9dea-a7b8fb445924
+		summarizeBy: none
+		sourceColumn: Level2
+
+		annotation SummarizationSetBy = Automatic
+
+	column Level3
+		dataType: string
+		lineageTag: 5b3f3af0-bac3-4eeb-b4e9-5c4a803532db
+		summarizeBy: none
+		sourceColumn: Level3
+
+		annotation SummarizationSetBy = Automatic
+
+	column Level4
+		dataType: string
+		lineageTag: 8ab01861-d337-4713-99ff-a55e33488fb6
+		summarizeBy: none
+		sourceColumn: Level4
+
+		annotation SummarizationSetBy = Automatic
+
+	column Level5
+		dataType: string
+		lineageTag: 5d7b312d-6bb1-452d-9299-f7d80bcf4c0c
+		summarizeBy: none
+		sourceColumn: Level5
+
+		annotation SummarizationSetBy = Automatic
+
+	column Level6
+		dataType: string
+		lineageTag: c9387ee1-a6c7-4154-bf17-71cb189bfc93
+		summarizeBy: none
+		sourceColumn: Level6
+
+		annotation SummarizationSetBy = Automatic
+
+	column Level7
+		dataType: string
+		lineageTag: e90a1746-b14f-456b-93c1-8835b034eda1
+		summarizeBy: none
+		sourceColumn: Level7
+
+		annotation SummarizationSetBy = Automatic
+
+	column Level8
+		dataType: string
+		lineageTag: 2e5bb657-3403-4b1f-9add-3c824e15d608
+		summarizeBy: none
+		sourceColumn: Level8
+
+		annotation SummarizationSetBy = Automatic
+
+	column Level9
+		dataType: string
+		lineageTag: 093a022c-e826-4afd-86f3-af920b232ead
+		summarizeBy: none
+		sourceColumn: Level9
+
+		annotation SummarizationSetBy = Automatic
+
+	column Level10
+		dataType: string
+		lineageTag: 4aacd9a4-a7af-4a98-8227-97a849a56262
+		summarizeBy: none
+		sourceColumn: Level10
+
+		annotation SummarizationSetBy = Automatic
+
+	column Level11
+		dataType: string
+		lineageTag: 1b3f6864-a310-404d-b5b9-c98ecb39fedb
+		summarizeBy: none
+		sourceColumn: Level11
+
+		annotation SummarizationSetBy = Automatic
+
+	column Level12
+		dataType: string
+		lineageTag: 058d8b75-ab36-421f-9dd2-e0328aea7439
+		summarizeBy: none
+		sourceColumn: Level12
+
+		annotation SummarizationSetBy = Automatic
+
+	column Level13
+		dataType: string
+		lineageTag: c1d30478-0729-48c5-967d-1f2b9545a58c
+		summarizeBy: none
+		sourceColumn: Level13
+
+		annotation SummarizationSetBy = Automatic
+
+	column Level14
+		dataType: string
+		lineageTag: b0dc7539-eb27-4977-89fb-9fb76ec94132
+		summarizeBy: none
+		sourceColumn: Level14
+
+		annotation SummarizationSetBy = Automatic
+
+	column exception_status
+		dataType: string
+		lineageTag: b3dacc93-7107-46ea-86f4-07318b05986e
+		summarizeBy: none
+		sourceColumn: exception_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column C_GLAccount
+		dataType: string
+		lineageTag: 7309153d-de70-4af8-a84c-73d915581dce
+		summarizeBy: none
+		sourceColumn: C_GLAccount
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'BS WC Group' = m
+		mode: import
+		queryGroup: Dataflows
+		source =
+				let
+				    Source = PowerPlatform.Dataflows(null),
+				    Workspaces = Source{[Id="Workspaces"]}[Data],
+				    #"15620b26-8f27-4f67-a7a7-022c78561548" = Workspaces{[workspaceId="15620b26-8f27-4f67-a7a7-022c78561548"]}[Data],
+				    #"586294c7-5af2-4bf3-8fd9-dc44288993ab" = #"15620b26-8f27-4f67-a7a7-022c78561548"{[dataflowId="586294c7-5af2-4bf3-8fd9-dc44288993ab"]}[Data],
+				    apac_wc_amd_v2_vw_ = #"586294c7-5af2-4bf3-8fd9-dc44288993ab"{[entity="apac_wc_amd_v2_vw",version=""]}[Data],
+				    #"Filtered Rows" = Table.SelectRows(apac_wc_amd_v2_vw_, each (List.Contains(Company_Code_List, [COMP_CODE]))),
+				    #"Removed Duplicates" = Table.Distinct(#"Filtered Rows"),
+				    #"Inserted Merged Column" = Table.AddColumn(#"Removed Duplicates", "C_GLAccount", each Text.Combine({Text.From([COMP_CODE], "en-PH"), [GL_ACCOUNT]}, ""), type text)
+				in
+				    #"Inserted Merged Column"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

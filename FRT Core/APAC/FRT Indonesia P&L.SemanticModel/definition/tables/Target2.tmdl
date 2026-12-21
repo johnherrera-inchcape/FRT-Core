@@ -1,0 +1,37 @@
+table Target2
+	lineageTag: cb47758b-3740-447d-9611-4d04374b681f
+
+	column Name
+		dataType: string
+		lineageTag: 5c3a3dcb-a66b-4d14-b287-146348cf4313
+		summarizeBy: none
+		sourceColumn: Name
+		sortByColumn: 'Name Sort'
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Name Sort'
+		dataType: int64
+		formatString: 0
+		lineageTag: 61e7aad3-03e2-497f-a5cd-f18f0ebb0751
+		summarizeBy: sum
+		sourceColumn: Name Sort
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Target2 = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45W8g1xUdJRMlSK1QGzFXx8gVwjBDcSyDUGc8uKFRyTS0oTcxQgekwwRRU0VDWBMqYwGbBhZggeVN4cLgIy3QLBg8pbgkUiIS4zgHEgqg0NYcoRQkaoQlBTDNGdDTUQ3d2RcHcbAh0eCwA=", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Name = _t, Sort = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Name", type text}, {"Sort", Int64.Type}}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Changed Type",{{"Sort", "Name Sort"}})
+				in
+				    #"Renamed Columns"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

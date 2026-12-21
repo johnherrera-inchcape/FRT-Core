@@ -1,0 +1,51 @@
+table Parameter_AOP_Selection
+	lineageTag: 81722702-255d-4806-b2a4-c07320bf96ac
+
+	column 'Column Parameter'
+		lineageTag: 2c263b28-87ba-440f-997a-a1704e5880e7
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Parameter_AOP_Selection Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Parameter_AOP_Selection Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Parameter_AOP_Selection Fields'
+		isHidden
+		lineageTag: 2584b9d3-a305-409c-b1b7-b6e0a2ba3521
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Parameter_AOP_Selection Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Parameter_AOP_Selection Order'
+		isHidden
+		formatString: 0
+		lineageTag: ed3989ef-3b1b-4339-95e4-5a0bcb67c359
+		summarizeBy: none
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Parameter_AOP_Selection = calculated
+		mode: import
+		source =
+				{
+				    ("Year", NAMEOF('Calendar'[Year]), -1),
+				    ("Year", NAMEOF('Calendar'[Year]), 0),
+				    ("Year", NAMEOF('Calendar'[Year]), 1),
+				    ("Year", NAMEOF(Movements[YearVSAOP]), 2),
+				    ("Year", NAMEOF('Calendar'[Year]), 3)
+				}
+
+	annotation PBI_Id = 53bb3d89ffee479aaf28aebb18099515
+

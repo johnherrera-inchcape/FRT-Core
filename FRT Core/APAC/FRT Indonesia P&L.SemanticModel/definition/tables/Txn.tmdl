@@ -1,0 +1,62 @@
+table Txn
+	lineageTag: bb9c30ff-f910-46f9-a408-becb97176ee2
+
+	column GL_ACCOUNT
+		dataType: string
+		lineageTag: 1aa09351-5df5-48bc-a9df-704d51a717b8
+		summarizeBy: none
+		sourceColumn: GL_ACCOUNT
+
+		annotation SummarizationSetBy = Automatic
+
+	column Scheme
+		dataType: string
+		lineageTag: 6146d0e8-147a-4a60-8802-ede42a5241a6
+		summarizeBy: none
+		sourceColumn: Scheme
+
+		annotation SummarizationSetBy = Automatic
+
+	column COMP_CODE
+		dataType: string
+		lineageTag: 12c6f919-d36c-4ca8-a6c9-a5bea1d4ccf1
+		summarizeBy: none
+		sourceColumn: COMP_CODE
+
+		annotation SummarizationSetBy = Automatic
+
+	column BPC_DESC
+		dataType: string
+		lineageTag: f480cd1e-6b3f-4ec0-99a1-bdf30d7ea20e
+		summarizeBy: none
+		sourceColumn: BPC_DESC
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Txn = m
+		mode: import
+		queryGroup: Dataflows
+		source =
+				// let
+				//     Source = PowerPlatform.Dataflows(null),
+				//     Workspaces = Source{[Id="Workspaces"]}[Data],
+				//     #"d1162523-3306-4a17-9150-d37c3d3da67f" = Workspaces{[workspaceId="d1162523-3306-4a17-9150-d37c3d3da67f"]}[Data],
+				//     #"17f79ff1-ecb7-4867-a479-f2d6c04cb2d6" = #"d1162523-3306-4a17-9150-d37c3d3da67f"{[dataflowId="17f79ff1-ecb7-4867-a479-f2d6c04cb2d6"]}[Data],
+				//     cmp_apac_amd_v2_PL_Txn_ = #"17f79ff1-ecb7-4867-a479-f2d6c04cb2d6"{[entity="cmp_apac_amd_v2_PL_Txn",version=""]}[Data],
+				//     #"Filtered Rows" = Table.SelectRows(cmp_apac_amd_v2_PL_Txn_, each (List.Contains(Company_Code_List, [COMP_CODE])))
+				// in
+				//     #"Filtered Rows"
+				
+				let
+				    Source = PowerPlatform.Dataflows(null),
+				    Workspaces = Source{[Id="Workspaces"]}[Data],
+				    #"15620b26-8f27-4f67-a7a7-022c78561548" = Workspaces{[workspaceId="15620b26-8f27-4f67-a7a7-022c78561548"]}[Data],
+				    #"eb626148-922f-425a-8b66-38b48801358f" = #"15620b26-8f27-4f67-a7a7-022c78561548"{[dataflowId="eb626148-922f-425a-8b66-38b48801358f"]}[Data],
+				    apac_amd_v2_Txn_ = #"eb626148-922f-425a-8b66-38b48801358f"{[entity="apac_amd_v2_Txn",version=""]}[Data]
+				in
+				    apac_amd_v2_Txn_
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,33 @@
+table Selector_Display_View
+	lineageTag: f6660982-84d1-4051-a033-efa2022b009b
+
+	column View
+		dataType: string
+		lineageTag: fdd7f068-d914-460d-a628-26ec78357021
+		summarizeBy: none
+		sourceColumn: View
+
+		annotation SummarizationSetBy = Automatic
+
+	column Index
+		dataType: int64
+		formatString: 0
+		lineageTag: 33802c0b-9995-44b7-acde-caa318475548
+		summarizeBy: none
+		sourceColumn: Index
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Selector_Display_View = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WCstMLVcwVNJRMlSK1YFyjYBcI6XYWAA=", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [View = _t, Index = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"View", type text}, {"Index", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

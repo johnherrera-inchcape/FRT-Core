@@ -1,0 +1,58 @@
+table Parameter_Bal_Var
+	lineageTag: 8029d5ee-13ed-4dd5-b314-fc140f819b5a
+
+	column Value
+		lineageTag: 291bbca2-0408-4852-a5f6-728f84c548ff
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Parameter_Bal_Var Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Parameter_Bal_Var Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Parameter_Bal_Var Fields'
+		lineageTag: 430fd22f-ed45-4fed-a9db-4ca17562be85
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Parameter_Bal_Var Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Parameter_Bal_Var Order'
+		formatString: 0
+		lineageTag: 3ad63bc5-a607-4ddf-a52d-26661d13babd
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	column ViewKey =
+			
+			IF(Parameter_Bal_Var[Parameter_Bal_Var Order] = 0, 1, 2)
+		formatString: 0
+		lineageTag: faa2b50c-8702-4b13-a4ed-cf1c2a8e23c6
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Parameter_Bal_Var = calculated
+		mode: import
+		source = ```
+				{
+				    ("Balance", NAMEOF('Calculations'[Dynamic Balance]), 0),
+				    ("Balance", NAMEOF('Calculations'[Dynamic Balance]), 1),    
+				    ("Variance", NAMEOF('Calculations'[Variance]), 2),
+				    ("Variance (%)", NAMEOF('Calculations'[Variance (%)]), 3)
+				}
+				```
+
+	annotation PBI_Id = 19c20a9cd3d2488b90f7d665a003a67a
+

@@ -1,0 +1,47 @@
+table Parameter_Period
+	lineageTag: dce64a68-384a-47a4-8477-fc1745914574
+
+	column Parameter_Period
+		lineageTag: 695f41d5-670d-4ff1-be2a-635805c6f8bb
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Parameter_Period Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Parameter_Period Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Parameter_Period Fields'
+		isHidden
+		lineageTag: 5dad7def-e8f3-4b1a-a03d-9af001317ccc
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Parameter_Period Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Parameter_Period Order'
+		isHidden
+		formatString: 0
+		lineageTag: 1911ef85-719c-454f-9176-eaa6d5823a90
+		summarizeBy: none
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Parameter_Period = calculated
+		mode: import
+		source =
+				{
+				    ("Month", NAMEOF('Calendar'[Month]), 2)
+				}
+
+	annotation PBI_Id = 58b008332e924f0ca654e44c1f3df49b
+

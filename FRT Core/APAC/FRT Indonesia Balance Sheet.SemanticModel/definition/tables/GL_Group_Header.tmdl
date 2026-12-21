@@ -1,0 +1,76 @@
+table GL_Group_Header
+	lineageTag: 12084dbf-ebe1-4645-bc59-262b236dd83a
+
+	column Group
+		dataType: string
+		lineageTag: 3821ad13-d10a-4297-bf7f-94f92b868a99
+		summarizeBy: none
+		sourceColumn: Group
+		sortByColumn: Index
+
+		changedProperty = SortByColumn
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Index
+		dataType: int64
+		formatString: 0
+		lineageTag: 6faad292-5a9c-4962-98ee-9945e5f54143
+		summarizeBy: none
+		sourceColumn: Index
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Group Key'
+		dataType: string
+		lineageTag: b63e1205-38dc-4418-8b23-7b80a6649647
+		summarizeBy: none
+		sourceColumn: Group Key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column SuperGroup
+		dataType: string
+		lineageTag: d1fd4db2-fa8a-4d67-8ff8-d954f00a5731
+		summarizeBy: none
+		sourceColumn: SuperGroup
+		sortByColumn: 'SuperGroup Index'
+
+		changedProperty = SortByColumn
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'SuperGroup Index'
+		dataType: string
+		lineageTag: 13266d81-ddf9-4ec3-946c-b9c9ec57dd71
+		summarizeBy: none
+		sourceColumn: SuperGroup Index
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition GL_Group_Header = m
+		mode: import
+		queryGroup: 'Supplemental Tables'
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45Wci4tKkrNK1FwLC5OLSlW0lEyBmIMQb9UJI6RUqxOtJJffp5uMro6I5BabBJYDAjJL0nMQQgaAjGaUAXYOSC1MAf5ZCYmZeZklmSmguTNkJyKKkPAvaiKTdEcTdAoiDNRlZnAnY8qjvADikHmyCajKHMtLM0sqQRyLYAYzoEzDJViYwE=", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Group = _t, Index = _t, #"Group Key" = _t, SuperGroup = _t, #"SuperGroup Index" = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Group", type text}, {"Index", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
