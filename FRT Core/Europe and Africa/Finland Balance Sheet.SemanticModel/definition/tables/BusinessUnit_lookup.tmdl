@@ -88,10 +88,9 @@ table BusinessUnit_lookup
 				    BusinessAreaCode = Table.AddColumn(BrandCode, "Country_BusinessAreaCode", each [Country]&"_"&[BusinessAreaCode]),
 				    BusinessLineCode = Table.AddColumn(BusinessAreaCode, "Country_BusinessLineCode", each [Country]&"_"&[BusinessLineCode]),
 				    #"Removed Columns" = Table.RemoveColumns(BusinessLineCode,{"BusinessUnitCode", "CompanyCode", "BranchCode", "BrandCode", "BusinessAreaCode", "BusinessLineCode"}),
-				    #"Removed Duplicates1" = Table.Distinct(#"Removed Columns"),
-				    #"Filtered Rows" = Table.SelectRows(#"Removed Duplicates1", each [Country_BusinessUnitCode] <> "")
+				    #"Removed Duplicates1" = Table.Distinct(#"Removed Columns")
 				in
-				    #"Filtered Rows"
+				    #"Removed Duplicates1"
 
 	annotation PBI_ResultType = Table
 

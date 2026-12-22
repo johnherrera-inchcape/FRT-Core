@@ -49,7 +49,7 @@ table BusinessArea
 				    production_Database = Source{[Name="production",Kind="Database"]}[Data],
 				    global_financial_Schema = production_Database{[Name="global_financial",Kind="Schema"]}[Data],
 				    shrpt_global_flatfile_business_unit_code_description_Table = global_financial_Schema{[Name="shrpt_global_flatfile_business_unit_code_description",Kind="Table"]}[Data],
-				    #"Country Filter" = Table.SelectRows(shrpt_global_flatfile_business_unit_code_description_Table, each ([Category] = "Value driver") and ([Country] = "Finland Distribution" or [Country] = "Finland Retail")),
+				    #"Country Filter" = Table.SelectRows(shrpt_global_flatfile_business_unit_code_description_Table, each ([Country] = "Finland Distribution" or [Country] = "Finland Retail") and ([Category] = "Value driver")),
 				    #"Removed Columns" = Table.RemoveColumns(#"Country Filter",{ "Regional", "ingested_year", "ingested_month", "ingested_date", "ingested_timestamp"}),
 				    #"Removed Duplicates" = Table.Distinct(#"Removed Columns"),
 				    #"Changed Type" = Table.TransformColumnTypes(#"Removed Duplicates",{{"Code", Int64.Type}}),
@@ -60,16 +60,6 @@ table BusinessArea
 				    #"Renamed Columns" = Table.RenameColumns(#"Added Custom1",{{"Description", "BusinessArea"}})
 				in
 				    #"Renamed Columns"
-				
-				// let
-				//     Source = PowerPlatform.Dataflows(null),
-				//     Workspaces = Source{[Id="Workspaces"]}[Data],
-				//     #"15620b26-8f27-4f67-a7a7-022c78561548" = Workspaces{[workspaceId="15620b26-8f27-4f67-a7a7-022c78561548"]}[Data],
-				//     #"701b75b2-ae1e-4556-9d08-1b8130efe3fb" = #"15620b26-8f27-4f67-a7a7-022c78561548"{[dataflowId="701b75b2-ae1e-4556-9d08-1b8130efe3fb"]}[Data],
-				//     cmp_BusinessArea_ = #"701b75b2-ae1e-4556-9d08-1b8130efe3fb"{[entity="cmp_BusinessArea",version=""]}[Data],
-				//     #"Filtered Rows" = Table.SelectRows(cmp_BusinessArea_, each ([Country] = "Finland Distribution" or [Country] = "Finland Retail"))
-				// in
-				//     #"Filtered Rows"
 
 	annotation PBI_ResultType = Table
 

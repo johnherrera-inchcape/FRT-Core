@@ -123,7 +123,7 @@ table cmp_amd_mapping_status_edp
 				    #"15620b26-8f27-4f67-a7a7-022c78561548" = Workspaces{[workspaceId="15620b26-8f27-4f67-a7a7-022c78561548"]}[Data],
 				    #"fb689753-c67b-41f7-ad0b-e877d4635951" = #"15620b26-8f27-4f67-a7a7-022c78561548"{[dataflowId="fb689753-c67b-41f7-ad0b-e877d4635951"]}[Data],
 				    cmp_amd_mapping_status_edp_ = #"fb689753-c67b-41f7-ad0b-e877d4635951"{[entity="cmp_amd_mapping_status_edp",version=""]}[Data],
-				    #"Filtered Rows" = Table.SelectRows(cmp_amd_mapping_status_edp_, each ([SAP_GL_Account_Type] = "BS"))
+				    #"Filtered Rows" = Table.SelectRows(cmp_amd_mapping_status_edp_, each ([Country] = "Finland Distribution" or [Country] = "Finland Retail") and ([SAP_GL_Account_Type] = "BS") and ([MappedFlag] = "No"))
 				in
 				    #"Filtered Rows"
 

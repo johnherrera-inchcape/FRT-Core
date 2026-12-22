@@ -4,7 +4,7 @@ expression 'PUC Inchcape SAP' =
 		    production_Database = Source{[Name="production",Kind="Database"]}[Data],
 		    global_financial_Schema = production_Database{[Name="global_financial",Kind="Schema"]}[Data],
 		    shrpt_global_flatfile_account_master_data_Table = global_financial_Schema{[Name="shrpt_global_flatfile_account_master_data",Kind="Table"]}[Data],
-		    #"Country filter" = Table.SelectRows(shrpt_global_flatfile_account_master_data_Table, each [Country] = "Finland Distribution" or [Country] = "Finland Retail"),
+		    #"Country filter" = Table.SelectRows(shrpt_global_flatfile_account_master_data_Table, each [Country] = "Finland Retail" or [Country] = "Finland Distribution"),
 		    Key_BS= Table.AddColumn(#"Country filter","KeyBS", each [GL_Account_Group1] &"_"&[GL_Account_Group2]),
 		    #"Removed Columns" = Table.RemoveColumns(Key_BS,{"Country"}),
 		    #"Removed Duplicates" = Table.Distinct(#"Removed Columns"),
@@ -52,13 +52,13 @@ expression Currency =
 		    production_Database = Source{[Name="production",Kind="Database"]}[Data],
 		    global_financial_Schema = production_Database{[Name="global_financial",Kind="Schema"]}[Data],
 		    shrpt_global_flatfile_currency_conversion_Table = global_financial_Schema{[Name="shrpt_global_flatfile_currency_conversion",Kind="Table"]}[Data],
-		    #"Country filter" = Table.SelectRows(shrpt_global_flatfile_currency_conversion_Table, each [Country] = "Finland Distribution" or [Country] = "Finland Retail"),
+		    #"Country filter" = Table.SelectRows(shrpt_global_flatfile_currency_conversion_Table, each ([Country] = "Finland Distribution" or [Country] = "Finland Retail")),
 		    #"Changed Type" = Table.TransformColumnTypes(#"Country filter",{{"Year", type text}}),
 		    #"Removed Duplicates" = Table.Distinct(#"Changed Type"),
-		    #"Removed Columns" = Table.RemoveColumns(#"Removed Duplicates",{"ingested_year", "ingested_month", "ingested_date", "ingested_timestamp"}),
-		    #"Added Custom" = Table.AddColumn(#"Removed Columns", "Country_Year_Currency", each [Country] & "_" & [Year] & "_" & [Currency])
+		    #"Added Custom" = Table.AddColumn(#"Removed Duplicates", "Country_Year_Currency", each [Country]&"_"&[Year]&"_"&[Currency]),
+		    #"Removed Columns" = Table.RemoveColumns(#"Added Custom",{"ingested_year", "ingested_month", "ingested_date", "ingested_timestamp"})
 		in
-		    #"Added Custom"
+		    #"Removed Columns"
 	lineageTag: e57c1e3a-b299-4fa0-a096-5f2779a28056
 
 	annotation PBI_NavigationStepName = Navigation

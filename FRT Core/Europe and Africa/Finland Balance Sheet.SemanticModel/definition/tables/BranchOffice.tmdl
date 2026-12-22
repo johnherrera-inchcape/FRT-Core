@@ -49,23 +49,13 @@ table BranchOffice
 				    production_Database = Source{[Name="production",Kind="Database"]}[Data],
 				    global_financial_Schema = production_Database{[Name="global_financial",Kind="Schema"]}[Data],
 				    shrpt_global_flatfile_business_unit_code_description_Table = global_financial_Schema{[Name="shrpt_global_flatfile_business_unit_code_description",Kind="Table"]}[Data],
-				    #"Country Filter" = Table.SelectRows(shrpt_global_flatfile_business_unit_code_description_Table, each ([Category] = "Branch office") and ([Country] = "Finland Distribution" or [Country] = "Finland Retail")),
+				    #"Country Filter" = Table.SelectRows(shrpt_global_flatfile_business_unit_code_description_Table, each ([Country] = "Finland Distribution" or [Country] = "Finland Retail") and ([Category] = "Branch office")),
 				    #"Removed Columns" = Table.RemoveColumns(#"Country Filter",{"Regional", "ingested_year", "ingested_month", "ingested_date", "ingested_timestamp"}),
 				    #"Added Custom" = Table.AddColumn(#"Removed Columns", "Country_Code", each [Country]&"_"&[Code]),
 				    #"Removed Duplicates" = Table.Distinct(#"Added Custom"),
 				    #"Renamed Columns" = Table.RenameColumns(#"Removed Duplicates",{{"Description", "BranchOffice"}})
 				in
 				    #"Renamed Columns"
-				
-				// let
-				//     Source = PowerPlatform.Dataflows(null),
-				//     Workspaces = Source{[Id="Workspaces"]}[Data],
-				//     #"15620b26-8f27-4f67-a7a7-022c78561548" = Workspaces{[workspaceId="15620b26-8f27-4f67-a7a7-022c78561548"]}[Data],
-				//     #"ac74f527-58d2-48df-b5c2-9c9b43a75f7a" = #"15620b26-8f27-4f67-a7a7-022c78561548"{[dataflowId="ac74f527-58d2-48df-b5c2-9c9b43a75f7a"]}[Data],
-				//     cmp_BranchOffice_ = #"ac74f527-58d2-48df-b5c2-9c9b43a75f7a"{[entity="cmp_BranchOffice",version=""]}[Data],
-				//     #"Filtered Rows" = Table.SelectRows(cmp_BranchOffice_, each ([Country] = "Finland Distribution" or [Country] = "Finland Retail"))
-				// in
-				//     #"Filtered Rows"
 
 	annotation PBI_ResultType = Table
 

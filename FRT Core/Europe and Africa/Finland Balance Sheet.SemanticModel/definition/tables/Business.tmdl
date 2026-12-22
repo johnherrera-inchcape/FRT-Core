@@ -49,23 +49,13 @@ table Business
 				    production_Database = Source{[Name="production",Kind="Database"]}[Data],
 				    global_financial_Schema = production_Database{[Name="global_financial",Kind="Schema"]}[Data],
 				    shrpt_global_flatfile_business_unit_code_description_Table = global_financial_Schema{[Name="shrpt_global_flatfile_business_unit_code_description",Kind="Table"]}[Data],
-				    #"Country Filter" = Table.SelectRows(shrpt_global_flatfile_business_unit_code_description_Table, each ([Category] = "Business") and ([Country] = "Finland Distribution" or [Country] = "Finland Retail")),
+				    #"Country Filter" = Table.SelectRows(shrpt_global_flatfile_business_unit_code_description_Table, each ([Country] = "Finland Distribution" or [Country] = "Finland Retail") and ([Category] = "Business")),
 				    #"Removed Columns" = Table.RemoveColumns(#"Country Filter",{"Regional", "ingested_year", "ingested_month", "ingested_date", "ingested_timestamp"}),
 				    #"Added Custom" = Table.AddColumn(#"Removed Columns", "Country_Code", each [Country]&"_"&[Code]),
 				    #"Removed Duplicates" = Table.Distinct(#"Added Custom"),
 				    #"Renamed Columns" = Table.RenameColumns(#"Removed Duplicates",{{"Description", "Business"}})
 				in
 				    #"Renamed Columns"
-				
-				//     let
-				//     Source = PowerPlatform.Dataflows(null),
-				//     Workspaces = Source{[Id="Workspaces"]}[Data],
-				//     #"15620b26-8f27-4f67-a7a7-022c78561548" = Workspaces{[workspaceId="15620b26-8f27-4f67-a7a7-022c78561548"]}[Data],
-				//     #"e6c04dd3-664b-4f2a-9c4c-8790db8e2115" = #"15620b26-8f27-4f67-a7a7-022c78561548"{[dataflowId="e6c04dd3-664b-4f2a-9c4c-8790db8e2115"]}[Data],
-				//     cmp_business_ = #"e6c04dd3-664b-4f2a-9c4c-8790db8e2115"{[entity="cmp_business",version=""]}[Data],
-				//     #"Filtered Rows" = Table.SelectRows(cmp_business_, each ([Country] = "Finland Distribution" or [Country] = "Finland Retail"))
-				// in
-				//     #"Filtered Rows"
 
 	annotation PBI_ResultType = Table
 

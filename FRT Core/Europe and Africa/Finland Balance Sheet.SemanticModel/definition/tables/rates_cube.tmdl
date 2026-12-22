@@ -121,23 +121,12 @@ table rates_cube
 		mode: import
 		source =
 				// let
-				//     Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog=null, Database=null, EnableAutomaticProxyDiscovery=null]),
-				//     hive_metastore_Database = Source{[Name="hive_metastore",Kind="Database"]}[Data],
-				//     sap_cdc_bpc_temp_Schema = hive_metastore_Database{[Name="sap_cdc_bpc_temp",Kind="Schema"]}[Data],
-				//     rates_cube_Table = sap_cdc_bpc_temp_Schema{[Name="rates_cube",Kind="Table"]}[Data],
-				//     #"Filtered Rows" = Table.SelectRows(rates_cube_Table, each ([S_XCDXMYR] = "END") and ([S_XCDYOSC] = "ACTUAL")),
-				//     #"Renamed Columns" = Table.RenameColumns(#"Filtered Rows",{{"S_XCD1GOQ", "Currency Key"}, {"S_XCD3HEW", "Year.Month"}})
-				// in
-				//     #"Renamed Columns"
-				
-				// let
 				//     Source = PowerPlatform.Dataflows(null),
 				//     Workspaces = Source{[Id="Workspaces"]}[Data],
 				//     #"15620b26-8f27-4f67-a7a7-022c78561548" = Workspaces{[workspaceId="15620b26-8f27-4f67-a7a7-022c78561548"]}[Data],
-				//     #"33abe181-279d-4ad5-a46d-7e66e97f0351" = #"15620b26-8f27-4f67-a7a7-022c78561548"{[dataflowId="33abe181-279d-4ad5-a46d-7e66e97f0351"]}[Data],
-				//     rates_cube_ = #"33abe181-279d-4ad5-a46d-7e66e97f0351"{[entity="rates_cube",version=""]}[Data],
-				//     #"Renamed Columns" = Table.RenameColumns(rates_cube_,{{"CurrencyKey", "Currency Key"}}),
-				//     #"Filtered Rows" = Table.SelectRows(#"Renamed Columns", each ([S_XCDXMYR] = "END") and ([Currency Key] = "GBP" or [Currency Key] = "EUR") and ([S_XCDYOSC] = "ACTUAL"))
+				//     #"7992174e-a6f9-495a-b557-1174f1051e68" = #"15620b26-8f27-4f67-a7a7-022c78561548"{[dataflowId="7992174e-a6f9-495a-b557-1174f1051e68"]}[Data],
+				//     cmp_rates_cube_ = #"7992174e-a6f9-495a-b557-1174f1051e68"{[entity="cmp_rates_cube",version=""]}[Data],
+				//     #"Filtered Rows" = Table.SelectRows(cmp_rates_cube_, each ([S_XCDYOSC] = "ACTUAL") and ([S_XCDXMYR] = "END"))
 				// in
 				//     #"Filtered Rows"
 				
