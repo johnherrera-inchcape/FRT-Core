@@ -10,84 +10,88 @@ table Movements
 		pollingExpression = let MaxModifiedTimestamp = List.Max(Movements[ModifiedTimestamp]), accountForNull = if MaxModifiedTimestamp = null then #datetime(1901, 01, 01, 00, 00, 00) else MaxModifiedTimestamp in accountForNull
 		sourceExpression = ```
 			let
-			    Query = 
-			    "
-			    select
-			        AccountType,
-			        AccountingClerk,
-			        AccountingDocNo,
-			        AmountinDC,
-			        AmountinLC,
-			        AmountinLC2,
-			        Assignment,
-			        BillingDocument,
-			        BPC_Account,
-			        BPC_Account_Desc,
-			        BusinessUnitCode,
-			        ChangedDate,
-			        Comments,
-			        CompanyCode,
-			        CostCenter,
-			        Country,
-			        CountryKey,
-			        CAST(CreatedDate AS INTEGER) AS CreatedDate,
-			        CustomerCode,
-			        DocumentCurrency,
-			        DocumentDate,
-			        DocumentHeaderText,
-			        DocumentNumber,
-			        DocumentType,
-			        DocumentcurrencyKey,
-			        EntryDate,
-			        FiscalPeriod,
-			        FiscalPeriod3,
-			        FiscalYear,
-			        ForecastVersion,
+			//CDC
+			    // Query = 
+			    // "
+			    // select
+			    //     AccountType,
+			    //     AccountingClerk,
+			    //     AccountingDocNo,
+			    //     AmountinDC,
+			    //     AmountinLC,
+			    //     AmountinLC2,
+			    //     Assignment,
+			    //     BillingDocument,
+			    //     BPC_Account,
+			    //     BPC_Account_Desc,
+			    //     BusinessUnitCode,
+			    //     ChangedDate,
+			    //     Comments,
+			    //     CompanyCode,
+			    //     CostCenter,
+			    //     Country,
+			    //     CountryKey,
+			    //     CAST(CreatedDate AS INTEGER) AS CreatedDate,
+			    //     CustomerCode,
+			    //     DocumentCurrency,
+			    //     DocumentDate,
+			    //     DocumentHeaderText,
+			    //     DocumentNumber,
+			    //     DocumentType,
+			    //     DocumentcurrencyKey,
+			    //     EntryDate,
+			    //     FiscalPeriod,
+			    //     FiscalPeriod3,
+			    //     FiscalYear,
+			    //     ForecastVersion,
 			        
-			        CASE
-			            WHEN SourceTag = 'FCST Template' THEN ForecastVersion
-			            ELSE 'Actual'
-			        END AS ForecastVersion2,
+			    //     CASE
+			    //         WHEN SourceTag = 'FCST Template' THEN ForecastVersion
+			    //         ELSE 'Actual'
+			    //     END AS ForecastVersion2,
 			
-			        CASE
-			            WHEN SourceTag = 'FCST Template' THEN
-			                DENSE_RANK() OVER (ORDER BY ForecastVersion)
-			            ELSE -1
-			        END AS ForecastVersion2_Index,
+			    //     CASE
+			    //         WHEN SourceTag = 'FCST Template' THEN
+			    //             DENSE_RANK() OVER (ORDER BY ForecastVersion)
+			    //         ELSE -1
+			    //     END AS ForecastVersion2_Index,
 			
-			        GLAccount,
-			        GLAccountTrimmed,
-			        GLAccountType,
-			        HeaderText,
-			        CASE
-			            WHEN SourceTag = 'FCST Template' THEN CAST(date_format(ModifiedTimestamp, 'yyyyMMdd') AS INT)
-			            ELSE CAST(PostingDate AS INT)
-			        END AS IncrementalDate,
-			        IndustryCode,
-			        ItemText,
-			        LineItem,
-			        LineItemText,
-			        LocalCurrency,
-			        LogicalSystem,
-			        Material,
-			        ModifiedTimestamp,
-			        PaymentTerms,
-			        Plant,
-			        CAST(PostingDate AS INTEGER) AS PostingDate,
-			        PreviousAccountNo,
-			        ProfitCenter,
-			        PurchasingDocNo,
-			        ReferenceDocNo,
-			        ReferenceKey1,
-			        ReferenceKey2,
-			        ReferenceKey3,
-			        SourceTag,
-			        ThirdCode,
-			        Username,
-			        VendorCode
-			    from
-			        reporting.apac_fi_reporting.apac_movements_pl_vw
-			    ",
+			    //     GLAccount,
+			    //     GLAccountTrimmed,
+			    //     GLAccountType,
+			    //     HeaderText,
+			    //     CASE
+			    //         WHEN SourceTag = 'FCST Template' THEN CAST(date_format(ModifiedTimestamp, 'yyyyMMdd') AS INT)
+			    //         ELSE CAST(PostingDate AS INT)
+			    //     END AS IncrementalDate,
+			    //     IndustryCode,
+			    //     ItemText,
+			    //     LineItem,
+			    //     LineItemText,
+			    //     LocalCurrency,
+			    //     LogicalSystem,
+			    //     Material,
+			    //     ModifiedTimestamp,
+			    //     PaymentTerms,
+			    //     Plant,
+			    //     CAST(PostingDate AS INTEGER) AS PostingDate,
+			    //     PreviousAccountNo,
+			    //     ProfitCenter,
+			    //     PurchasingDocNo,
+			    //     ReferenceDocNo,
+			    //     ReferenceKey1,
+			    //     ReferenceKey2,
+			    //     ReferenceKey3,
+			    //     SourceTag,
+			    //     ThirdCode,
+			    //     Username,
+			    //     VendorCode
+			    // from
+			    //     reporting.apac_fi_reporting.apac_movements_pl_vw
+			    // ",
+			
+			//BDC
+			    Query = movementsQuery,
 			    Source = Value.NativeQuery(Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/endpoints/56331f81eb9c80ef", [Catalog="reporting_dev", Database=null, EnableAutomaticProxyDiscovery=null]){[Name="reporting_dev",Kind="Database"]}[Data], Query, null, [EnableFolding=true]),
 			    #"Country filter" = Table.SelectRows(Source, each (List.Contains(Company_Code_List, [CompanyCode]))),
 			    #"Filtered Rows" = Table.SelectRows(#"Country filter", each ([IncrementalDate] >= DateKey(RangeStart) and [IncrementalDate] < DateKey(RangeEnd)) ),
@@ -695,88 +699,140 @@ table Movements
 
 		annotation SummarizationSetBy = Automatic
 
+	column ControllingArea
+		dataType: string
+		lineageTag: f65dbdf9-16a1-474b-8ae1-23ec309d78f7
+		summarizeBy: none
+		sourceColumn: ControllingArea
+
+		annotation SummarizationSetBy = Automatic
+
+	column ITEM_NUM
+		dataType: string
+		lineageTag: fb48bebe-1da0-4831-9c36-b2320501f480
+		summarizeBy: none
+		sourceColumn: ITEM_NUM
+
+		annotation SummarizationSetBy = Automatic
+
+	column LOGSYS
+		dataType: string
+		lineageTag: 688b7f5c-ee34-457f-b2c6-31f963a87038
+		summarizeBy: none
+		sourceColumn: LOGSYS
+
+		annotation SummarizationSetBy = Automatic
+
+	column POSTXT
+		dataType: string
+		lineageTag: 239b883b-cf80-435b-8b11-6a5b30353d49
+		summarizeBy: none
+		sourceColumn: POSTXT
+
+		annotation SummarizationSetBy = Automatic
+
+	column YCPYMNTTERMS
+		dataType: string
+		lineageTag: 4541be39-81d6-4056-9655-91804f25ce26
+		summarizeBy: none
+		sourceColumn: YCPYMNTTERMS
+
+		annotation SummarizationSetBy = Automatic
+
+	column YK_AMTDC
+		dataType: string
+		lineageTag: dd6c9028-40c2-4240-83d4-6d718dfdfc95
+		summarizeBy: none
+		sourceColumn: YK_AMTDC
+
+		annotation SummarizationSetBy = Automatic
+
 	partition Movements = m
 		mode: import
 		source = ```
 				let
-				    Query = 
-				    "
-				    select
-				        AccountType,
-				        AccountingClerk,
-				        AccountingDocNo,
-				        AmountinDC,
-				        AmountinLC,
-				        AmountinLC2,
-				        Assignment,
-				        BillingDocument,
-				        BPC_Account,
-				        BPC_Account_Desc,
-				        BusinessUnitCode,
-				        ChangedDate,
-				        Comments,
-				        CompanyCode,
-				        CostCenter,
-				        Country,
-				        CountryKey,
-				        CAST(CreatedDate AS INTEGER) AS CreatedDate,
-				        CustomerCode,
-				        DocumentCurrency,
-				        DocumentDate,
-				        DocumentHeaderText,
-				        DocumentNumber,
-				        DocumentType,
-				        DocumentcurrencyKey,
-				        EntryDate,
-				        FiscalPeriod,
-				        FiscalPeriod3,
-				        FiscalYear,
-				        ForecastVersion,
+				//CDC
+				    // Query = 
+				    // "
+				    // select
+				    //     AccountType,
+				    //     AccountingClerk,
+				    //     AccountingDocNo,
+				    //     AmountinDC,
+				    //     AmountinLC,
+				    //     AmountinLC2,
+				    //     Assignment,
+				    //     BillingDocument,
+				    //     BPC_Account,
+				    //     BPC_Account_Desc,
+				    //     BusinessUnitCode,
+				    //     ChangedDate,
+				    //     Comments,
+				    //     CompanyCode,
+				    //     CostCenter,
+				    //     Country,
+				    //     CountryKey,
+				    //     CAST(CreatedDate AS INTEGER) AS CreatedDate,
+				    //     CustomerCode,
+				    //     DocumentCurrency,
+				    //     DocumentDate,
+				    //     DocumentHeaderText,
+				    //     DocumentNumber,
+				    //     DocumentType,
+				    //     DocumentcurrencyKey,
+				    //     EntryDate,
+				    //     FiscalPeriod,
+				    //     FiscalPeriod3,
+				    //     FiscalYear,
+				    //     ForecastVersion,
 				        
-				        CASE
-				            WHEN SourceTag = 'FCST Template' THEN ForecastVersion
-				            ELSE 'Actual'
-				        END AS ForecastVersion2,
+				    //     CASE
+				    //         WHEN SourceTag = 'FCST Template' THEN ForecastVersion
+				    //         ELSE 'Actual'
+				    //     END AS ForecastVersion2,
 				
-				        CASE
-				            WHEN SourceTag = 'FCST Template' THEN
-				                DENSE_RANK() OVER (ORDER BY ForecastVersion)
-				            ELSE -1
-				        END AS ForecastVersion2_Index,
+				    //     CASE
+				    //         WHEN SourceTag = 'FCST Template' THEN
+				    //             DENSE_RANK() OVER (ORDER BY ForecastVersion)
+				    //         ELSE -1
+				    //     END AS ForecastVersion2_Index,
 				
-				        GLAccount,
-				        GLAccountTrimmed,
-				        GLAccountType,
-				        HeaderText,
-				        CASE
-				            WHEN SourceTag = 'FCST Template' THEN CAST(date_format(ModifiedTimestamp, 'yyyyMMdd') AS INT)
-				            ELSE CAST(PostingDate AS INT)
-				        END AS IncrementalDate,
-				        IndustryCode,
-				        ItemText,
-				        LineItem,
-				        LineItemText,
-				        LocalCurrency,
-				        LogicalSystem,
-				        Material,
-				        ModifiedTimestamp,
-				        PaymentTerms,
-				        Plant,
-				        CAST(PostingDate AS INTEGER) AS PostingDate,
-				        PreviousAccountNo,
-				        ProfitCenter,
-				        PurchasingDocNo,
-				        ReferenceDocNo,
-				        ReferenceKey1,
-				        ReferenceKey2,
-				        ReferenceKey3,
-				        SourceTag,
-				        ThirdCode,
-				        Username,
-				        VendorCode
-				    from
-				        reporting.apac_fi_reporting.apac_movements_pl_vw
-				    ",
+				    //     GLAccount,
+				    //     GLAccountTrimmed,
+				    //     GLAccountType,
+				    //     HeaderText,
+				    //     CASE
+				    //         WHEN SourceTag = 'FCST Template' THEN CAST(date_format(ModifiedTimestamp, 'yyyyMMdd') AS INT)
+				    //         ELSE CAST(PostingDate AS INT)
+				    //     END AS IncrementalDate,
+				    //     IndustryCode,
+				    //     ItemText,
+				    //     LineItem,
+				    //     LineItemText,
+				    //     LocalCurrency,
+				    //     LogicalSystem,
+				    //     Material,
+				    //     ModifiedTimestamp,
+				    //     PaymentTerms,
+				    //     Plant,
+				    //     CAST(PostingDate AS INTEGER) AS PostingDate,
+				    //     PreviousAccountNo,
+				    //     ProfitCenter,
+				    //     PurchasingDocNo,
+				    //     ReferenceDocNo,
+				    //     ReferenceKey1,
+				    //     ReferenceKey2,
+				    //     ReferenceKey3,
+				    //     SourceTag,
+				    //     ThirdCode,
+				    //     Username,
+				    //     VendorCode
+				    // from
+				    //     reporting.apac_fi_reporting.apac_movements_pl_vw
+				    // ",
+				
+				//BDC
+				    Query = movementsQuery,
 				    Source = Value.NativeQuery(Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/endpoints/56331f81eb9c80ef", [Catalog="reporting_dev", Database=null, EnableAutomaticProxyDiscovery=null]){[Name="reporting_dev",Kind="Database"]}[Data], Query, null, [EnableFolding=true]),
 				    #"Country filter" = Table.SelectRows(Source, each (List.Contains(Company_Code_List, [CompanyCode]))),
 				    #"Filtered Rows" = Table.SelectRows(#"Country filter", each ([IncrementalDate] >= DateKey(RangeStart) and [IncrementalDate] < DateKey(RangeEnd)) ),
