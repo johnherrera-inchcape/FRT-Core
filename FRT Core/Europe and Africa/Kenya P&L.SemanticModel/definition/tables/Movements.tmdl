@@ -10,9 +10,9 @@ table Movements
 		sourceExpression =
 			let
 			    Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog=null, Database=null, EnableAutomaticProxyDiscovery=null]),
-			    production_Database = Source{[Name="production",Kind="Database"]}[Data],
-			    global_financial_Schema = production_Database{[Name="global_financial",Kind="Schema"]}[Data],
-			    emea_movements_pl_Table = global_financial_Schema{[Name="emea_movements_pl",Kind="Table"]}[Data],
+			    production_Database = Source{[Name="reporting_dev",Kind="Database"]}[Data],
+			    global_financial_Schema = production_Database{[Name="emea_fi_reporting",Kind="Schema"]}[Data],
+			    emea_movements_pl_Table = global_financial_Schema{[Name="emea_movements_pl_vw",Kind="Table"]}[Data],
 			    #"Changed Type" = Table.TransformColumnTypes(emea_movements_pl_Table,{{"CREATEDON", Int64.Type}}),
 			    #"Country filter" = Table.SelectRows(#"Changed Type", each ([Country] = "Kenya Retail")),
 			    #"Filtered Rows" = Table.SelectRows(#"Country filter", each ([CREATEDON] >= DateKey(RangeStart) and [CREATEDON] < DateKey(RangeEnd))),
@@ -553,9 +553,9 @@ table Movements
 		source =
 				let
 				    Source = Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog=null, Database=null, EnableAutomaticProxyDiscovery=null]),
-				    production_Database = Source{[Name="production",Kind="Database"]}[Data],
-				    global_financial_Schema = production_Database{[Name="global_financial",Kind="Schema"]}[Data],
-				    emea_movements_pl_Table = global_financial_Schema{[Name="emea_movements_pl",Kind="Table"]}[Data],
+				    production_Database = Source{[Name="reporting_dev",Kind="Database"]}[Data],
+				    global_financial_Schema = production_Database{[Name="emea_fi_reporting",Kind="Schema"]}[Data],
+				    emea_movements_pl_Table = global_financial_Schema{[Name="emea_movements_pl_vw",Kind="Table"]}[Data],
 				    #"Changed Type" = Table.TransformColumnTypes(emea_movements_pl_Table,{{"CREATEDON", Int64.Type}}),
 				    #"Country filter" = Table.SelectRows(#"Changed Type", each ([Country] = "Kenya Retail")),
 				    #"Filtered Rows" = Table.SelectRows(#"Country filter", each ([CREATEDON] >= DateKey(RangeStart) and [CREATEDON] < DateKey(RangeEnd))),

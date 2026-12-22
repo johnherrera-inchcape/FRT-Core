@@ -87,11 +87,6 @@ relationship ffb6e2de-476f-4780-8016-2cbdd0db4a92
 	fromColumn: UnidadNegocio.ModifiedTimestamp
 	toColumn: LocalDateTable_5e86b994-8859-4051-87a1-b2ad9df0f66a.Date
 
-relationship 6579c8c4-3d5c-4c31-a38a-bbafcc0511de
-	joinOnDateBehavior: datePartOnly
-	fromColumn: cmp_rates_cube.MODIFIED_TIMESTAMP
-	toColumn: LocalDateTable_593f37b9-b21d-4441-8b48-0dcdd57690cc.Date
-
 relationship e84ca7ad-2dcb-d2e1-9bc2-cd4420aeedb7
 	toCardinality: many
 	fromColumn: Movements.Country
@@ -139,4 +134,9 @@ relationship AutoDetected_c387c95b-00f1-48d1-a947-a9b890d90820
 	isActive: false
 	fromColumn: Transaction.market_tag
 	toColumn: Business.market_tag
+
+relationship 680a458d-8cae-4482-8ecd-5e303e307d0e
+	joinOnDateBehavior: datePartOnly
+	fromColumn: cmp_rates_cube.END_OF_MONTH_DATE
+	toColumn: LocalDateTable_b0eec5e3-546f-492d-bfed-613160eb63d7.Date
 
