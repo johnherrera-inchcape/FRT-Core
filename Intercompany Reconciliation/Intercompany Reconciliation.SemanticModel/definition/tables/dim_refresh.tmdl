@@ -34,10 +34,10 @@ table dim_refresh
 		mode: import
 		source =
 				let
-				    Source = DateTime.LocalNow(),
+				    Source = DateTimeZone.UtcNow(),
 				    #"Converted to Table" = #table(1, {{Source}}),
 				    #"Renamed Columns" = Table.RenameColumns(#"Converted to Table",{{"Column1", "Date Of Refresh"}}),
-				    #"Changed Type" = Table.TransformColumnTypes(#"Renamed Columns",{{"Date Of Refresh", type datetime}})
+				    #"Changed Type" = Table.TransformColumns(#"Renamed Columns", {{"Date Of Refresh", DateTimeZone.RemoveZone, type datetime}})
 				in
 				    #"Changed Type"
 
