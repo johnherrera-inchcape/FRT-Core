@@ -38,18 +38,34 @@ table Country_Curr_Ref
 		queryGroup: 'Need to Filter'
 		source = ```
 				let
+				//CDC
+				//     Query = 
+				//     "
+				// select DISTINCT
+				
+				//     `CompanyCode`,
+				//     `Country`,
+				//     `LocalCurrency`,
+				//     `CountryKey`
+				
+				
+				// from
+				//     reporting.apac_fi_reporting.apac_movements_bs_vw
+				//     ",
+				
+				//BDC
 				    Query = 
 				    "
 				select DISTINCT
 				
-				    `CompanyCode`,
+				    `YCSRCCC` as `CompanyCode`,
 				    `Country`,
-				    `LocalCurrency`,
+				    `LOC_CURRENCY`  as `LocalCurrency`,
 				    `CountryKey`
 				
 				
 				from
-				    reporting.apac_fi_reporting.apac_movements_bs_vw
+				    development.global_financial_temp.apac_movements_bs
 				    ",
 				
 				    Source = Value.NativeQuery(Databricks.Catalogs("adb-3649212940647683.3.azuredatabricks.net", "/sql/1.0/warehouses/56331f81eb9c80ef", [Catalog="reporting_dev", Database=null, EnableAutomaticProxyDiscovery=null]){[Name="reporting_dev",Kind="Database"]}[Data], Query, null, [EnableFolding=true]),
